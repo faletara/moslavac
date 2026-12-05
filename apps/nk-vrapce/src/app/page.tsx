@@ -1,4 +1,15 @@
 import type { Metadata } from "next";
+import ComeToGround from "@/components/home/ComeToGround";
+import Contact from "@/components/home/Contact";
+import Fans from "@/components/home/Fans";
+import Hero from "@/components/home/Hero";
+import History from "@/components/home/History";
+import News from "@/components/home/News";
+import Schedule from "@/components/home/Schedule";
+import School from "@/components/home/School";
+import ShopSection from "@/components/home/ShopSection";
+import Standings from "@/components/home/Standings";
+import { getHomeData } from "@/lib/home";
 import { getTenant } from "@/lib/payload/getTenant";
 
 export const revalidate = 60;
@@ -17,20 +28,47 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function HomePage() {
-  const tenant = await getTenant();
+  const data = await getHomeData();
+  const venueOf = (id: number | null | undefined) =>
+    id != null ? (data.venues.get(id) ?? null) : null;
 
   return (
-    <div className="mx-auto flex min-h-[60vh] max-w-7xl flex-col items-center justify-center px-6 py-24 text-center">
-      <p className="text-[0.6rem] font-medium uppercase tracking-[0.4em] text-muted-foreground">
-        {tenant.displayName}
-      </p>
-      <h1 className="mt-4 text-4xl font-black uppercase tracking-tighter">
-        Naslovnica
-      </h1>
-      <p className="mt-4 max-w-md text-sm text-muted-foreground">
-        Prazan predložak. Podatkovni sloj (Payload + HNS) i API rute su spremni —
-        gradi stranice od nule.
-      </p>
-    </div>
+    <>
+      <Hero
+        lastSenior={data.lastSenior}
+        venue={venueOf(data.lastSenior?.id)}
+        scorers={data.lastSeniorScorers}
+        report={data.lastSeniorReport}
+        ourTeamId={data.ourTeamId}
+      />
+      <News lead={data.leadNews} more={data.moreNews} />
+
+      {/* Utakmice i tablica: dva neovisna stupca, na mobitelu jedan ispod drugog. */}
+      <div className="grid grid-cols-1 items-start gap-x-(--razmak) px-(--rub) tab:grid-cols-2">
+        <div className="min-w-0">
+          <Schedule
+            lastSenior={data.lastSenior}
+            nextSenior={data.nextSenior}
+            schedule={data.schedule}
+            venues={data.venues}
+            ourTeamId={data.ourTeamId}
+          />
+        </div>
+        <div className="min-w-0">
+          <Standings rows={data.standings} ourTeamId={data.ourTeamId} />
+          <ComeToGround
+            schedule={data.schedule}
+            venues={data.venues}
+            ourFacilityId={data.ourFacilityId}
+          />
+        </div>
+      </div>
+
+      <Fans />
+      {data.shop && <ShopSection shop={data.shop} />}
+      <School />
+      <History />
+      <Contact />
+    </>
   );
 }
