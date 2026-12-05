@@ -1,42 +1,50 @@
 import Image from "next/image";
 import Link from "next/link";
-import type { FrontendTenant, PayloadMedia } from "@/lib/payload/types";
-
-interface HeaderProps {
-  tenant: FrontendTenant;
-}
+import MobileMenu from "./MobileMenu";
+import { DESNA_NAVIGACIJA, GLAVNA_NAVIGACIJA } from "./nav";
 
 /**
- * Minimalni skeleton headera. Prikazuje samo logo + naziv kluba i sticky je.
- * Namjerno bez navigacije — nova stranica se gradi od nule, pa ovdje dodaješ
- * linkove kad kreiraš odgovarajuće rute.
+ * Plava traka s navigacijom i grb koji visi preko trake i fotke na heroju.
+ * Zaglavlje nema visinu, pa fotka počinje odmah ispod trake.
  */
-export default function Header({ tenant }: HeaderProps) {
-  const logo =
-    tenant.branding?.logo ?? null;
-
+export default function Header() {
   return (
-    <header className="sticky top-0 z-50 h-20 border-b border-border/60 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-6 lg:px-8">
+    <>
+      <div className="bg-plava text-bijela">
+        <div className="flex h-10 items-center justify-end gap-5 px-4 text-[13px] leading-none font-bold tracking-[.03em] uppercase tab:pr-(--rub) tab:pl-[150px] desk:pl-[168px]">
+          <nav aria-label="Glavna" className="hidden gap-[22px] desk:flex">
+            {GLAVNA_NAVIGACIJA.map((link) => (
+              <a key={link.href} href={link.href} className="hover:text-zuta">
+                {link.label}
+              </a>
+            ))}
+          </nav>
+          <span className="flex items-center gap-[18px] tab:ml-auto tab:gap-[22px]">
+            {DESNA_NAVIGACIJA.map((link) => (
+              <a key={link.href} href={link.href} className="hover:text-zuta">
+                {link.label}
+              </a>
+            ))}
+            <MobileMenu />
+          </span>
+        </div>
+      </div>
+      <header className="relative z-5 h-0">
         <Link
           href="/"
-          className="flex items-center gap-3"
-          aria-label={tenant.displayName}
+          className="absolute top-[-30px] left-3 size-[84px] rounded-full bg-bijela p-1 tab:top-[-32px] tab:left-10 tab:size-[116px]"
         >
-          {logo?.url && (
-            <Image
-              src={logo.url}
-              alt={logo.alt || tenant.displayName}
-              width={44}
-              height={44}
-              className="rounded-full"
-            />
-          )}
-          <span className="text-[0.7rem] font-semibold uppercase tracking-[0.3em]">
-            {tenant.branding?.shortName ?? tenant.displayName}
-          </span>
+          <Image
+            src="/grb-hd.png"
+            alt="NK Vrapče, početna"
+            width={506}
+            height={512}
+            sizes="116px"
+            preload
+            className="size-full"
+          />
         </Link>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

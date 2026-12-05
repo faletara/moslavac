@@ -1,6 +1,5 @@
 /**
- * The club's brand colour as the PWA chrome bar renders it — a hand-kept mirror
- * of `--club` in globals.css, which is authored in oklch and so cannot be read
- * from here. Re-skin the club and update this in the same change.
+ * Boja kluba kako je crta traka preglednika (PWA). Ručna kopija
+ * `--color-plava` iz globals.css; promijeni ih zajedno.
  */
-export const THEME_COLOR = "#4c5666";
+export const THEME_COLOR = "#1f3790";
