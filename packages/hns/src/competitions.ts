@@ -61,6 +61,25 @@ export async function fetchSeniorCompetition(
   return competitions.find((c) => c.name.includes(filter)) ?? null;
 }
 
+/**
+ * Sva natjecanja momčadi, i prošlih sezona (HNS `list/all`), najnovija prva.
+ * Jedan poziv nosi i ligu prošle sezone, koju klupske utakmice (zadnjih 75)
+ * u ljetnoj pauzi više ne moraju sadržavati.
+ */
+export async function fetchAllCompetitions(
+  opts: HnsCacheOptions = {},
+): Promise<Competition[]> {
+  const data = await hnsList<HnsCompetition>({
+    path: (teamId) => `/api/live/competition/list/all/${teamId}`,
+    tag: "competitions-all",
+    revalidate: opts.revalidate ?? COMPETITIONS_TTL,
+  });
+
+  return data
+    .map(adaptCompetition)
+    .filter((competition): competition is Competition => competition !== null);
+}
+
 export async function fetchCompetitionInfo(
   params: { competitionId: number } & HnsCacheOptions,
 ): Promise<Competition | null> {

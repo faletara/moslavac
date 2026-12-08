@@ -1,30 +1,78 @@
-import { Rubik } from "next/font/google";
+import { Anton, Caveat_Brush, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import Pokret from "@/components/pokret/Pokret";
+import Uvod from "@/components/pokret/Uvod";
+import { getHomeData, sekcije as dostupneSekcije } from "@/lib/home";
 import ClubRootShell from "@/lib/app-shell/shell/ClubRootShell";
 import { clubMetadataRoute } from "@/lib/app-shell/shell/clubRoutes";
 import { BASE_URL } from "@/lib/siteUrl";
 
-const rubik = Rubik({
-  variable: "--font-rubik",
+/** Naslovi, golema slova i brojke na semaforu. */
+const anton = Anton({
+  variable: "--font-anton",
+  weight: "400",
   subsets: ["latin", "latin-ext"],
-  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const hanken = Hanken_Grotesk({
+  variable: "--font-hanken",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+/** Rukom pisane bilješke ("5 bodova do vrha!"). */
+const caveat = Caveat_Brush({
+  variable: "--font-caveat",
+  weight: "400",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+});
+
+const jetbrains = JetBrains_Mono({
+  variable: "--font-jetbrains",
+  weight: "500",
+  subsets: ["latin", "latin-ext"],
   display: "swap",
 });
 
 export const generateMetadata = clubMetadataRoute(BASE_URL);
 
-export default function RootLayout({
+/**
+ * Prije prvog crtanja, ako pokret nije smanjen, skripta ubaci u <head> stil
+ * `#pokret-stil` koji drži elemente s `data-p` prozirnima dok ih Pokret ne
+ * preuzme, a pri prvom otvaranju u sesiji i `#uvod-stil` koji pokaže
+ * zavjesu. Stil, ne klasa ni atribut na <html>: React pri hidrataciji
+ * uspoređuje atribute <html>. Ako se Pokret ne javi za 6 s, stilovi se maknu
+ * i stranica stoji mirno.
+ */
+const PRIJE_CRTANJA = `(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;function stil(id,css){var s=document.createElement("style");s.id=id;s.textContent=css;document.head.appendChild(s)}stil("pokret-stil","[data-p]{opacity:0}");try{if(!sessionStorage.getItem("vrapce-uvod"))stil("uvod-stil",".zavjesa-uvod{position:fixed;inset:0;z-index:60;display:block;pointer-events:none}.zavjesa-uvod [data-uvod=grb]{opacity:0}.zavjesa-uvod [data-uvod=natpis]{transform:translateY(110%)}")}catch(e){}setTimeout(function(){if(!window.pokretSpreman)document.querySelectorAll("#pokret-stil,#uvod-stil").forEach(function(s){s.remove()})},6000)})()`;
+
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Navigacija nudi samo sekcije koje početna prikazuje; podaci su isti zahtjev kao i stranica.
+  const sekcije = [...dostupneSekcije(await getHomeData())];
+
   return (
-    <ClubRootShell fontVariables={rubik.variable} baseUrl={BASE_URL}>
-      <Header />
-      <main className="flex-1 overflow-x-clip">{children}</main>
-      <Footer />
+    <ClubRootShell
+      fontVariables={`${anton.variable} ${hanken.variable} ${caveat.variable} ${jetbrains.variable}`}
+      baseUrl={BASE_URL}
+      bodyClassName=""
+    >
+      <script dangerouslySetInnerHTML={{ __html: PRIJE_CRTANJA }} />
+      <Uvod />
+      <a className="preskoci" href="#sadrzaj">
+        Preskoči na sadržaj
+      </a>
+      <Header sekcije={sekcije} />
+      <main id="sadrzaj">{children}</main>
+      <Footer sekcije={sekcije} />
+      <Pokret />
     </ClubRootShell>
   );
 }

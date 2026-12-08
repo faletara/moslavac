@@ -8,85 +8,83 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@ui-sdk/react/drawer";
-import { useEffect, useRef, useState } from "react";
-import { DESNA_NAVIGACIJA, GLAVNA_NAVIGACIJA } from "./nav";
+import Image from "next/image";
+import { useRef, useState } from "react";
+import { KLUB } from "@/lib/club";
+import type { Sekcija } from "@/lib/home";
+import { izbornik } from "./nav";
 
-const SVE_POVEZNICE = [...GLAVNA_NAVIGACIJA, ...DESNA_NAVIGACIJA];
-
-/**
- * Drawer klizi oprugom (Web Animations API), a stranica ne smije imati
- * pokreta. Svaku animaciju dijelova drawera odmah dovodimo do kraja, pa se
- * izbornik pojavi i nestane bez prijelaza. Nekoliko okvira jer drawer
- * animaciju pokreće tek kad izmjeri sadržaj.
- */
-function finishDrawerMotion(frames = 4) {
-  document.querySelectorAll<HTMLElement>('[data-slot^="drawer"]').forEach((el) => {
-    el.getAnimations().forEach((animation) => animation.finish());
-  });
-
-  if (frames > 1) {
-    requestAnimationFrame(() => finishDrawerMotion(frames - 1));
-  }
+function Crte() {
+  return (
+    <span className="zaglavlje__crte" aria-hidden>
+      <i />
+      <i />
+    </span>
+  );
 }
 
 /**
- * Izbornik ispod 1181 px: UI SDK Drawer s desnog ruba. Drži fokus u sebi,
- * zatvara se Escapeom ili dodirom pozadine i vraća fokus na gumb. Poveznica
- * prvo zatvori izbornik, a skok na sidro slijedi kad se drawer zatvori, da
- * zaključano skrolanje stranice ne poništi skok.
+ * Izbornik ispod 1181 px: UI SDK Drawer s gornjeg ruba preko cijelog ekrana,
+ * sa sekcijama u verzalu. Drži fokus u sebi, zatvara se Escapeom i
+ * vraća fokus na gumb. Poveznica prvo zatvori izbornik, a skok na sidro
+ * slijedi kad se drawer zatvori, da zaključano skrolanje ne poništi skok.
  */
-export default function MobileMenu() {
+export default function MobileMenu({ sekcije }: { sekcije: Sekcija[] }) {
   const [open, setOpen] = useState(false);
   const pendingHash = useRef<string | null>(null);
 
-  useEffect(() => {
-    finishDrawerMotion();
-  }, [open]);
-
   return (
     <Drawer
-      side="right"
+      side="top"
       open={open}
       onOpenChange={setOpen}
       preventEdgeSwipe
       onOpenChangeComplete={(isOpen) => {
         if (isOpen || !pendingHash.current) return;
-        window.location.hash = pendingHash.current;
+        document.querySelector(pendingHash.current)?.scrollIntoView();
+        history.replaceState(null, "", pendingHash.current);
         pendingHash.current = null;
       }}
     >
-      <DrawerTrigger className="bg-zuta px-2.5 py-[7px] text-[13px] leading-none font-bold tracking-[.03em] text-plava uppercase desk:hidden">
-        Izbornik
+      <DrawerTrigger className="zaglavlje__izbornik" aria-label="Otvori izbornik">
+        <Crte />
       </DrawerTrigger>
-      <DrawerBackdrop className="bg-plava/60" />
-      <DrawerContent className="ploha flex h-dvh w-full max-w-[420px] flex-col overscroll-contain">
-        <div className="flex h-10 items-center justify-between px-4">
-          <DrawerTitle className="text-[13px] leading-none font-bold tracking-[.03em] uppercase">
-            Izbornik
-          </DrawerTitle>
-          <DrawerClose className="bg-zuta px-2.5 py-[7px] text-[13px] leading-none font-bold tracking-[.03em] text-plava uppercase">
-            Zatvori
+      <DrawerBackdrop className="izbornik__pozadina" />
+      <DrawerContent className="izbornik">
+        <div className="izbornik__vrh">
+          <span className="zaglavlje__grb">
+            <Image src="/grb-128.webp" alt="" width={128} height={130} sizes="44px" />
+            <DrawerTitle className="zaglavlje__ime">
+              NK Vrapče<small>od 1938.</small>
+            </DrawerTitle>
+          </span>
+          <DrawerClose className="zaglavlje__izbornik" data-otvoreno="" aria-label="Zatvori izbornik">
+            <Crte />
           </DrawerClose>
         </div>
-        <nav aria-label="Izbornik" className="min-h-0 flex-1 overflow-y-auto px-4 pt-6 pb-8">
-          <ul>
-            {SVE_POVEZNICE.map((link) => (
-              <li key={link.href} className="border-b border-bijela/30">
-                <a
-                  href={link.href}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    pendingHash.current = link.href;
-                    setOpen(false);
-                  }}
-                  className="flex min-h-14 items-center text-[26px] leading-none font-bold italic hover:text-zuta"
-                >
-                  {link.label}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <div className="izbornik__tijelo">
+          <nav aria-label="Mobilna navigacija">
+            <ol>
+              {izbornik(sekcije).map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      pendingHash.current = link.href;
+                      setOpen(false);
+                    }}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+          <p className="izbornik__dno">
+            {KLUB.adresa} · <a href={KLUB.mobitel.href}>{KLUB.mobitel.label}</a>
+          </p>
+        </div>
       </DrawerContent>
     </Drawer>
   );

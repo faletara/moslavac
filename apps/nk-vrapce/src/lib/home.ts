@@ -1,112 +1,84 @@
 import "server-only";
-import { ONE_DAY_TTL } from "@/lib/helpers/cacheTtl";
-import { getHnsTeamId } from "@/lib/hns/client";
-import {
-  fetchAllMatches,
-  fetchMatchEvents,
-  fetchMatchInfo,
-} from "@/lib/hns/matches";
-import { isFinished } from "@/lib/hns/matchStatus";
+import { cache } from "react";
+import { computeSeasonStats, type SeasonStats } from "@/lib/helpers/seasonStats";
+import { getHnsTeamId, getSeniorCompetitionFilter } from "@/lib/hns/client";
+import { fetchAllCompetitions, fetchCompetitionMatches } from "@/lib/hns/competitions";
+import { fetchAllMatches, fetchMatchInfo } from "@/lib/hns/matches";
+import { fetchPlayerPhotos } from "@/lib/hns/players";
 import { fetchTeamStandings } from "@/lib/hns/standings";
-import { fetchClubDetails } from "@/lib/hns/team";
 import { fetchNewsPaginated } from "@/lib/payload/getNews";
-import type { Facility, Match, MatchSide, TeamRanking } from "@/types/hns";
+import { fetchRoster } from "@/lib/payload/getRoster";
+import type { Competition, Facility, Match, TeamRanking } from "@/types/hns";
 import type { News } from "@/types/news";
-import { competitionLabel, weekendDayKeys, zagrebDayKey } from "./format";
+import { competitionLabel } from "./format";
+import { igraci, type Igrac } from "./momcad";
+import { kandidatiSezona, odaberiSezonu, oznakaSezone, polozaj, type Polozaj } from "./sezona";
 import { fetchShop, type Shop } from "./shop";
+import { uzrasti, type Uzrast } from "./skola";
+import {
+  odaberiRaspored,
+  sljedecaSeniora,
+  stanjeHeroja,
+  zadnjaSeniora,
+  type Raspored,
+  type StanjeHeroja,
+} from "./trenutak";
 
-/** Treća NL Centar, liga seniora. */
-const SENIOR_LEAGUE_ID = 114608014;
+const NEWS_SHOWN = 4;
 
-const TABLE_ROWS = 6;
+/** Igralište najavljene utakmice rijetko se mijenja. */
+const IGRALISTE_TTL = 3600;
+/** Utakmica u tijeku: rezultat i faza. */
+const UZIVO_TTL = 30;
 
-const NEXT_MATCHES_FALLBACK = 5;
-
-/** Novosti u kojima se traži izvještaj sa zadnje utakmice seniora. */
-const NEWS_WINDOW = 20;
-
-/** Mjesto utakmice ne dolazi u popisu, pa se dohvaća po utakmici. */
-const VENUE_TTL = 3600;
-
-export interface ScheduleBlock {
-  /** "Ovaj vikend" ili, kad vikend nema utakmica, "Sljedeće utakmice". */
-  title: string;
-  isWeekend: boolean;
-  matches: Match[];
+/** Sezona seniora koja se prikazuje: tekuća, ili prošla dok tekuća nema odigrano kolo. */
+export interface PrikazSezone {
+  /** "Treća NL Centar" */
+  liga: string;
+  /** "Sezona 2026./27." */
+  oznaka: string;
+  stats: SeasonStats;
+  tablica: TeamRanking[];
+  polozaj: Polozaj | null;
+  /** Zadnje odigrano kolo (slobodno kolo ili odgoda znače da nije broj naših utakmica). */
+  kolo: number;
 }
 
 export interface HomeData {
   ourTeamId: number;
-  ourFacilityId: number | null;
-  lastSenior: Match | null;
-  lastSeniorScorers: string[];
-  lastSeniorReport: News | null;
-  nextSenior: Match | null;
-  schedule: ScheduleBlock;
-  venues: Map<number, Facility>;
-  standings: TeamRanking[];
-  leadNews: News | null;
-  moreNews: News[];
+  heroj: StanjeHeroja;
+  /** Igralište najavljene utakmice heroja. */
+  herojIgraliste: Facility | null;
+  sezona: PrikazSezone | null;
+  /** Kalendarska sezona danas (od kolovoza), za godišta škole. */
+  /** Uzrasti škole s godištima tekuće sezone. */
+  uzrasti: Uzrast[];
+  raspored: Raspored | null;
+  igraci: Igrac[];
+  news: News[];
   shop: Shop | null;
 }
 
-function isSenior(match: Match): boolean {
-  return competitionLabel(match.competition?.name ?? "").isSenior;
+/** Sekcije početne koje postoje samo s podacima; navigacija nudi samo one koje se prikazuju. */
+export type Sekcija = "sezona" | "raspored" | "momcad" | "novosti" | "shop";
+
+async function bezGreske<T>(opis: string, obecanje: Promise<T>, zamjena: T): Promise<T> {
+  try {
+    return await obecanje;
+  } catch (error) {
+    console.error(`${opis} nije dohvaćeno`, error);
+
+    return zamjena;
+  }
 }
 
-function ourSide(match: Match, ourTeamId: number): MatchSide | null {
-  if (match.teamSide) return match.teamSide;
-  if (match.homeTeam?.id === ourTeamId) return "home";
-  if (match.awayTeam?.id === ourTeamId) return "away";
+async function fetchVenue(match: Match, revalidate: number): Promise<Facility | null> {
+  if (match.facility) return match.facility;
+  if (match.id == null) return null;
 
-  return null;
-}
+  const info = await fetchMatchInfo({ matchId: match.id, revalidate });
 
-function surname(name: string): string {
-  return name.trim().split(/\s+/).at(-1) ?? name;
-}
-
-/** Naši strijelci s minutom: "Blagoev 52'", autogol protivnika s "(ag)". */
-async function fetchScorers(match: Match, ourTeamId: number): Promise<string[]> {
-  if (match.id == null) return [];
-
-  const side = ourSide(match, ourTeamId);
-
-  if (!side) return [];
-
-  const events = await fetchMatchEvents({ matchId: match.id, revalidate: VENUE_TTL });
-
-  return events.flatMap((event) => {
-    if (!event.player?.name) return [];
-
-    const minute = event.displayMinute ?? (event.minute != null ? `${event.minute}'` : "");
-
-    if (event.kind === "goal" && event.side === side) {
-      return [`${surname(event.player.name)} ${minute}`.trim()];
-    }
-
-    if (event.kind === "own-goal" && event.side != null && event.side !== side) {
-      return [`${surname(event.player.name)} (ag) ${minute}`.trim()];
-    }
-
-    return [];
-  });
-}
-
-async function fetchVenues(matches: Match[]): Promise<Map<number, Facility>> {
-  const ids = [...new Set(matches.flatMap((m) => (m.id == null ? [] : [m.id])))];
-
-  const infos = await Promise.all(
-    ids.map((matchId) => fetchMatchInfo({ matchId, revalidate: VENUE_TTL })),
-  );
-
-  const venues = new Map<number, Facility>();
-
-  infos.forEach((info, index) => {
-    if (info?.facility) venues.set(ids[index], info.facility);
-  });
-
-  return venues;
+  return info?.facility ?? null;
 }
 
 function dedupe(matches: Match[]): Match[] {
@@ -120,78 +92,116 @@ function dedupe(matches: Match[]): Match[] {
   });
 }
 
-function schedule(matches: Match[], upcoming: Match[], nowMs: number): ScheduleBlock {
-  const weekend = new Set(weekendDayKeys(nowMs));
-  const weekendMatches = matches
-    .filter((m) => m.kickoffAtUtcMs != null && weekend.has(zagrebDayKey(m.kickoffAtUtcMs)))
-    .sort((a, b) => (a.kickoffAtUtcMs ?? 0) - (b.kickoffAtUtcMs ?? 0));
+/**
+ * Utakmica seniora koja je trebala početi: popis utakmica kasni do minute, pa
+ * se rezultat, status i faza čitaju iz detalja utakmice (30 s).
+ */
+async function osvjeziPocetu(matches: Match[], nowMs: number): Promise<Match[]> {
+  const pocela = sljedecaSeniora(matches, nowMs);
 
-  if (weekendMatches.length > 0) {
-    return { title: "Ovaj vikend", isWeekend: true, matches: weekendMatches };
-  }
+  if (pocela?.id == null || (pocela.kickoffAtUtcMs ?? Infinity) > nowMs) return matches;
+
+  const svjeza = await fetchMatchInfo({ matchId: pocela.id, revalidate: UZIVO_TTL });
+
+  if (!svjeza) return matches;
+
+  const { score, liveStatus, minute, currentMinute, currentPhase } = svjeza;
+  const facility = svjeza.facility ?? pocela.facility;
+
+  return matches.map((m) =>
+    m.id === pocela.id ? { ...m, score, liveStatus, minute, currentMinute, currentPhase, facility } : m,
+  );
+}
+
+async function prikazSezone(
+  natjecanja: Competition[],
+  filter: string | null,
+  ourTeamId: number,
+): Promise<PrikazSezone | null> {
+  // Dvije najnovije sezone: nova se prikazuje od prvog odigranog kola, do tada prošla.
+  const kandidati = await Promise.all(
+    kandidatiSezona(natjecanja, filter)
+      .slice(0, 2)
+      .map(async (k) => {
+        const stats = computeSeasonStats(
+          await fetchCompetitionMatches({ competitionId: k.natjecanje.id }),
+          ourTeamId,
+        );
+
+        return { ...k, stats, odigrano: stats.played };
+      }),
+  );
+  const odabrana = odaberiSezonu(kandidati);
+
+  if (!odabrana) return null;
+
+  const tablica = await fetchTeamStandings({ competitionId: odabrana.natjecanje.id });
 
   return {
-    title: "Sljedeće utakmice",
-    isWeekend: false,
-    matches: upcoming.slice(0, NEXT_MATCHES_FALLBACK),
+    liga: competitionLabel(odabrana.natjecanje.name).competition,
+    oznaka: oznakaSezone(odabrana.pocetak),
+    stats: odabrana.stats,
+    tablica,
+    polozaj: polozaj(tablica, ourTeamId),
+    kolo: odabrana.stats.matches.reduce((max, m) => Math.max(max, m.round ?? 0), 0) || odabrana.stats.played,
   };
 }
 
-export async function getHomeData(nowMs = Date.now()): Promise<HomeData> {
-  const [teamId, allMatches, standings, news, shop, club] = await Promise.all([
-    getHnsTeamId(),
-    fetchAllMatches(),
-    fetchTeamStandings({ competitionId: SENIOR_LEAGUE_ID }),
-    fetchNewsPaginated({ page: 1, size: NEWS_WINDOW }),
-    fetchShop(),
-    fetchClubDetails({ revalidate: ONE_DAY_TTL }),
-  ]);
-
+async function ucitaj(): Promise<HomeData> {
+  const nowMs = Date.now();
+  const teamId = await bezGreske("HNS id kluba", getHnsTeamId(), "");
   const ourTeamId = Number(teamId);
-  const matches = dedupe(allMatches);
 
-  const played = matches
-    .filter((m) => isFinished(m) && m.kickoffAtUtcMs != null)
-    .sort((a, b) => (b.kickoffAtUtcMs ?? 0) - (a.kickoffAtUtcMs ?? 0));
-
-  const upcoming = matches
-    .filter((m) => !isFinished(m) && m.kickoffAtUtcMs != null && m.kickoffAtUtcMs >= nowMs)
-    .sort((a, b) => (a.kickoffAtUtcMs ?? 0) - (b.kickoffAtUtcMs ?? 0));
-
-  const lastSenior = played.find(isSenior) ?? null;
-  const nextSenior = upcoming.find(isSenior) ?? null;
-  const scheduleBlock = schedule(matches, upcoming, nowMs);
-
-  const [venues, lastSeniorScorers] = await Promise.all([
-    fetchVenues([
-      ...(lastSenior ? [lastSenior] : []),
-      ...(nextSenior ? [nextSenior] : []),
-      ...scheduleBlock.matches,
-    ]),
-    lastSenior ? fetchScorers(lastSenior, ourTeamId) : Promise.resolve([]),
+  const [sveUtakmice, svaNatjecanja, filter, news, shop, roster] = await Promise.all([
+    teamId ? fetchAllMatches() : Promise.resolve([]),
+    teamId ? fetchAllCompetitions() : Promise.resolve([]),
+    bezGreske("Filtar lige seniora", getSeniorCompetitionFilter(), null),
+    bezGreske("Novosti", fetchNewsPaginated({ page: 1, size: NEWS_SHOWN }).then((n) => n.content), []),
+    fetchShop(),
+    bezGreske("Momčad iz CMS-a", fetchRoster(), []),
   ]);
 
-  const newsItems = news.content;
-  const leadNews = newsItems.find((item) => item.thumbnailPath) ?? null;
-  const moreNews = newsItems.filter((item) => item !== leadNews).slice(0, 3);
+  const utakmice = await osvjeziPocetu(dedupe(sveUtakmice), nowMs);
+  const heroj = stanjeHeroja({
+    zadnja: zadnjaSeniora(utakmice),
+    sljedeca: sljedecaSeniora(utakmice, nowMs),
+    nowMs,
+  });
+  const najava = heroj.vrsta === "sljedeca" ? heroj.utakmica : null;
 
-  const lastSeniorReport =
-    lastSenior?.id != null
-      ? (newsItems.find((item) => item.sourceMatchId === lastSenior.id) ?? null)
-      : null;
+  // Popis svih natjecanja nosi i prošlu sezonu; ona iz utakmica su rezerva ako popis zakaže.
+  const natjecanja = [...svaNatjecanja, ...utakmice.flatMap((m) => (m.competition ? [m.competition] : []))];
+
+  const [herojIgraliste, sezona, hnsFotke] = await Promise.all([
+    najava ? fetchVenue(najava, IGRALISTE_TTL) : Promise.resolve(null),
+    teamId ? prikazSezone(natjecanja, filter, ourTeamId) : Promise.resolve(null),
+    bezGreske("Fotke igrača", fetchPlayerPhotos({ personIds: roster.map((r) => r.personId) }), {}),
+  ]);
 
   return {
     ourTeamId,
-    ourFacilityId: club?.facility?.id ?? null,
-    lastSenior,
-    lastSeniorScorers,
-    lastSeniorReport,
-    nextSenior,
-    schedule: scheduleBlock,
-    venues,
-    standings: standings.slice(0, TABLE_ROWS),
-    leadNews,
-    moreNews,
+    heroj,
+    herojIgraliste,
+    sezona,
+    uzrasti: uzrasti(nowMs),
+    raspored: odaberiRaspored(utakmice, nowMs),
+    igraci: igraci(roster, hnsFotke),
+    news,
     shop,
   };
+}
+
+/** Podaci početne, jednom po zahtjevu (koriste ih i stranica i navigacija u layoutu). */
+export const getHomeData = cache(ucitaj);
+
+export function sekcije(data: HomeData): Set<Sekcija> {
+  const s = new Set<Sekcija>();
+
+  if (data.sezona && (data.sezona.stats.played > 0 || data.sezona.tablica.length > 0)) s.add("sezona");
+  if (data.raspored) s.add("raspored");
+  if (data.igraci.length > 0) s.add("momcad");
+  if (data.news.length > 0) s.add("novosti");
+  if (data.shop) s.add("shop");
+
+  return s;
 }

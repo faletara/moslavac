@@ -1,7 +1,7 @@
 # Shared packages
 
-The platform layer that every club frontend (`apps/moslavac`, `apps/sloga-mravince`,
-`apps/nk-vrapce`, `apps/template`) shares. Previously each app carried a
+The platform layer that every club frontend (`apps/moslavac`, `apps/sloga-mravince`, `apps/nk-garic-garesnica`,
+`apps/template`) shares. Previously each app carried a
 byte-identical copy of all of this; it now lives here once.
 
 | Package         | Concern                                                              |

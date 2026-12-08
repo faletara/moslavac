@@ -5,21 +5,6 @@
 
 const TIME_ZONE = "Europe/Zagreb";
 
-const MJESECI_GENITIV = [
-  "siječnja",
-  "veljače",
-  "ožujka",
-  "travnja",
-  "svibnja",
-  "lipnja",
-  "srpnja",
-  "kolovoza",
-  "rujna",
-  "listopada",
-  "studenoga",
-  "prosinca",
-];
-
 const DANI_KRATKO = ["Ned", "Pon", "Uto", "Sri", "Čet", "Pet", "Sub"];
 
 const zagrebParts = new Intl.DateTimeFormat("en-GB", {
@@ -78,26 +63,6 @@ function dayKey(year: number, month: number, day: number): string {
   return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-/** Petak, subota i nedjelja tekućeg tjedna (pon–ned), kao ključevi dana. */
-export function weekendDayKeys(nowMs: number): string[] {
-  const today = zagrebDate(nowMs);
-  const offsetToFriday = today.weekday === 0 ? -2 : 5 - today.weekday;
-  const friday = Date.UTC(today.year, today.month - 1, today.day + offsetToFriday);
-
-  return [0, 1, 2].map((plus) => {
-    const d = new Date(friday + plus * 86_400_000);
-
-    return dayKey(d.getUTCFullYear(), d.getUTCMonth() + 1, d.getUTCDate());
-  });
-}
-
-/** "5. studenoga 2026." */
-export function formatNewsDate(iso: string): string {
-  const d = zagrebDate(Date.parse(iso));
-
-  return `${d.day}. ${MJESECI_GENITIV[d.month - 1]} ${d.year}.`;
-}
-
 /** "Sub, 28. 11." */
 export function formatMatchDay(ms: number): string {
   const d = zagrebDate(ms);
@@ -115,7 +80,7 @@ export function formatKickoff(ms: number): string {
 /** "NK Lokomotiva (Z)" → "Lokomotiva", "HNK Segesta" → "Segesta". */
 export function shortTeamName(name: string): string {
   return name
-    .replace(/^(?:[GH]?NK|NŠ|ŠN|SNK|ONK)\s+/u, "")
+    .replace(/^(?:(?:[GH]?S?NK|NŠ|ŠNM?|ONK)\s+)+/u, "")
     .replace(/\s*\([A-ZČĆŠĐŽ]{1,3}\)$/u, "")
     .trim();
 }
@@ -136,6 +101,10 @@ export interface CompetitionLabel {
   /** "Treća NL Centar", "2. B2 ZNL" */
   competition: string;
   isSenior: boolean;
+  /** "Limači", "Seniori" */
+  uzrast: string;
+  /** "2017", kad liga nosi godište */
+  godiste: string | null;
 }
 
 function titleCaseWord(word: string): string {
@@ -170,13 +139,15 @@ export function competitionLabel(name: string): CompetitionLabel {
     .join(" ");
 
   if (!uzrast) {
-    return { category: "Seniori", competition: rest, isSenior: true };
+    return { category: "Seniori", competition: rest, isSenior: true, uzrast: "Seniori", godiste: null };
   }
 
   return {
     category: godiste ? `${uzrast.naziv} ${godiste}.` : uzrast.naziv,
     competition: rest,
     isSenior: false,
+    uzrast: uzrast.naziv,
+    godiste: godiste ?? null,
   };
 }
 
@@ -187,15 +158,59 @@ export function formatRound(round: string | null): string | null {
   return /^\d+$/.test(round) ? `${round}. kolo` : round;
 }
 
-/** 1 artikl, 2–4 artikla, 5+ artikala (11–14 artikala). */
-export function artikliLabel(count: number): string {
-  const mod10 = count % 10;
-  const mod100 = count % 100;
+/** "7. 12. 2026." */
+export function formatDatum(ms: number): string {
+  const d = zagrebDate(ms);
 
-  if (mod10 === 1 && mod100 !== 11) return `${count} artikl`;
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) {
-    return `${count} artikla`;
+  return `${d.day}. ${d.month}. ${d.year}.`;
+}
+
+/** Ishod iz našeg kuta: slovo na pločici i riječ za čitač ekrana. */
+export const ISHOD = {
+  W: { slovo: "P", rijec: "pobjeda" },
+  D: { slovo: "N", rijec: "neriješeno" },
+  L: { slovo: "I", rijec: "poraz" },
+} as const;
+
+/** "Sub 5. 12." (bez zareza, za ploču polazaka) */
+export function formatDanKratko(ms: number): string {
+  return formatMatchDay(ms).replace(",", "");
+}
+
+/** HNS za utakmicu bez satnice upiše ponoć po zagrebačkom vremenu. */
+export function imaSatnicu(ms: number): boolean {
+  const d = zagrebDate(ms);
+
+  return d.hour !== 0 || d.minute !== 0;
+}
+
+/** Vlastita imena koja u naslovu iz verzala ostaju s velikim početnim slovom. */
+const VLASTITA = /^(vrap|zapreš|zagreb|hajduk|samobor|medulin|split|lunatics|nk$|hns$|znl$)/iu;
+
+/**
+ * Naslov vijesti iz CMS-a za prikaz: razmaknuta slova ("L U D I L O   U")
+ * se skupe, a naslov u verzalu postane rečenica, uz vlastita imena.
+ */
+export function naslovVijesti(naslov: string): string {
+  let tekst = naslov.trim();
+
+  if (/^(\S ){3,}/u.test(tekst)) {
+    tekst = tekst
+      .split(/\s{2,}/u)
+      .map((rijec) => rijec.replace(/ /g, ""))
+      .join(" ");
   }
 
-  return `${count} artikala`;
+  if (tekst !== tekst.toLocaleUpperCase("hr") || !/\p{L}{3}/u.test(tekst)) return tekst;
+
+  return tekst
+    .toLocaleLowerCase("hr")
+    .split(" ")
+    .map((rijec, i) => {
+      if (/^(nk|hns|znl)$/u.test(rijec)) return rijec.toLocaleUpperCase("hr");
+      if (i === 0 || VLASTITA.test(rijec)) return rijec.charAt(0).toLocaleUpperCase("hr") + rijec.slice(1);
+
+      return rijec;
+    })
+    .join(" ");
 }

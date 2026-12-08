@@ -14,6 +14,7 @@ import type { HnsTransport } from "./context";
 import { currentSeasonTag } from "./client";
 import {
   fetchAllCompetitionMatches,
+  fetchAllCompetitions,
   fetchCompetitionInfo,
   fetchCompetitionMatches,
   fetchCurrentSeasonCompetitions,
@@ -27,6 +28,7 @@ import {
   fetchMatchInfo,
   fetchMatchLineups,
   fetchMatchReferees,
+  fetchPastMatchesOrThrow,
   fetchUpcomingMatches,
 } from "./matches";
 import { fetchPlayerDetails, fetchPlayerPhotos, fetchPlayerStats, searchPlayers } from "./players";
@@ -266,6 +268,47 @@ describe("HNS fetchers", () => {
   });
 });
 
+describe("fetchAllCompetitions", () => {
+  it("nosi ligu prošle sezone i kad je daleko iza zadnjih 75 klupskih utakmica", async () => {
+    const calls: string[] = [];
+    // Ljetna pauza: zadnjih 75 utakmica su same mlađe kategorije nove sezone.
+    const mlade = Array.from({ length: 75 }, (_, i) => ({
+      id: 1000 + i,
+      competition: { id: 9, name: "1. ZNL PIONIRI 26/27" },
+    }));
+    const transport: HnsTransport = async (endpoint) => {
+      calls.push(endpoint);
+
+      if (endpoint.startsWith("/api/live/team/42/matches/paginated/past/")) return { result: mlade };
+      if (endpoint.startsWith("/api/live/competition/list/all/42")) {
+        return [
+          { id: 2, name: "Treća NL Centar 26/27", active: true },
+          { id: 9, name: "1. ZNL PIONIRI 26/27", active: true },
+          { id: 1, name: "TREĆA NL CENTAR 25/26", active: false },
+          { id: 0, name: "Treća NL Centar 24/25", active: false },
+        ];
+      }
+
+      throw new Error(`unexpected endpoint ${endpoint}`);
+    };
+
+    const [utakmice, natjecanja] = await runWithHnsContext(ctx(transport), () =>
+      Promise.all([fetchPastMatchesOrThrow(), fetchAllCompetitions()]),
+    );
+
+    expect(utakmice.some((m) => m.competition?.id === 1)).toBe(false);
+    expect(natjecanja.map((c) => [c.id, c.name, c.active])).toEqual([
+      [2, "Treća NL Centar 26/27", true],
+      [9, "1. ZNL PIONIRI 26/27", true],
+      [1, "TREĆA NL CENTAR 25/26", false],
+      [0, "Treća NL Centar 24/25", false],
+    ]);
+    expect(calls.filter((c) => c.includes("/competition/list/all/"))).toEqual([
+      "/api/live/competition/list/all/42?teamIdFilter=42",
+    ]);
+  });
+});
+
 describe("HNS fetcher cache TTL", () => {
   type Fetch = (opts: { revalidate?: number }) => Promise<object | null>;
 
@@ -280,6 +323,7 @@ describe("HNS fetcher cache TTL", () => {
     ["fetchCurrentSeasonCompetitionsResult", (o) => fetchCurrentSeasonCompetitionsResult(o), [3600]],
     ["fetchCurrentSeasonCompetitions", (o) => fetchCurrentSeasonCompetitions(o), [3600]],
     ["fetchSeniorCompetition", (o) => fetchSeniorCompetition(o), [3600]],
+    ["fetchAllCompetitions", (o) => fetchAllCompetitions(o), [3600]],
     ["fetchCompetitionInfo", (o) => fetchCompetitionInfo({ competitionId: 8, ...o }), [3600]],
     ["fetchCompetitionMatches", (o) => fetchCompetitionMatches({ competitionId: 8, ...o }), [3600]],
     ["fetchAllCompetitionMatches", (o) => fetchAllCompetitionMatches({ competitionId: 8, ...o }), [3600]],

@@ -1,50 +1,88 @@
+"use client";
+
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import type { Sekcija } from "@/lib/home";
 import MobileMenu from "./MobileMenu";
-import { DESNA_NAVIGACIJA, GLAVNA_NAVIGACIJA } from "./nav";
+import { glavnaNavigacija } from "./nav";
 
 /**
- * Plava traka s navigacijom i grb koji visi preko trake i fotke na heroju.
- * Zaglavlje nema visinu, pa fotka počinje odmah ispod trake.
+ * Zalijepljeno zaglavlje: grb s imenom i navigacija po sekcijama. Na vrhu
+ * početne prozirno je i leži na heroju, nakon skrola postaje svijetla traka. Ispod 1181 px ostaje grb i izbornik.
+ * Nakon prvih 600 px skrije se dok se skrola prema dolje i vrati čim se
+ * krene gore (osim uz smanjen pokret); skrol prati ScrollTrigger, ne vlastiti
+ * `scroll` listener. Poveznica sekcije koja je na sredini
+ * ekrana dobije tanku crtu.
  */
-export default function Header() {
+export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
+  const [skrolano, setSkrolano] = useState(false);
+  const [skriveno, setSkriveno] = useState(false);
+  const [aktivno, setAktivno] = useState<string | null>(null);
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+
+    const tiho = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const skrol = ScrollTrigger.create({
+      start: 0,
+      end: "max",
+      onUpdate: (st) => {
+        const y = st.scroll();
+
+        setSkrolano(y > 8);
+        if (!tiho && y > 600 && st.direction === 1) setSkriveno(true);
+        if (st.direction === -1) setSkriveno(false);
+      },
+      // Stranica otvorena usred skrola (povratak, sidro): rub zaglavlja odmah.
+      onRefresh: (st) => setSkrolano(st.scroll() > 8),
+    });
+
+    return () => skrol.kill();
+  }, []);
+
+  useEffect(() => {
+    const promatrac = new IntersectionObserver(
+      (unosi) => {
+        for (const u of unosi) if (u.isIntersecting) setAktivno(`#${u.target.id}`);
+      },
+      { rootMargin: "-45% 0px -50% 0px" },
+    );
+
+    document.querySelectorAll("main section[id]").forEach((s) => promatrac.observe(s));
+
+    return () => promatrac.disconnect();
+  }, []);
+
+  const klase = ["zaglavlje", skrolano && "je-skrolano", skriveno && "je-skriveno"]
+    .filter(Boolean)
+    .join(" ");
+
   return (
-    <>
-      <div className="bg-plava text-bijela">
-        <div className="flex h-10 items-center justify-end gap-5 px-4 text-[13px] leading-none font-bold tracking-[.03em] uppercase tab:pr-(--rub) tab:pl-[150px] desk:pl-[168px]">
-          <nav aria-label="Glavna" className="hidden gap-[22px] desk:flex">
-            {GLAVNA_NAVIGACIJA.map((link) => (
-              <a key={link.href} href={link.href} className="hover:text-zuta">
+    <header className={klase} id="vrh">
+      <a className="zaglavlje__grb" href="#vrh" aria-label="NK Vrapče, na vrh stranice">
+        <Image src="/grb-128.webp" alt="" width={128} height={130} sizes="44px" />
+        <span className="zaglavlje__ime">
+          NK Vrapče<small>od 1938.</small>
+        </span>
+      </a>
+      <nav className="zaglavlje__nav" aria-label="Glavna navigacija">
+        <ul>
+          {glavnaNavigacija(sekcije).map((link) => (
+            <li key={link.href}>
+              <a
+                href={link.href}
+                className={aktivno === link.href ? "je-aktivno" : undefined}
+                aria-current={aktivno === link.href ? "location" : undefined}
+              >
                 {link.label}
               </a>
-            ))}
-          </nav>
-          <span className="flex items-center gap-[18px] tab:ml-auto tab:gap-[22px]">
-            {DESNA_NAVIGACIJA.map((link) => (
-              <a key={link.href} href={link.href} className="hover:text-zuta">
-                {link.label}
-              </a>
-            ))}
-            <MobileMenu />
-          </span>
-        </div>
-      </div>
-      <header className="relative z-5 h-0">
-        <Link
-          href="/"
-          className="absolute top-[-30px] left-3 size-[84px] rounded-full bg-bijela p-1 tab:top-[-32px] tab:left-10 tab:size-[116px]"
-        >
-          <Image
-            src="/grb-hd.png"
-            alt="NK Vrapče, početna"
-            width={506}
-            height={512}
-            sizes="116px"
-            preload
-            className="size-full"
-          />
-        </Link>
-      </header>
-    </>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <MobileMenu sekcije={sekcije} />
+    </header>
   );
 }

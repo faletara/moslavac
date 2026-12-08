@@ -1,23 +1,21 @@
 import type { Metadata } from "next";
-import ComeToGround from "@/components/home/ComeToGround";
-import Contact from "@/components/home/Contact";
-import Fans from "@/components/home/Fans";
-import Hero from "@/components/home/Hero";
-import History from "@/components/home/History";
-import News from "@/components/home/News";
-import Schedule from "@/components/home/Schedule";
-import School from "@/components/home/School";
-import ShopSection from "@/components/home/ShopSection";
-import Standings from "@/components/home/Standings";
-import { getHomeData } from "@/lib/home";
+import Dodi from "@/components/home/Dodi";
+import Heroj from "@/components/home/Heroj";
+import Momcad from "@/components/home/Momcad";
+import Novosti from "@/components/home/Novosti";
+import Raspored from "@/components/home/Raspored";
+import Sezona from "@/components/home/Sezona";
+import Shop from "@/components/home/Shop";
+import Skola from "@/components/home/Skola";
+import Tribina from "@/components/home/Tribina";
+import { getHomeData, sekcije as dostupneSekcije } from "@/lib/home";
 import { getTenant } from "@/lib/payload/getTenant";
 
 export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const tenant = await getTenant();
-  const name = tenant.displayName;
-  const description = `Službena stranica ${name} – raspored utakmica, rezultati, tablica, vijesti i sve o klubu.`;
+  const description = `${tenant.displayName}, kvartovski klub s Aleje Bologne od 1938. Raspored, rezultati i tablica seniora, škola nogometa, Lunatics od 1993.`;
 
   return {
     description,
@@ -29,46 +27,25 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function HomePage() {
   const data = await getHomeData();
-  const venueOf = (id: number | null | undefined) =>
-    id != null ? (data.venues.get(id) ?? null) : null;
+  const sekcije = dostupneSekcije(data);
+  const { ourTeamId, sezona } = data;
 
   return (
     <>
-      <Hero
-        lastSenior={data.lastSenior}
-        venue={venueOf(data.lastSenior?.id)}
-        scorers={data.lastSeniorScorers}
-        report={data.lastSeniorReport}
-        ourTeamId={data.ourTeamId}
+      <Heroj
+        stanje={data.heroj}
+        igraliste={data.herojIgraliste}
+        ourTeamId={ourTeamId}
+        sekcije={sekcije}
       />
-      <News lead={data.leadNews} more={data.moreNews} />
-
-      {/* Utakmice i tablica: dva neovisna stupca, na mobitelu jedan ispod drugog. */}
-      <div className="grid grid-cols-1 items-start gap-x-(--razmak) px-(--rub) tab:grid-cols-2">
-        <div className="min-w-0">
-          <Schedule
-            lastSenior={data.lastSenior}
-            nextSenior={data.nextSenior}
-            schedule={data.schedule}
-            venues={data.venues}
-            ourTeamId={data.ourTeamId}
-          />
-        </div>
-        <div className="min-w-0">
-          <Standings rows={data.standings} ourTeamId={data.ourTeamId} />
-          <ComeToGround
-            schedule={data.schedule}
-            venues={data.venues}
-            ourFacilityId={data.ourFacilityId}
-          />
-        </div>
-      </div>
-
-      <Fans />
-      {data.shop && <ShopSection shop={data.shop} />}
-      <School />
-      <History />
-      <Contact />
+      {sekcije.has("novosti") && <Novosti vijesti={data.news} />}
+      {sekcije.has("sezona") && sezona && <Sezona sezona={sezona} ourTeamId={ourTeamId} />}
+      {sekcije.has("raspored") && data.raspored && <Raspored raspored={data.raspored} ourTeamId={ourTeamId} />}
+      {sekcije.has("shop") && data.shop && <Shop shop={data.shop} />}
+      {sekcije.has("momcad") && <Momcad igraci={data.igraci} />}
+      <Tribina />
+      <Skola uzrasti={data.uzrasti} />
+      <Dodi />
     </>
   );
 }

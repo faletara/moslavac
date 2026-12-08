@@ -10,7 +10,7 @@ import { getTenant } from "@/lib/payload/getTenant";
  * The frame every Club app's root layout renders into: document shell, club
  * identity, providers and analytics. What genuinely varies per club — fonts and
  * the Header/main/Footer arrangement — stays with the club, so a layout that
- * needs a different body structure (nk-vrapce's revealed footer) is not fighting
+ * needs a different body structure is not fighting
  * the shell.
  *
  * The Tenant is fetched here rather than passed in; `getTenant` is request
