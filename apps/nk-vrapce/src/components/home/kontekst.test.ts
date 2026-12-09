@@ -15,7 +15,7 @@ describe("kontekstHeroja", () => {
   });
 
   it("sljedeća: bez dana, jer ga najava već nosi velikim slovima", () => {
-    expect(kontekstHeroja("sljedeca", utakmica("KUP ZNS-a - SENIORI 26/27", SUBOTA))).toEqual(["Sljedeća", "Seniori", "KUP ZNS-a"]);
+    expect(kontekstHeroja("sljedeca", utakmica("KUP ZNS-a - SENIORI 26/27", SUBOTA))).toEqual(["Sljedeća", "Seniori", "Kup ZNS-a"]);
   });
 
   it("što nema, otpada", () => {
