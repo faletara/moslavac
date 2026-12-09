@@ -87,11 +87,30 @@ export interface RasporedStranice {
   sljedece: Match[];
   /** Od današnjeg dana kronološki, po mjesecima; na kraju utakmice bez termina. */
   nadolazece: Mjesec[];
-  /** Odigrane i prošle otkazane, od najnovije. */
+  /**
+   * Odigrane i prošle otkazane, od najnovije. Na `/utakmice` samo iz tekućeg
+   * i prethodnog kalendarskog mjeseca; stranica kategorije ima cijelu sezonu.
+   */
   odigrane: Mjesec[];
   brojOdigranih: number;
+  /** Odigrane su skraćene na zadnja dva mjeseca, pa stranica vodi na kategorije za sve rezultate. */
+  skraceneOdigrane: boolean;
   /** "Sezona 2026./27."; `null` kad nijedno natjecanje ne nosi sezonu. */
   sezona: string | null;
+}
+
+/** "2026-12" po zagrebačkom vremenu. */
+function kljucMjeseca(ms: number): string {
+  const d = zagrebDate(ms);
+
+  return `${d.year}-${String(d.month).padStart(2, "0")}`;
+}
+
+function prethodniMjesec(nowMs: number): string {
+  const d = zagrebDate(nowMs);
+  const [godina, mjesec] = d.month === 1 ? [d.year - 1, 12] : [d.year, d.month - 1];
+
+  return `${godina}-${String(mjesec).padStart(2, "0")}`;
 }
 
 function poMjesecima(utakmice: Match[]): Mjesec[] {
@@ -100,7 +119,7 @@ function poMjesecima(utakmice: Match[]): Mjesec[] {
   for (const m of utakmice) {
     const ms = m.kickoffAtUtcMs;
     const d = ms != null ? zagrebDate(ms) : null;
-    const kljuc = d ? `${d.year}-${String(d.month).padStart(2, "0")}` : "bez-termina";
+    const kljuc = ms != null ? kljucMjeseca(ms) : "bez-termina";
     const naslov = d ? `${MJESECI[d.month - 1]} ${d.year}` : "Termin nije objavljen";
     const grupa = grupe.get(kljuc) ?? { kljuc, naslov, utakmice: [] };
 
@@ -139,7 +158,10 @@ export function rasporedStranice(
   const redom = [...utakmice].sort(
     (a, b) => (a.kickoffAtUtcMs ?? Infinity) - (b.kickoffAtUtcMs ?? Infinity) || (a.id ?? 0) - (b.id ?? 0),
   );
-  const odigrane = redom.filter((m) => jeOdigrana(m, danas)).reverse();
+  const odigraneSezone = redom.filter((m) => jeOdigrana(m, danas)).reverse();
+  const odMjeseca = prethodniMjesec(nowMs);
+  const odigrane =
+    kategorija == null ? odigraneSezone.filter((m) => m.kickoffAtUtcMs != null && kljucMjeseca(m.kickoffAtUtcMs) >= odMjeseca) : odigraneSezone;
   const nadolazece = redom.filter((m) => !jeOdigrana(m, danas));
   const sljedece = kategorije.flatMap((k) => {
     const prva = nadolazece.find((m) => !isCalledOff(m) && m.kickoffAtUtcMs != null && kategorijaUtakmice(m)?.slug === k.slug);
@@ -153,6 +175,7 @@ export function rasporedStranice(
     nadolazece: poMjesecima(nadolazece),
     odigrane: poMjesecima(odigrane),
     brojOdigranih: odigrane.length,
+    skraceneOdigrane: odigrane.length < odigraneSezone.length,
     sezona: pocetak == null ? null : oznakaSezone(pocetak),
   };
 }

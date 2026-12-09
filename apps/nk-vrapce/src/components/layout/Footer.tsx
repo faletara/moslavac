@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { KLUB } from "@/lib/club";
 import type { Sekcija } from "@/lib/home";
-import { izbornik } from "./nav";
+import { hrefSidra, izbornik } from "./nav";
 
 /**
  * Tamnoplavo podnožje, nastavak plakata "Dođi na utakmicu" (adresa je tamo, pa
@@ -27,7 +27,7 @@ export default function Footer({ sekcije }: { sekcije: Sekcija[] }) {
             <ul>
               {izbornik(sekcije).map((l) => (
                 <li key={l.href}>
-                  <a href={l.href}>{l.label}</a>
+                  <a href={hrefSidra(l.href, false)}>{l.label}</a>
                 </li>
               ))}
             </ul>

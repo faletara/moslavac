@@ -13,7 +13,7 @@ import {
   zagrebDate,
 } from "@/lib/format";
 import { nasIshod, nazivNatjecanja, putanjaNatjecanja, type NasPolozaj } from "@/lib/natjecanje";
-import type { Kategorija, Mjesec, RasporedStranice } from "@/lib/raspored";
+import { putanjaRasporeda, type Kategorija, type Mjesec, type RasporedStranice } from "@/lib/raspored";
 import { putanjaUtakmice, stanjeUtakmice } from "@/lib/utakmica";
 import type { Competition, Match, Team } from "@/types/hns";
 import Chipovi from "./Chipovi";
@@ -58,7 +58,7 @@ export default function Raspored({
   ourTeamId: number;
   naTablici?: NaTablici | null;
 }) {
-  const { kategorije, sljedece, nadolazece, odigrane, brojOdigranih, sezona } = model;
+  const { kategorije, sljedece, nadolazece, odigrane, brojOdigranih, skraceneOdigrane, sezona } = model;
   const prazno = nadolazece.length === 0 && odigrane.length === 0;
 
   return (
@@ -147,6 +147,23 @@ export default function Raspored({
                   <Mjeseci mjeseci={odigrane} svi={!kategorija} ourTeamId={ourTeamId} />
                 </section>
               </details>
+            )}
+
+            {skraceneOdigrane && (
+              <nav className="svi-rez" aria-labelledby="svi-rez-naslov">
+                <h2 className="svi-rez__naslov" id="svi-rez-naslov">
+                  Svi rezultati
+                </h2>
+                <ul className="svi-rez__niz">
+                  {kategorije.map((k) => (
+                    <li key={k.slug}>
+                      <a href={putanjaRasporeda(k)} className="svi-rez__veza">
+                        {k.naziv} <span aria-hidden>→</span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             )}
           </>
         )}

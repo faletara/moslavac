@@ -3,10 +3,11 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import type { Sekcija } from "@/lib/home";
 import MobileMenu from "./MobileMenu";
-import { glavnaNavigacija } from "./nav";
+import { glavnaNavigacija, hrefSidra } from "./nav";
 
 /**
  * Zalijepljeno zaglavlje: grb s imenom i navigacija po sekcijama. Na vrhu
@@ -20,6 +21,7 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
   const [skrolano, setSkrolano] = useState(false);
   const [skriveno, setSkriveno] = useState(false);
   const [aktivno, setAktivno] = useState<string | null>(null);
+  const naPocetnoj = usePathname() === "/";
 
   useEffect(() => {
     gsap.registerPlugin(ScrollTrigger);
@@ -72,7 +74,7 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
           {glavnaNavigacija(sekcije).map((link) => (
             <li key={link.href}>
               <a
-                href={link.href}
+                href={hrefSidra(link.href, naPocetnoj)}
                 className={aktivno === link.href ? "je-aktivno" : undefined}
                 aria-current={aktivno === link.href ? "location" : undefined}
               >

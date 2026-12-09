@@ -92,9 +92,10 @@ describe("rasporedStranice", () => {
     ]);
     expect(r.odigrane.map((g) => [g.naslov, g.utakmice.map((m) => m.id)])).toEqual([
       ["Studeni 2026", [odigrana.id, odgodenaProsla.id]],
-      ["Listopad 2026", [ranijaOdigrana.id]],
     ]);
-    expect(r.brojOdigranih).toBe(3);
+    expect(rasporedStranice(sezona, { kategorija: "kadeti", nowMs: SADA }).odigrane.flatMap((g) => g.utakmice.map((m) => m.id))).toEqual([
+      odgodenaProsla.id,
+    ]);
   });
 
   it("sljedeća utakmica svake kategorije, bez otkazanih; utakmica u tijeku je sljedeća", () => {
@@ -112,12 +113,32 @@ describe("rasporedStranice", () => {
     expect(r.kategorije.map((k) => k.slug)).toEqual(["seniori", "juniori", "kadeti"]);
   });
 
+  it("sve kategorije: odigrane samo iz tekućeg i prethodnog kalendarskog mjeseca; kategorija ima cijelu sezonu", () => {
+    const sve = rasporedStranice(sezona, { kategorija: null, nowMs: SADA });
+    const juniori = rasporedStranice(sezona, { kategorija: "juniori", nowMs: SADA });
+
+    expect(sve.odigrane.map((g) => g.naslov)).toEqual(["Studeni 2026"]);
+    expect(sve.brojOdigranih).toBe(2);
+    expect(sve.skraceneOdigrane).toBe(true);
+    expect(juniori.odigrane.map((g) => g.naslov)).toEqual(["Listopad 2026"]);
+    expect(juniori.skraceneOdigrane).toBe(false);
+  });
+
+  it("granica mjeseca je po zagrebačkom vremenu, i preko nove godine", () => {
+    // 1. 1. 2027. u 00:30 po Zagrebu je još 31. 12. po UTC-u.
+    const sijecanj = Date.UTC(2026, 11, 31, 23, 30);
+    const r = rasporedStranice([odigrana, ranijaOdigrana], { kategorija: null, nowMs: sijecanj });
+
+    expect(r.odigrane).toEqual([]);
+    expect(rasporedStranice([odigrana], { kategorija: null, nowMs: Date.UTC(2026, 11, 31, 22, 30) }).odigrane).toHaveLength(1);
+  });
+
   it("pauza sezone: nema budućih ni sljedeće, odigrane ostaju", () => {
-    const r = rasporedStranice([odigrana, ranijaOdigrana], { kategorija: null, nowMs: SADA });
+    const r = rasporedStranice([odigrana, ranijaOdigrana], { kategorija: "juniori", nowMs: SADA });
 
     expect(r.nadolazece).toEqual([]);
     expect(r.sljedece).toEqual([]);
-    expect(r.brojOdigranih).toBe(2);
+    expect(r.brojOdigranih).toBe(1);
   });
 
   it("aktivna sezona: nova postaje aktivna čim HNS objavi njezinu prvu utakmicu", () => {

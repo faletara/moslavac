@@ -1517,6 +1517,17 @@ a.red:focus-visible { outline-offset: -3px; }
 .odigrane[open] .odigrane__znak { transform: rotate(-135deg); margin-top: 6px; }
 .odigrane[open] > summary { margin-bottom: clamp(20px, 3vw, 36px); }
 
+/* ---------- Svi rezultati (na /utakmice odigrane su samo zadnja dva mjeseca) ---------- */
+.svi-rez { display: grid; gap: 14px; margin-top: clamp(28px, 4vw, 44px); padding-top: 18px; border-top: 2px solid var(--tinta); }
+.svi-rez__naslov { font: 700 .74rem/1 var(--tekst); letter-spacing: .16em; text-transform: uppercase; color: var(--siva); }
+.svi-rez__niz { display: flex; flex-wrap: wrap; gap: 8px; }
+.svi-rez__veza {
+  display: inline-flex; align-items: center; gap: .45em; min-height: 44px; padding: 0 16px;
+  font-weight: 700; text-decoration: none; box-shadow: inset 0 0 0 1.5px var(--tinta);
+  transition: background-color .2s, color .2s, box-shadow .2s;
+}
+.svi-rez__veza:hover { background: var(--kralj); color: var(--papir); box-shadow: inset 0 0 0 1.5px var(--kralj); }
+
 /* ---------- Prazno i pauza ---------- */
 .rpauza { display: grid; gap: 8px; padding: clamp(22px, 3vw, 36px); background: var(--papir-2); box-shadow: inset 4px 0 0 var(--zlato); }
 .rpauza__lbl { color: var(--siva); }
