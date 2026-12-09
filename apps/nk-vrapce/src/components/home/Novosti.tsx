@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatDatum, naslovVijesti } from "@/lib/format";
+import { putanjaNovosti as putanja } from "@/lib/novosti";
 import type { News } from "@/types/news";
-
-/** Stranica vijesti (`/novosti/[id]`, kao u ostalim klubovima) dolazi kasnije. */
-const putanja = (v: News) => `/novosti/${v.id}`;
 
 function Slika({ vijest, sizes }: { vijest: News; sizes: string }) {
   return (

@@ -121,6 +121,32 @@ export const fetchNewsById =(params: { id: string }): Promise<News | null> =>
     adapt: (doc) => adaptNews(doc),
   });
 
+/** Kazalo svih novosti (id, slug, naslov, datumi) bez sadržaja: za statične
+ * parametre i sitemap kluba koji novostima bez sluga gradi slug iz naslova. */
+export interface NewsIndexEntry {
+  id: number;
+  slug: string | null;
+  title: string;
+  date: string;
+  updatedAt: string;
+}
+
+export const fetchNewsIndex = (): Promise<NewsIndexEntry[]> =>
+  fetchList<PayloadNews, NewsIndexEntry>({
+    collection: "news",
+    schema: newsSchema,
+    sort: "-publishedAt",
+    limit: 1000,
+    depth: 0,
+    adapt: (doc) => ({
+      id: doc.id,
+      slug: doc.slug,
+      title: doc.title,
+      date: doc.publishedAt || doc.createdAt,
+      updatedAt: doc.updatedAt || doc.publishedAt || doc.createdAt,
+    }),
+  });
+
 /** Slug + timestamps only, for the sitemap. `depth: 0` and no lexical→HTML
  * conversion keep it cheap even across the full news archive. */
 export interface NewsSitemapEntry {

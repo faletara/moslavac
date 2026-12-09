@@ -34,6 +34,7 @@ import type {
 } from "@/types/hns";
 import type { News } from "@/types/news";
 import { Izmjena, Karton, Lopta, Pribadaca, Promasaj } from "./Ikone";
+import { putanjaNovosti } from "@/lib/novosti";
 
 const NASLOV: Record<TabUtakmice, string> = {
   najava: "Najava",
@@ -959,7 +960,7 @@ export function Zapisnik({
       {novost && (
         <Link
           className="zapisnik__novost"
-          href={`/novosti/${novost.slug}`}
+          href={putanjaNovosti(novost)}
           prefetch={false}
         >
           <span className="uoci__lbl">Novost</span>
