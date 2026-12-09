@@ -47,3 +47,11 @@ export function glavnaNavigacija(sekcije: readonly Sekcija[]): NavLink[] {
 export function izbornik(sekcije: readonly Sekcija[]): NavLink[] {
   return samoPrikazane(SVE, sekcije);
 }
+
+/**
+ * Sidra vode na sekcije početne. Izvan početne (utakmice, natjecanja) sidro
+ * bez putanje ne postoji na stranici, pa poveznica nosi i putanju početne.
+ */
+export function hrefSidra(href: string, naPocetnoj: boolean): string {
+  return naPocetnoj || !href.startsWith("#") ? href : `/${href}`;
+}

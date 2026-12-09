@@ -15,6 +15,7 @@ import { fetchTeamStandings } from "@/lib/hns/standings";
 import { fetchNewsByMatchId } from "@/lib/payload/getNews";
 import type { HeadToHead, Lineups, Match, MatchEvent, MatchInfo, TeamRanking } from "@/types/hns";
 import type { News } from "@/types/news";
+import { rasporedStranice, type RasporedStranice } from "./raspored";
 import { aktivnaSezona, natjecanjaSezone } from "./sezona";
 import { medusobniIsteKategorije, stanjeUtakmice, susjedneUtakmice } from "./utakmica";
 
@@ -103,4 +104,9 @@ export async function podaciUtakmice(match: Match & { id: number }): Promise<Pod
   ]);
 
   return { utakmica: match, dogadaji, postave, info, tablica, ...susjedneUtakmice(sezona, match), novost, h2h };
+}
+
+/** Model `/utakmice` (bez kategorije) ili stranice kategorije, u trenutku renderiranja. */
+export async function raspored(kategorija: string | null): Promise<RasporedStranice> {
+  return rasporedStranice(await utakmiceSezone(), { kategorija, nowMs: Date.now() });
 }

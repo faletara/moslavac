@@ -43,7 +43,8 @@ export function odlukaSlugaNatjecanja(slug: string, natjecanje: Competition | nu
 
 export { idIzSluga };
 
-function jeKup(natjecanje: Competition): boolean {
+/** Kup nema tablicu; HNS ga označi bez tablice ili ga zove kupom. */
+export function jeKup(natjecanje: Competition): boolean {
   return natjecanje.showStandings === false || /kup/iu.test(natjecanje.name);
 }
 

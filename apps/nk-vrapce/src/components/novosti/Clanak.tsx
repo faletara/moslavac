@@ -16,6 +16,11 @@ import KarticaUtakmice from "./KarticaUtakmice";
 import TaboviClanka from "./TaboviClanka";
 import "./novosti.css";
 
+/** Prazan odlomak iz CMS uređivača (`<p><br /></p>`) inače radi rupu u tekstu. */
+function bezPraznihOdlomaka(html: string): string {
+  return html.replace(/<p>(\s|<br\s*\/?>)*<\/p>/g, "");
+}
+
 const FOTOGRAFIJA = { one: "fotografija", few: "fotografije", many: "fotografija" };
 
 /**
@@ -62,7 +67,7 @@ function Vijest({ n, podaci }: { n: News; podaci: PodaciClanka }) {
           <Image src={n.thumbnailPath} alt="" fill preload sizes="(min-width: 860px) 780px, 100vw" />
         </figure>
       )}
-      {n.content && <div className="clanak__tekst" dangerouslySetInnerHTML={{ __html: n.content }} />}
+      {n.content && <div className="clanak__tekst" dangerouslySetInnerHTML={{ __html: bezPraznihOdlomaka(n.content) }} />}
       {broj > 0 && (
         <a className="clanak__na-galeriju" href="#galerija">
           <span className="clanak__slicice" aria-hidden>

@@ -10,7 +10,17 @@ import {
   fetchTeamStandings,
 } from "@/lib/hns/standings";
 import type { Competition, CompetitionPlayerStat, Match } from "@/types/hns";
-import { kartoniIgraca, poKolima, prethodnoNatjecanje, prikazTablice, type KartoniIgraca, type PrikazTablice } from "./natjecanje";
+import {
+  kartoniIgraca,
+  nasPolozaj,
+  poKolima,
+  prethodnoNatjecanje,
+  prikazTablice,
+  type KartoniIgraca,
+  type NasPolozaj,
+  type PrikazTablice,
+} from "./natjecanje";
+import { ligaKategorije } from "./raspored";
 import { aktivnaSezona } from "./sezona";
 import { utakmiceSezone } from "./stranicaUtakmice";
 
@@ -92,4 +102,31 @@ export async function podaciNatjecanja(n: SId): Promise<PodaciNatjecanja> {
     strijelci: golovi.filter((s) => s.value > 0).sort((a, b) => b.value - a.value),
     kartoni: kartoniIgraca(zuti, crveni),
   };
+}
+
+/**
+ * Naše mjesto u ligi kategorije, za blok "Na tablici" na stranici kategorije.
+ * `null` za kategoriju bez lige s tablicom ili dok nova sezona nema odigrano kolo.
+ */
+export async function naTabliciKategorije(
+  kategorija: string,
+): Promise<{ natjecanje: SId; polozaj: NasPolozaj } | null> {
+  const sezona = await utakmiceSezone();
+  const liga = ligaKategorije(sezona, kategorija);
+
+  if (!liga) return null;
+
+  const [teamId, tablica] = await Promise.all([
+    getHnsTeamId(),
+    fetchTeamStandings({ competitionId: liga.id, revalidate: PAGE_TTL }),
+  ]);
+  const prikaz = prikazTablice({
+    natjecanje: liga,
+    tablica,
+    utakmice: poKolima(sezona.filter((m) => m.competition?.id === liga.id)),
+    prethodno: null,
+  });
+  const polozaj = nasPolozaj(prikaz, Number(teamId));
+
+  return polozaj ? { natjecanje: liga, polozaj } : null;
 }

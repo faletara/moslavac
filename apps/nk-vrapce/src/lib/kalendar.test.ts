@@ -1,6 +1,7 @@
+import ICAL from "ical.js";
 import { describe, expect, it } from "vitest";
 import type { Match } from "@/types/hns";
-import { icsUtakmice } from "./kalendar";
+import { datotekaKalendara, icsKalendara, icsUtakmice, pretplataNaKalendar } from "./kalendar";
 
 function utakmica(polja: Partial<Match> = {}): Match {
   return {
@@ -89,5 +90,112 @@ describe("icsUtakmice", () => {
 
   it("bez termina nema kalendara", () => {
     expect(icsUtakmice(utakmica({ kickoffAtUtcMs: null }), OPCIJE)).toBeNull();
+  });
+});
+
+describe("icsKalendara", () => {
+  const FEED = { ...OPCIJE, naziv: "NK Vrapče — Kadeti" };
+
+  it("feed s više utakmica parser čita kao kalendar s naslovom i po jednim događajem za svaku", () => {
+    const ics = icsKalendara(
+      [
+        utakmica(),
+        utakmica({ id: 115979768, kickoffAtUtcMs: Date.UTC(2027, 2, 20, 9, 0) }),
+      ],
+      FEED,
+    );
+    const kalendar = new ICAL.Component(ICAL.parse(ics));
+    const dogadaji = kalendar.getAllSubcomponents("vevent").map((v) => new ICAL.Event(v));
+
+    expect(kalendar.getFirstPropertyValue("x-wr-calname")).toBe("NK Vrapče — Kadeti");
+    expect(dogadaji.map((d) => d.uid)).toEqual([
+      "utakmica-115979767@nk-vrapce.hr",
+      "utakmica-115979768@nk-vrapce.hr",
+    ]);
+    expect(dogadaji[0].summary).toBe("Trešnjevka - Vrapče (Kadeti)");
+    expect(dogadaji[0].location).toBe("Graba, Ilica 1, Zagreb");
+    expect(dogadaji[1].startDate.toJSDate().getTime()).toBe(Date.UTC(2027, 2, 20, 9, 0));
+  });
+
+  it("pomaknuta utakmica u kasnijem feedu ima isti UID i veći SEQUENCE", () => {
+    const prije = new ICAL.Component(ICAL.parse(icsKalendara([utakmica()], FEED)));
+    const poslije = new ICAL.Component(
+      ICAL.parse(
+        icsKalendara([utakmica({ kickoffAtUtcMs: Date.UTC(2027, 2, 20, 9, 0) })], {
+          ...FEED,
+          sada: FEED.sada + 6 * 3600 * 1000,
+        }),
+      ),
+    );
+    const [a, b] = [prije, poslije].map((k) => new ICAL.Event(k.getFirstSubcomponent("vevent")!));
+
+    expect(b.uid).toBe(a.uid);
+    expect(b.sequence).toBeGreaterThan(a.sequence);
+  });
+
+  it("kalendar traži osvježavanje i nosi zagrebačku zonu kao naputak", () => {
+    const r = redovi(icsKalendara([utakmica()], FEED));
+
+    expect(r).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT6H");
+    expect(r).toContain("X-PUBLISHED-TTL:PT6H");
+    expect(r).toContain("NAME:NK Vrapče — Kadeti");
+    expect(r).toContain("X-WR-TIMEZONE:Europe/Zagreb");
+  });
+
+  it("utakmice bez termina ili id-ja nisu u feedu, otkazana je CANCELLED", () => {
+    const kalendar = new ICAL.Component(
+      ICAL.parse(
+        icsKalendara(
+          [
+            utakmica({ kickoffAtUtcMs: null }),
+            utakmica({ id: null }),
+            utakmica({ id: 1, liveStatus: "CANCELED" }),
+          ],
+          FEED,
+        ),
+      ),
+    );
+    const dogadaji = kalendar.getAllSubcomponents("vevent");
+
+    expect(dogadaji).toHaveLength(1);
+    expect(dogadaji[0].getFirstPropertyValue("status")).toBe("CANCELLED");
+  });
+
+  it("zarez, točka-zarez, kosa crta i novi red preživljavaju escape i lomljenje dugih redova", () => {
+    const ime = `Igralište \\ Sjever; teren 2, umjetna trava\nulaz s istoka — ${"Š".repeat(40)}`;
+    const ics = icsKalendara([utakmica({ facility: { name: ime } as Match["facility"] })], FEED);
+
+    for (const r of ics.split("\r\n")) expect(new TextEncoder().encode(r).length).toBeLessThanOrEqual(75);
+    const v = new ICAL.Component(ICAL.parse(ics)).getFirstSubcomponent("vevent")!;
+
+    expect(v.getFirstPropertyValue("location")).toBe(ime);
+  });
+});
+
+describe("datotekaKalendara", () => {
+  it("vrapce.ics je feed svih kategorija, <kategorija>.ics feed jedne", () => {
+    expect(datotekaKalendara("vrapce.ics")).toEqual({ kategorija: null });
+    expect(datotekaKalendara("mladi-pioniri.ics")).toEqual({
+      kategorija: { slug: "mladi-pioniri", naziv: "Mlađi pioniri" },
+    });
+  });
+
+  it("nepoznata kategorija ili datoteka bez nastavka nije feed", () => {
+    expect(datotekaKalendara("veterani.ics")).toBeNull();
+    expect(datotekaKalendara("kadeti")).toBeNull();
+  });
+});
+
+describe("pretplataNaKalendar", () => {
+  it("webcal, Google kalendar i https poveznica na feed kategorije", () => {
+    expect(pretplataNaKalendar({ slug: "kadeti", naziv: "Kadeti" }, "https://nk-vrapce.hr/")).toEqual({
+      https: "https://nk-vrapce.hr/kalendar/kadeti.ics",
+      webcal: "webcal://nk-vrapce.hr/kalendar/kadeti.ics",
+      google: "https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fnk-vrapce.hr%2Fkalendar%2Fkadeti.ics",
+    });
+  });
+
+  it("bez kategorije vodi na feed svih kategorija", () => {
+    expect(pretplataNaKalendar(null, "https://nk-vrapce.hr").https).toBe("https://nk-vrapce.hr/kalendar/vrapce.ics");
   });
 });

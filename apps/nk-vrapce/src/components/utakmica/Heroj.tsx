@@ -1,3 +1,5 @@
+"use client";
+
 import Crest from "@/components/home/Crest";
 import Meta from "@/components/home/Meta";
 import {
@@ -17,6 +19,7 @@ import {
 } from "@/lib/utakmica";
 import type { Match, MatchEvent, MatchSide, Team } from "@/types/hns";
 import { Karton, Lopta } from "./Ikone";
+import { useUzivo } from "./Uzivo";
 
 function ime(team: Team | null): string {
   return team ? shortTeamName(team.name) : "?";
@@ -185,9 +188,14 @@ export function Semafor({
           </span>
         </div>
       ) : (
-        <p className="dvoboj__termin">
+        <p
+          className={`dvoboj__termin${stanje === "otkazana" ? " dvoboj__termin--otkazan" : ""}`}
+        >
           {ms != null ? (
             <>
+              {stanje === "otkazana" && (
+                <span className="sr">Prvotni termin: </span>
+              )}
               <span className="dvoboj__termin-dan">
                 {formatMatchDay(ms).split(",")[0]}{" "}
                 {formatDatum(ms).split(" ").pop()}
@@ -256,19 +264,20 @@ export function Semafor({
  * Heroj utakmice: noćna plava dubina kao na početnoj, grbovi i rezultat na
  * pločicama semafora. Prije utakmice mjesto pločica zauzme termin (dan,
  * datum, satnica). Golovi i crveni kartoni stoje uz svoju momčad: na
- * desktopu u bočnim stupcima, na mobitelu ispod grbova.
+ * desktopu u bočnim stupcima, na mobitelu ispod grbova. Unutar `Uzivo`
+ * rezultat, stanje i događaji dolaze iz rute uživo.
  */
-export default function Heroj({
-  m,
-  stanje,
-  dogadaji,
-  ourTeamId,
-}: {
+export default function Heroj(props: {
   m: Match;
   stanje: StanjeUtakmice;
   dogadaji: MatchEvent[];
   ourTeamId: number;
 }) {
+  const uzivo = useUzivo();
+  const { ourTeamId } = props;
+  const m = uzivo?.m ?? props.m;
+  const stanje = uzivo?.stanje ?? props.stanje;
+  const dogadaji = uzivo?.dogadaji ?? props.dogadaji;
   const { home, away } = m.score;
   const igrano =
     (stanje === "pregled" || stanje === "uzivo") &&
@@ -304,16 +313,16 @@ export default function Heroj({
   );
 }
 
-/** Sažeti rezultat u sticky traci: grb, rezultat (ili satnica), grb, stanje. */
-export function Mini({
-  m,
-  stanje,
-  ourTeamId,
-}: {
+/** Sažeti rezultat u sticky traci: grb, rezultat (ili satnica), grb, stanje i minuta uživo. */
+export function Mini(props: {
   m: Match;
   stanje: StanjeUtakmice;
   ourTeamId: number;
 }) {
+  const uzivo = useUzivo();
+  const { ourTeamId } = props;
+  const m = uzivo?.m ?? props.m;
+  const stanje = uzivo?.stanje ?? props.stanje;
   const { home, away } = m.score;
   const igrano =
     (stanje === "pregled" || stanje === "uzivo") &&

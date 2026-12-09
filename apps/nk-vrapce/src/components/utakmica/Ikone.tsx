@@ -80,6 +80,15 @@ export function Promasaj({ className = "ikona" }: { className?: string }) {
   );
 }
 
+export function Kalendar({ className = "ikona" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 20 20" aria-hidden focusable="false">
+      <rect x="2.5" y="4" width="15" height="13.5" rx="1.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+      <path d="M2.5 8.5h15M6.5 2v4M13.5 2v4" stroke="currentColor" strokeWidth="1.6" />
+    </svg>
+  );
+}
+
 export function Pribadaca({ className = "ikona" }: { className?: string }) {
   return (
     <svg
