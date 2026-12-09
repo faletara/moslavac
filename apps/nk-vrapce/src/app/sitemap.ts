@@ -1,6 +1,8 @@
 import type { MetadataRoute } from "next";
 import { buildSitemap, type SitemapSource } from "@/lib/app-shell/seo/sitemap";
+import { putanjaNatjecanja } from "@/lib/natjecanje";
 import { BASE_URL } from "@/lib/siteUrl";
+import { natjecanjaSezone } from "@/lib/stranicaNatjecanja";
 import { utakmiceSezone } from "@/lib/stranicaUtakmice";
 import { putanjaUtakmice } from "@/lib/utakmica";
 
@@ -17,10 +19,18 @@ const utakmice: SitemapSource = async () =>
       priority: 0.6,
     }));
 
+/** Natjecanja aktivne sezone u kojima Vrapče igra, svih kategorija i kupova. */
+const natjecanja: SitemapSource = async () =>
+  (await natjecanjaSezone()).map((n) => ({
+    path: putanjaNatjecanja(n),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
 export default function sitemap(): Promise<MetadataRoute.Sitemap> {
   return buildSitemap({
     baseUrl: BASE_URL,
     routes: [{ path: "/", changeFrequency: "daily", priority: 1 }],
-    sources: [utakmice],
+    sources: [utakmice, natjecanja],
   });
 }

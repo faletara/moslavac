@@ -80,7 +80,7 @@ export function formatKickoff(ms: number): string {
 /** "NK Lokomotiva (Z)" → "Lokomotiva", "HNK Segesta" → "Segesta". */
 export function shortTeamName(name: string): string {
   return name
-    .replace(/^(?:(?:[GH]?S?NK|NŠ|ŠNM?|ONK)\s+)+/u, "")
+    .replace(/^(?:(?:[GH]?S?NK|H?NŠK|NŠ|ŠNM?|ONK)\s+)+/u, "")
     .replace(/\s*\([A-ZČĆŠĐŽ]{1,3}\)$/u, "")
     .trim();
 }
