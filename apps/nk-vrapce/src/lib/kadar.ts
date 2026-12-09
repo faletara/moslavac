@@ -1,13 +1,15 @@
 import { slugify } from "@/lib/helpers/slug";
 import { isCalledOff, isFinished } from "@/lib/hns/matchStatus";
 import type { Competition, Match, PlayerCompetitionRecord } from "@/types/hns";
+import type { PersonJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
 import type { RosterEntry, RosterPosition } from "@/types/roster";
 import { competitionLabel } from "./format";
 import { putanjaIgraca, rangKategorije } from "./igrac";
 import { jeKup, nazivNatjecanja } from "./natjecanje";
 import { kategorijaZaSlug } from "./raspored";
 import { razdvojiIme } from "./momcad";
-import type { OdlukaSluga } from "./utakmica";
+import { odlukaSluga, type OdlukaSluga } from "./kanonski";
+import { apsolutniUrl } from "./seo";
 
 /**
  * Model stranice momčadi: kadar kategorije je HNS-first (tko je nastupio u
@@ -57,9 +59,10 @@ export function odlukaKategorije(slug: string, kategorije: KategorijaKadra[]): O
   const kategorija = kategorije.find((k) => k.slug === slug);
 
   if (!kategorija) return { vrsta: "nema" };
-  if (putanjaKadra(kategorija) !== `/momcad/${slug}`) return { vrsta: "preusmjeri", putanja: putanjaKadra(kategorija) };
 
-  return { vrsta: "prikazi", kategorija };
+  const odluka = odlukaSluga(slug, kategorija, putanjaKadra);
+
+  return odluka.vrsta === "prikazi" ? { vrsta: "prikazi", kategorija } : odluka;
 }
 
 export interface BrojkeKadra {
@@ -268,5 +271,36 @@ export function zadnjaISljedeca(utakmice: Match[], natjecanja: Set<number>): { z
   return {
     zadnja: svoje.filter(isFinished).at(-1) ?? null,
     sljedeca: svoje.find((m) => !isFinished(m) && !isCalledOff(m)) ?? null,
+  };
+}
+
+/**
+ * `SportsTeam` kategorije, vezan na `SportsOrganization` iz layouta. Igrač s
+ * profilom nosi URL profila; igrač samo iz CMS-a bez `personId` samo ime.
+ */
+export function timJsonLd(p: {
+  kategorija: Pick<KategorijaKadra, "naziv" | "slug">;
+  grupe: GrupaKadra[];
+  baseUrl: string;
+  klub: string;
+}): SportsTeamJsonLd {
+  const putanja = putanjaKadra(p.kategorija);
+  const athlete = p.grupe.flatMap((g) =>
+    g.clanovi.map((c): PersonJsonLd => ({
+      "@type": "Person",
+      name: [c.ime, c.prezime].filter(Boolean).join(" "),
+      ...(c.putanja ? { url: apsolutniUrl(p.baseUrl, c.putanja) } : {}),
+    })),
+  );
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsTeam",
+    "@id": apsolutniUrl(p.baseUrl, `${putanja}#tim`),
+    name: p.kategorija.slug === "seniori" ? p.klub : `${p.klub}, ${p.kategorija.naziv.toLocaleLowerCase("hr")}`,
+    sport: "Football",
+    url: apsolutniUrl(p.baseUrl, putanja),
+    parentOrganization: { "@id": apsolutniUrl(p.baseUrl, "/#organization") },
+    ...(athlete.length > 0 ? { athlete } : {}),
   };
 }

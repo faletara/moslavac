@@ -1,3 +1,4 @@
+import { hnsAddressParts } from "@/lib/helpers/address";
 import { slugify } from "@/lib/helpers/slug";
 import { getCometImageUrl } from "@/lib/hns/imageUrl";
 import { calledOffLabel, isCalledOff, isFinished, isLive, liveMinute } from "@/lib/hns/matchStatus";
@@ -12,8 +13,11 @@ import type {
   MatchSide,
   TeamLineup,
 } from "@/types/hns";
-import type { BreadcrumbListJsonLd, PostalAddressJsonLd, SportsEventJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
-import { competitionLabel, formatDatum, shortTeamName, zagrebDayKey } from "./format";
+import type { BreadcrumbListJsonLd, SportsEventJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
+import { competitionLabel, formatDatum, imaSatnicu, shortTeamName, zagrebDayKey } from "./format";
+import { odlukaSluga, type OdlukaSluga } from "./kanonski";
+import { punNaziv } from "./natjecanje";
+import { apsolutniUrl, mrvice } from "./seo";
 
 /**
  * Model stranice utakmice: čiste odluke iz domain tipova, bez dohvaćanja.
@@ -33,26 +37,9 @@ export function putanjaUtakmice(match: Match): string {
   return `/utakmice/${slugUtakmice(match)}`;
 }
 
-/** HNS id utakmice iz zadnjeg dijela sluga; `null` kad slug ne završava pozitivnim brojem. */
-export function idIzSluga(slug: string): number | null {
-  const zadnji = slug.split("-").at(-1) ?? "";
-
-  if (!/^\d+$/.test(zadnji)) return null;
-
-  const id = Number(zadnji);
-
-  return id > 0 ? id : null;
-}
-
-export type OdlukaSluga = { vrsta: "prikazi" } | { vrsta: "preusmjeri"; putanja: string } | { vrsta: "nema" };
-
-/** Što ruta radi sa slugom kad zna utakmicu iz njegovog ida: prikaz, 308 na kanonski ili 404. */
-export function odlukaSluga(slug: string, match: Match | null): OdlukaSluga {
-  if (!match || match.allowDetail === false) return { vrsta: "nema" };
-
-  const kanonski = slugUtakmice(match);
-
-  return slug === kanonski ? { vrsta: "prikazi" } : { vrsta: "preusmjeri", putanja: putanjaUtakmice(match) };
+/** Što ruta radi sa slugom: utakmicu koju HNS uskraćuje nema (404), inače kanonski prikaz ili 308. */
+export function odlukaSlugaUtakmice(slug: string, match: Match | null): OdlukaSluga {
+  return odlukaSluga(slug, match?.allowDetail === false ? null : match, putanjaUtakmice);
 }
 
 export type StanjeUtakmice = "najava" | "uzivo" | "pregled" | "otkazana";
@@ -89,6 +76,47 @@ function nazivUtakmice(match: Match): string {
   return `${match.homeTeam?.name ?? "Domaćin"} - ${match.awayTeam?.name ?? "Gost"}`;
 }
 
+/** Očišćen naziv natjecanja utakmice ("Prva NL Centar, Juniori"); `null` bez natjecanja. */
+export function natjecanjeUtakmice(match: Match): string | null {
+  return match.competition?.name.trim() ? punNaziv(match.competition) : null;
+}
+
+/**
+ * Naslov stranice utakmice, jedinstven kroz kategorije i sezone: rezultat
+ * odigrane, kategorija izvan seniora i datum ("Vrapče - Dragovoljac, limači
+ * 2017., 13. 3. 2027.").
+ */
+export function naslovUtakmice(m: Match): string {
+  const domacin = m.homeTeam ? shortTeamName(m.homeTeam.name) : "Domaćin";
+  const gost = m.awayTeam ? shortTeamName(m.awayTeam.name) : "Gost";
+  const { home, away } = m.score;
+  const par =
+    isFinished(m) && home.current != null && away.current != null
+      ? `${domacin} ${home.current}:${away.current} ${gost}`
+      : `${domacin} - ${gost}`;
+  const oznaka = m.competition ? competitionLabel(m.competition.name) : null;
+  const kategorija = oznaka && !oznaka.isSenior ? oznaka.category.toLocaleLowerCase("hr") : null;
+  const datum = m.kickoffAtUtcMs != null ? formatDatum(m.kickoffAtUtcMs) : null;
+
+  return [par, kategorija, datum].filter(Boolean).join(", ");
+}
+
+/** Meta opis: očišćen naziv natjecanja, datum i igralište. */
+export function opisUtakmice(m: Match): string {
+  return [natjecanjeUtakmice(m), m.kickoffAtUtcMs != null ? formatDatum(m.kickoffAtUtcMs) : null, m.facility?.name]
+    .filter(Boolean)
+    .join(", ");
+}
+
+/**
+ * Indeksira se utakmica aktivne sezone; ostale ostaju dostupne (H2H, stari
+ * linkovi) kao `noindex, follow`, isto pravilo kao za natjecanja. Sezona se
+ * uparuje po idu natjecanja, ne po nazivu.
+ */
+export function indeksiratiUtakmicu(m: Match, natjecanjaSezone: ReadonlySet<number>): boolean {
+  return m.competition?.id != null && natjecanjaSezone.has(m.competition.id);
+}
+
 /** Nogometna utakmica s poluvremenom traje oko 105 minuta. */
 const TRAJANJE_MS = 105 * 60 * 1000;
 
@@ -97,14 +125,18 @@ const STATUS_DOGADAJA = {
   POSTPONED: "https://schema.org/EventPostponed",
 } as const;
 
-/** `SportsEvent` utakmice; bez satnice ga nema, jer Google traži početak. */
+/**
+ * `SportsEvent` utakmice; bez termina ga nema, jer Google traži početak. Bez
+ * satnice (HNS piše ponoć) početak je samo datum i nema kraja, kao u ICS-u.
+ */
 export function sportsEventJsonLd(
   match: Match,
   { baseUrl, klub }: { baseUrl: string; klub: string },
 ): SportsEventJsonLd | null {
-  if (match.kickoffAtUtcMs == null) return null;
+  const ms = match.kickoffAtUtcMs;
 
-  const base = baseUrl.replace(/\/+$/, "");
+  if (ms == null) return null;
+
   const domacin: SportsTeamJsonLd = {
     "@type": "SportsTeam",
     name: match.homeTeam?.name ?? "Domaćin",
@@ -113,41 +145,39 @@ export function sportsEventJsonLd(
     "@type": "SportsTeam",
     name: match.awayTeam?.name ?? "Gost",
   };
-  const natjecanje = match.competition?.name.trim() || null;
+  const natjecanje = natjecanjeUtakmice(match);
   const status = match.liveStatus === "CANCELED" || match.liveStatus === "POSTPONED" ? match.liveStatus : null;
+  const satnica = imaSatnicu(ms);
 
   const jsonLd: SportsEventJsonLd = {
     "@context": "https://schema.org",
     "@type": "SportsEvent",
     name: nazivUtakmice(match),
-    url: `${base}${putanjaUtakmice(match)}`,
+    url: apsolutniUrl(baseUrl, putanjaUtakmice(match)),
     sport: "Football",
-    description: [natjecanje, formatDatum(match.kickoffAtUtcMs)].filter(Boolean).join(", "),
-    startDate: new Date(match.kickoffAtUtcMs).toISOString(),
-    endDate: new Date(match.kickoffAtUtcMs + TRAJANJE_MS).toISOString(),
+    description: [natjecanje, formatDatum(ms)].filter(Boolean).join(", "),
+    startDate: satnica ? new Date(ms).toISOString() : zagrebDayKey(ms),
+    ...(satnica ? { endDate: new Date(ms + TRAJANJE_MS).toISOString() } : {}),
     eventStatus: status ? STATUS_DOGADAJA[status] : "https://schema.org/EventScheduled",
     eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
     homeTeam: domacin,
     awayTeam: gost,
     performer: [domacin, gost],
-    organizer: { "@type": "SportsOrganization", name: klub, url: base },
+    organizer: { "@type": "SportsOrganization", name: klub, url: apsolutniUrl(baseUrl, "") },
   };
 
   const grb = match.homeTeam?.picture ?? match.awayTeam?.picture;
 
-  if (grb) jsonLd.image = [`${base}${getCometImageUrl(grb)}`];
+  if (grb) jsonLd.image = [apsolutniUrl(baseUrl, getCometImageUrl(grb))];
 
   const igraliste = match.facility;
 
   if (igraliste?.name) {
-    const address: PostalAddressJsonLd = {
-      "@type": "PostalAddress",
-      addressCountry: "HR",
+    jsonLd.location = {
+      "@type": "Place",
+      name: igraliste.name,
+      address: { "@type": "PostalAddress", addressCountry: "HR", ...hnsAddressParts(igraliste.address, igraliste.place) },
     };
-
-    if (igraliste.address) address.streetAddress = igraliste.address;
-    if (igraliste.place) address.addressLocality = igraliste.place;
-    jsonLd.location = { "@type": "Place", name: igraliste.name, address };
   }
 
   if (natjecanje) jsonLd.superEvent = { "@type": "SportsEvent", name: natjecanje };
@@ -162,28 +192,17 @@ export function sportsEventJsonLd(
   return jsonLd;
 }
 
-export function breadcrumbJsonLd(match: Match, baseUrl: string): BreadcrumbListJsonLd {
-  const base = baseUrl.replace(/\/+$/, "");
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Početna", item: `${base}/` },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Utakmice",
-        item: `${base}/utakmice`,
-      },
-      {
-        "@type": "ListItem",
-        position: 3,
-        name: nazivUtakmice(match),
-        item: `${base}${putanjaUtakmice(match)}`,
-      },
-    ],
-  };
+/** Početna › Utakmice › kategorija (kad ima stranicu) › utakmica. */
+export function breadcrumbJsonLd(
+  match: Match,
+  baseUrl: string,
+  kategorija: { naziv: string; putanja: string } | null = null,
+): BreadcrumbListJsonLd {
+  return mrvice(baseUrl, [
+    { naziv: "Utakmice", putanja: "/utakmice" },
+    ...(kategorija ? [kategorija] : []),
+    { naziv: nazivUtakmice(match), putanja: putanjaUtakmice(match) },
+  ]);
 }
 
 export interface FazaTijeka {

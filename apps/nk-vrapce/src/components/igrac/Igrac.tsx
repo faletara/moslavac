@@ -240,54 +240,6 @@ function NizNastupa({ nastupi }: { nastupi: NastupIgraca[] }) {
   );
 }
 
-function Ranije({ blokovi }: { blokovi: BlokNatjecanja[] }) {
-  return (
-    <section className="prf-ranije" aria-labelledby="ranije-naslov">
-      <div className="omot">
-        <Nastupi otvoren={false} broj={blokovi.length} naslov={<span id="ranije-naslov">Ranije sezone</span>} vrsta="natjecanja">
-          <table className="prf-ranije__tablica">
-            <caption className="sr">Nastupi u ranijim sezonama, po natjecanju</caption>
-            <thead>
-              <tr>
-                <th scope="col">Natjecanje</th>
-                <th scope="col" className="prf-ranije__br">
-                  <abbr title="Nastupi">Nast.</abbr>
-                </th>
-                <th scope="col" className="prf-ranije__br prf-ranije__siroko">
-                  <abbr title="Minute">Min</abbr>
-                </th>
-                <th scope="col" className="prf-ranije__br">
-                  <abbr title="Golovi">Gol</abbr>
-                </th>
-                <th scope="col" className="prf-ranije__br prf-ranije__siroko">
-                  <span className="karton karton--zuti" aria-hidden />
-                  <span className="sr">Žuti kartoni</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {blokovi.map((b) => (
-                <tr key={b.natjecanje.id}>
-                  <th scope="row">
-                    <Link href={b.putanja} prefetch={false} className="prf-ranije__veza">
-                      <NazivBloka b={b} />
-                    </Link>
-                    <span className="prf-ranije__sezona">{b.sezona ?? ""}</span>
-                  </th>
-                  <td className="prf-ranije__br">{b.brojke.nastupi}</td>
-                  <td className="prf-ranije__br prf-ranije__siroko">{b.brojke.minute ?? "–"}</td>
-                  <td className="prf-ranije__br">{b.brojke.golovi}</td>
-                  <td className="prf-ranije__br prf-ranije__siroko">{b.brojke.zuti}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </Nastupi>
-      </div>
-    </section>
-  );
-}
-
 export default function Igrac({ igrac, podaci, jsonLd }: { igrac: OsobaIgraca; podaci: PodaciIgraca; jsonLd: object[] }) {
   const { profil, fotka, broj, pozicija, kapetan, kadar } = podaci;
   const { ime, prezime } = razdvojiIme(igrac.ime);
@@ -343,11 +295,7 @@ export default function Igrac({ igrac, podaci, jsonLd }: { igrac: OsobaIgraca; p
                 <Brojke brojke={prvi.brojke} varijanta="heroj" />
               </div>
             ) : (
-              <p className="prf-heroj__bez">
-                {profil.prethodne.length > 0
-                  ? "U aktivnoj sezoni nema nastupa za Vrapče."
-                  : "Nema zabilježenih nastupa za Vrapče u HNS-u."}
-              </p>
+              <p className="prf-heroj__bez">U aktivnoj sezoni nema nastupa za Vrapče.</p>
             )}
           </div>
           <Okvir ime={igrac.ime} fotka={fotka} broj={broj} />
@@ -362,7 +310,6 @@ export default function Igrac({ igrac, podaci, jsonLd }: { igrac: OsobaIgraca; p
         ))}
       </div>
 
-      {profil.prethodne.length > 0 && <Ranije blokovi={profil.prethodne} />}
     </article>
   );
 }

@@ -15,6 +15,7 @@ import {
 import { calledOffLabel, isFinished, isLive } from "@/lib/hns/matchStatus";
 import { putanjaNovosti } from "@/lib/novosti";
 import {
+  natjecanjeUtakmice,
   prikazaniDogadaji,
   redoviFormacije,
   stavkeTijekaZaPrikaz,
@@ -89,21 +90,26 @@ function imeIgraca(p: Player | null): string {
   return p?.name.trim() || "";
 }
 
+/** `personId` za poveznicu samo kad igrač ima profil; inače ime ostaje tekst. */
+function sProfilom(profili: readonly number[], personId: number | null | undefined): number | null {
+  return personId != null && profili.includes(personId) ? personId : null;
+}
+
 /* ---------------- Tijek ---------------- */
 
 function OpisDogadaja({
   d,
   rezultat,
-  nas,
+  profili,
 }: {
   d: MatchEvent;
   rezultat: Rezultat | null;
-  /** Događaj naše momčadi: imena igrača vode na njihov profil. */
-  nas: boolean;
+  /** Naši igrači s profilom; samo njihova imena vode na profil. */
+  profili: readonly number[];
 }) {
   const ime = imeIgraca(d.player);
   const igrac = ime ? (
-    <ImeIgraca personId={nas ? d.player?.personId : null} ime={ime} />
+    <ImeIgraca personId={sProfilom(profili, d.player?.personId)} ime={ime} />
   ) : (
     d.teamOfficial?.name || ""
   );
@@ -156,7 +162,7 @@ function OpisDogadaja({
             <span className="dog__izlaz">
               <span className="sr">izlazi </span>
               <ImeIgraca
-                personId={nas ? d.secondaryPlayer.personId : null}
+                personId={sProfilom(profili, d.secondaryPlayer.personId)}
                 ime={imeIgraca(d.secondaryPlayer)}
               />
             </span>
@@ -194,6 +200,8 @@ export function Tijek(props: {
   m: Match;
   dogadaji: MatchEvent[];
   ourTeamId: number;
+  /** Naši igrači koji imaju profil (`profiliIgraca`). */
+  profili: number[];
 }) {
   const uzivo = useUzivo();
   const m = uzivo?.m ?? props.m;
@@ -258,13 +266,15 @@ export function Tijek(props: {
                 <OpisDogadaja
                   d={d}
                   rezultat={s.rezultat}
-                  nas={
+                  profili={
                     (d.side === "home"
                       ? m.homeTeam
                       : d.side === "away"
                         ? m.awayTeam
                         : null
                     )?.id === props.ourTeamId
+                      ? props.profili
+                      : []
                   }
                 />
                 {zaKoga && <span className="sr">, {ime(zaKoga)}</span>}
@@ -342,17 +352,17 @@ function ZnakDogadaja({ e }: { e: DogadajIgraca }) {
 function Igrac({
   p,
   dogadaji,
-  nas,
+  profili,
 }: {
   p: Player;
   dogadaji: DogadajIgraca[];
-  nas: boolean;
+  profili: readonly number[];
 }) {
   return (
     <li className={`igr${p.captain ? " igr--kap" : ""}`}>
       <span className="igr__broj">{p.shirtNumber ?? ""}</span>
       <span className="igr__ime">
-        <ImeIgraca personId={nas ? p.personId : null} ime={p.name} />
+        <ImeIgraca personId={sProfilom(profili, p.personId)} ime={p.name} />
         {p.captain && (
           <abbr className="igr__kap" title="Kapetan">
             K
@@ -376,12 +386,12 @@ function Teren({
   redovi,
   formacija,
   dogadaji,
-  nas,
+  profili,
 }: {
   redovi: Player[][];
   formacija: string;
   dogadaji: Map<number, DogadajIgraca[]>;
-  nas: boolean;
+  profili: readonly number[];
 }) {
   return (
     <figure className="teren">
@@ -398,7 +408,7 @@ function Teren({
                     <span className="teren__broj">{p.shirtNumber ?? ""}</span>
                     <span className="teren__ime">
                       <ImeIgraca
-                        personId={nas ? p.personId : null}
+                        personId={sProfilom(profili, p.personId)}
                         ime={p.name}
                       >
                         {p.formationShortName || p.shortName || p.name}
@@ -432,11 +442,13 @@ function Postava({
   team,
   ourTeamId,
   dogadaji,
+  profili: nasiProfili,
 }: {
   postava: TeamLineup | null;
   team: Match["homeTeam"];
   ourTeamId: number;
   dogadaji: Map<number, DogadajIgraca[]>;
+  profili: readonly number[];
 }) {
   const igraci = [...(postava?.players ?? [])].sort(
     (a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0),
@@ -446,11 +458,12 @@ function Postava({
   const redovi = redoviFormacije(postava);
   const ime = team ? shortTeamName(team.name) : "";
   const nas = team?.id === ourTeamId;
+  const profili = nas ? nasiProfili : [];
   const red = (p: Player) => (
     <Igrac
       key={p.personId ?? p.name}
       p={p}
-      nas={nas}
+      profili={profili}
       dogadaji={dogadaji.get(p.personId ?? -1) ?? []}
     />
   );
@@ -473,7 +486,7 @@ function Postava({
               redovi={redovi}
               formacija={postava.formation}
               dogadaji={dogadaji}
-              nas={nas}
+              profili={profili}
             />
           ) : (
             <>
@@ -511,6 +524,8 @@ export function Postave(props: {
   postave: Lineups | null;
   dogadaji: MatchEvent[];
   ourTeamId: number;
+  /** Naši igrači koji imaju profil (`profiliIgraca`). */
+  profili: number[];
 }) {
   const uzivo = useUzivo();
   const { ourTeamId } = props;
@@ -529,12 +544,14 @@ export function Postave(props: {
         team={m.homeTeam}
         ourTeamId={ourTeamId}
         dogadaji={mapa}
+        profili={props.profili}
       />
       <Postava
         postava={postave.away}
         team={m.awayTeam}
         ourTeamId={ourTeamId}
         dogadaji={mapa}
+        profili={props.profili}
       />
     </div>
   );
@@ -639,7 +656,7 @@ export function Zapisnik(props: {
         )}
         {m.competition && (
           <Red naziv="Natjecanje">
-            {[m.competition.name.trim(), formatRound(m.round)]
+            {[natjecanjeUtakmice(m), formatRound(m.round)]
               .filter(Boolean)
               .join(", ")}
           </Red>

@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { adaptPlayerAppearance, adaptPlayerCompetitionRecord } from "@/lib/hns/adapters";
-import type { Competition, HnsMatch, HnsPlayerCompetitionStats, PlayerAppearance, PlayerCompetitionRecord } from "@/types/hns";
-import nastupiPionira from "./uzorci/player-matches-717382.json";
-import statistikaPionira from "./uzorci/player-stats-717382.json";
-import statistikaSeniora from "./uzorci/player-stats-210819.json";
+import type { Competition, PlayerAppearance, PlayerCompetitionRecord } from "@/types/hns";
 import {
   breadcrumbIgraca,
+  imaProfil,
   odlukaSlugaIgraca,
   personJsonLd,
   profilIgraca,
@@ -14,9 +11,8 @@ import {
   slugIgraca,
 } from "./igrac";
 
-const zapisiSeniora = (statistikaSeniora.stats as unknown as HnsPlayerCompetitionStats[]).map(adaptPlayerCompetitionRecord);
-const zapisiPionira = (statistikaPionira.stats as unknown as HnsPlayerCompetitionStats[]).map(adaptPlayerCompetitionRecord);
-const nastupiPioniraIzHns = (nastupiPionira.result as unknown as HnsMatch[]).map(adaptPlayerAppearance);
+/** Natjecanja aktivne sezone po idu; 115624020 ("1. liga skupina A") nema sezonu u nazivu. */
+const SEZONA = new Set([1, 2, 3, 99, 114975565, 115624020]);
 
 function zapis(id: number, name: string, polja: Partial<PlayerCompetitionRecord> = {}): PlayerCompetitionRecord {
   return {
@@ -25,7 +21,6 @@ function zapis(id: number, name: string, polja: Partial<PlayerCompetitionRecord>
     fullMatchesPlayed: 1,
     minutesPlayed: 200,
     goals: 1,
-    assists: null,
     penalties: 0,
     ownGoals: 0,
     yellowCards: 1,
@@ -51,7 +46,6 @@ function nastup(id: number, competitionId: number, kickoffAtUtcMs: number, polja
     } as PlayerAppearance["match"],
     minutesPlayed: 90,
     goals: 0,
-    assists: null,
     penalties: 0,
     ownGoals: 0,
     yellowCard: false,
@@ -97,7 +91,7 @@ describe("profilIgraca", () => {
       ],
       nastupi: [],
       natjecanja: [],
-      aktivnaSezona: 2026,
+      natjecanjaSezone: SEZONA,
     });
 
     expect(profil.blokovi.map((b) => b.natjecanje.id)).toEqual([1, 2, 3]);
@@ -111,43 +105,34 @@ describe("profilIgraca", () => {
       zapisi: [zapis(114975565, "PRVA NL CENTAR JUNIORI 2026./2027.")],
       nastupi: [],
       natjecanja: [{ id: 114975565, name: "PRVA NL CENTAR JUNIORI 26./27." } as Competition],
-      aktivnaSezona: 2026,
+      natjecanjaSezone: SEZONA,
     });
 
     expect(profil.blokovi[0]).toMatchObject({ naziv: "Prva NL Centar", kategorija: "Juniori", sezona: "Sezona 2026./27." });
   });
 
-  it("stvarni senior: dva bloka ove sezone, ostalo u prethodnim sezonama, najnovije prve", () => {
-    const profil = profilIgraca({ zapisi: zapisiSeniora, nastupi: [], natjecanja: [], aktivnaSezona: 2026 });
-
-    expect(profil.blokovi.map((b) => b.natjecanje.id)).toEqual([114608014, 117231216]);
-    expect(profil.blokovi[0].brojke).toEqual({ nastupi: 10, minute: 675, golovi: 0, zuti: 0, crveni: 1 });
-    expect(profil.prethodne.map((b) => b.sezona)).toEqual([
-      "Sezona 2025./26.",
-      "Sezona 2025./26.",
-      "Sezona 2024./25.",
-      "Sezona 2024./25.",
-      "Sezona 2023./24.",
-      "Sezona 2023./24.",
-      "Sezona 2023./24.",
-    ]);
-    // unutar sezone seniori prvi, juniorski nastup 23/24 iza seniorske lige i kupa
-    expect(profil.prethodne.slice(-3).map((b) => b.kategorija)).toEqual(["Seniori", "Seniori", "Juniori"]);
-  });
-
-  it("stvarni pionir: minute koje HNS ne šalje ostaju null, nikad 0", () => {
+  it("samo aktivna sezona: natjecanje prošle sezone nema blok", () => {
     const profil = profilIgraca({
-      zapisi: zapisiPionira,
-      nastupi: nastupiPioniraIzHns,
+      zapisi: [zapis(1, "Treća NL Centar 26/27"), zapis(100580402, "TREĆA NL CENTAR 25/26", { matchesPlayed: 20 })],
+      nastupi: [],
       natjecanja: [],
-      aktivnaSezona: 2026,
+      natjecanjaSezone: SEZONA,
     });
 
-    expect(profil.blokovi.map((b) => b.natjecanje.id)).toEqual([114507649, 114955931]);
+    expect(profil.blokovi.map((b) => b.natjecanje.id)).toEqual([1]);
+    expect(profil).not.toHaveProperty("prethodne");
+  });
+
+  it("minute koje HNS ne vodi ostaju null u brojkama i nastupima, nikad 0", () => {
+    const profil = profilIgraca({
+      zapisi: [zapis(3, '1."A" ZNL  PIONIRI 26/27', { minutesPlayed: null })],
+      nastupi: [nastup(5, 3, Date.UTC(2026, 9, 3), { minutesPlayed: null })],
+      natjecanja: [],
+      natjecanjaSezone: SEZONA,
+    });
+
     expect(profil.blokovi[0].brojke.minute).toBeNull();
-    expect(profil.blokovi[0].nastupi).toHaveLength(4);
-    expect(profil.blokovi[0].nastupi.every((n) => n.minute === null)).toBe(true);
-    expect(profil.blokovi[1].nastupi).toHaveLength(1);
+    expect(profil.blokovi[0].nastupi.map((n) => n.minute)).toEqual([null]);
   });
 
   it("nastupi po natjecanju, najnoviji prvi, s ishodom iz igračeva kuta i poveznicom na utakmicu", () => {
@@ -161,7 +146,7 @@ describe("profilIgraca", () => {
         nastup(13, 1, Date.UTC(2026, 9, 8), { minutesPlayed: 0 }),
       ],
       natjecanja: [],
-      aktivnaSezona: 2026,
+      natjecanjaSezone: SEZONA,
     });
     const [prvi, drugi] = profil.blokovi[0].nastupi;
 
@@ -176,10 +161,11 @@ describe("profilIgraca", () => {
       zapisi: [zapis(115624020, "1. liga skupina A")],
       nastupi: [nastup(1, 115624020, Date.UTC(2026, 10, 7))],
       natjecanja: [],
-      aktivnaSezona: 2026,
+      natjecanjaSezone: SEZONA,
     });
 
     expect(profil.blokovi.map((b) => b.natjecanje.id)).toEqual([115624020]);
+    expect(profil.blokovi[0].sezona).toBe("Sezona 2026./27.");
   });
 
   it("zapis bez ijednog nastupa se ne prikazuje", () => {
@@ -187,25 +173,37 @@ describe("profilIgraca", () => {
       zapisi: [zapis(1, "Treća NL Centar 26/27", { matchesPlayed: 0 })],
       nastupi: [],
       natjecanja: [],
-      aktivnaSezona: 2026,
+      natjecanjaSezone: SEZONA,
     });
 
     expect(profil.blokovi).toEqual([]);
-    expect(profil.prethodne).toEqual([]);
+  });
+});
+
+describe("imaProfil", () => {
+  it("nastup u natjecanju aktivne sezone (po idu) ili igrač iz CMS-a", () => {
+    expect(imaProfil({ zapisi: [zapis(115624020, "1. liga skupina A")], natjecanjaSezone: SEZONA, cms: false })).toBe(true);
+    expect(imaProfil({ zapisi: [], natjecanjaSezone: SEZONA, cms: true })).toBe(true);
+  });
+
+  it("igrač s klupe bez nastupa, ili samo iz prošle sezone, nema profil", () => {
+    expect(imaProfil({ zapisi: [zapis(1, "Treća NL Centar 26/27", { matchesPlayed: 0 })], natjecanjaSezone: SEZONA, cms: false })).toBe(false);
+    expect(imaProfil({ zapisi: [zapis(66, "Treća NL Centar 22/23")], natjecanjaSezone: SEZONA, cms: false })).toBe(false);
+    expect(imaProfil({ zapisi: [], natjecanjaSezone: SEZONA, cms: false })).toBe(false);
   });
 });
 
 describe("JSON-LD igrača", () => {
-  it("Person s klubom i fotografijom, breadcrumbs kroz momčad", () => {
+  it("Person s vezom na organizaciju i fotografijom, breadcrumbs kroz momčad", () => {
     const igrac = { personId: 210819, ime: "Andrej Šaronja" };
 
-    expect(personJsonLd(igrac, { baseUrl: "https://nkvrapce.hr/", klub: "NK Vrapče", fotka: "/api/images/abc" })).toEqual({
+    expect(personJsonLd(igrac, { baseUrl: "https://nkvrapce.hr/", fotka: "/api/images/abc" })).toEqual({
       "@context": "https://schema.org",
       "@type": "Person",
       name: "Andrej Šaronja",
       url: "https://nkvrapce.hr/igraci/andrej-saronja-210819",
       image: "https://nkvrapce.hr/api/images/abc",
-      memberOf: { "@type": "SportsTeam", name: "NK Vrapče", sport: "Football", url: "https://nkvrapce.hr/" },
+      memberOf: { "@id": "https://nkvrapce.hr/#organization" },
     });
     expect(breadcrumbIgraca(igrac, { naziv: "Juniori", putanja: "/momcad/juniori" }, "https://nkvrapce.hr").itemListElement).toEqual([
       { "@type": "ListItem", position: 1, name: "Početna", item: "https://nkvrapce.hr/" },

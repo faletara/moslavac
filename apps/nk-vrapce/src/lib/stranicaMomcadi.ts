@@ -43,11 +43,15 @@ async function uSerijama<T, R>(stavke: T[], fn: (s: T) => Promise<R>): Promise<R
 
 export const kategorijeSezone = cache(async (): Promise<KategorijaKadra[]> => kategorijeKadra(await natjecanjaSezone()));
 
+/**
+ * Kadar iz CMS-a. Kad CMS zakaže, kadar ostaje samo iz HNS-a (tko je
+ * nastupio): greška se zapiše, a ne prikaže kao prazan kadar.
+ */
 export const rosterKluba = cache(async (): Promise<RosterEntry[]> => {
   try {
-    return await fetchRoster();
+    return await fetchRoster({ throwOnError: true });
   } catch (e) {
-    console.error("momčad: CMS roster nije dohvaćen", e);
+    console.error("momčad: CMS roster nije dohvaćen, kadar ostaje samo iz HNS-a", e);
 
     return [];
   }

@@ -1,13 +1,16 @@
+import { isFinished } from "@/lib/hns/matchStatus";
 import type { Competition, Match, MatchOutcome, PlayerAppearance, PlayerCompetitionRecord } from "@/types/hns";
 import type { BreadcrumbListJsonLd, PersonJsonLd } from "@/types/jsonld";
-import { nazivNatjecanja, putanjaNatjecanja } from "./natjecanje";
+import { jeKup, nazivNatjecanja, putanjaNatjecanja } from "./natjecanje";
 import { oznakaSezone, sezonaIzNaziva, sezonaZaDatum } from "./sezona";
 import { putanjaIgraca, type OsobaIgraca } from "./putanjaIgraca";
+import { apsolutniUrl, mrvice } from "./seo";
 import { putanjaUtakmice } from "./utakmica";
 
 /**
  * Model profila igrača: čiste odluke iz domain tipova, bez dohvaćanja.
- * Profil je razdvojen po natjecanjima, bez zbroja kroz natjecanja.
+ * Profil je razdvojen po natjecanjima, bez zbroja kroz natjecanja, i pokazuje
+ * samo aktivnu sezonu.
  */
 
 export { odlukaSlugaIgraca, putanjaIgraca, slugIgraca, type OsobaIgraca } from "./putanjaIgraca";
@@ -61,12 +64,24 @@ export interface BlokNatjecanja {
 export interface ProfilIgraca {
   /** Natjecanja aktivne sezone, seniori prvi. */
   blokovi: BlokNatjecanja[];
-  /** Ranije sezone, najnovija prva, unutar sezone istim redom. */
-  prethodne: BlokNatjecanja[];
 }
 
-function jeKup(c: Competition): boolean {
-  return c.showStandings === false || /kup/iu.test(c.name);
+/** Natjecanje aktivne sezone u kojem je igrač nastupio; sezona se uparuje po idu natjecanja. */
+function nastupioUSezoni(z: PlayerCompetitionRecord, natjecanjaSezone: ReadonlySet<number>): boolean {
+  return z.competition?.id != null && z.matchesPlayed > 0 && natjecanjaSezone.has(z.competition.id);
+}
+
+/**
+ * Ima li igrač stranicu profila: nastupio je u aktivnoj sezoni ili je u
+ * CMS-ovom kadru. Isto pravilo odlučuje o ruti profila i o svakoj poveznici
+ * na nju (postave, tijek, strijelci), pa poveznica nikad ne vodi na 404.
+ */
+export function imaProfil(p: {
+  zapisi: PlayerCompetitionRecord[];
+  natjecanjaSezone: ReadonlySet<number>;
+  cms: boolean;
+}): boolean {
+  return p.cms || p.zapisi.some((z) => nastupioUSezoni(z, p.natjecanjaSezone));
 }
 
 function nastupIgraca(n: PlayerAppearance): NastupIgraca {
@@ -75,7 +90,7 @@ function nastupIgraca(n: PlayerAppearance): NastupIgraca {
   return {
     utakmica: m,
     putanja: m.id != null && m.allowDetail !== false ? putanjaUtakmice(m) : null,
-    ishod: m.liveStatus === "PLAYED" ? m.teamResult : null,
+    ishod: isFinished(m) ? m.teamResult : null,
     minute: n.minutesPlayed,
     golovi: n.goals,
     autogolovi: n.ownGoals,
@@ -85,21 +100,22 @@ function nastupIgraca(n: PlayerAppearance): NastupIgraca {
 }
 
 /**
- * Natjecanja igrača razdvojena na aktivnu i ranije sezone. Naziv i kategorija
- * dolaze iz popisa natjecanja po idu (statistika igrača piše nazive drukčije),
- * a sezona iz naziva ili, kad je naziv nema, iz datuma zadnjeg nastupa.
+ * Natjecanja igrača u aktivnoj sezoni, po idu natjecanja (naziv ne nosi uvijek
+ * sezonu). Naziv i kategorija dolaze iz popisa natjecanja po idu (statistika
+ * igrača piše nazive drukčije), a oznaka sezone iz naziva ili, kad je naziv
+ * nema, iz datuma zadnjeg nastupa.
  */
 export function profilIgraca(p: {
   zapisi: PlayerCompetitionRecord[];
   nastupi: PlayerAppearance[];
   natjecanja: Competition[];
-  aktivnaSezona: number | null;
+  natjecanjaSezone: ReadonlySet<number>;
 }): ProfilIgraca {
   const poId = new Map(p.natjecanja.flatMap((c) => (c.id != null ? [[c.id, c] as const] : [])));
-  const blokovi = p.zapisi.flatMap((z): (BlokNatjecanja & { pocetak: number | null })[] => {
+  const blokovi = p.zapisi.flatMap((z): BlokNatjecanja[] => {
     const id = z.competition?.id;
 
-    if (id == null || z.matchesPlayed <= 0) return [];
+    if (id == null || !nastupioUSezoni(z, p.natjecanjaSezone)) return [];
 
     const natjecanje = { ...(poId.get(id) ?? z.competition!), id };
     const { naziv, kategorija, seniori } = nazivNatjecanja(natjecanje);
@@ -120,7 +136,6 @@ export function profilIgraca(p: {
         seniori,
         kup: jeKup(natjecanje),
         sezona: pocetak == null ? null : oznakaSezone(pocetak),
-        pocetak,
         brojke: {
           nastupi: z.matchesPlayed,
           minute: z.minutesPlayed,
@@ -135,37 +150,29 @@ export function profilIgraca(p: {
 
   blokovi.sort(
     (a, b) =>
-      (b.pocetak ?? -1) - (a.pocetak ?? -1) ||
       rangKategorije(a.kategorija) - rangKategorije(b.kategorija) ||
       Number(a.kup) - Number(b.kup) ||
       b.brojke.nastupi - a.brojke.nastupi ||
       a.naziv.localeCompare(b.naziv, "hr"),
   );
 
-  const aktivna = (b: { pocetak: number | null }) => p.aktivnaSezona != null && b.pocetak === p.aktivnaSezona;
-  const bezPocetka = blokovi.map(({ pocetak, ...b }) => ({ blok: b, aktivna: aktivna({ pocetak }) }));
-
-  return {
-    blokovi: bezPocetka.filter((b) => b.aktivna).map((b) => b.blok),
-    prethodne: bezPocetka.filter((b) => !b.aktivna).map((b) => b.blok),
-  };
+  return { blokovi };
 }
 
-/** `Person` profila; klub je `memberOf`, fotografija samo kad postoji. */
+/** `Person` profila; klub je `memberOf` kao veza na organizaciju iz layouta, fotografija samo kad postoji. */
 export function personJsonLd(
   igrac: OsobaIgraca,
-  { baseUrl, klub, fotka }: { baseUrl: string; klub: string; fotka: string | null },
+  { baseUrl, fotka }: { baseUrl: string; fotka: string | null },
 ): PersonJsonLd {
-  const base = baseUrl.replace(/\/+$/, "");
   const jsonLd: PersonJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
     name: igrac.ime,
-    url: `${base}${putanjaIgraca(igrac)}`,
-    memberOf: { "@type": "SportsTeam", name: klub, sport: "Football", url: `${base}/` },
+    url: apsolutniUrl(baseUrl, putanjaIgraca(igrac)),
+    memberOf: { "@id": apsolutniUrl(baseUrl, "/#organization") },
   };
 
-  if (fotka) jsonLd.image = fotka.startsWith("http") ? fotka : `${base}${fotka}`;
+  if (fotka) jsonLd.image = fotka.startsWith("http") ? fotka : apsolutniUrl(baseUrl, fotka);
 
   return jsonLd;
 }
@@ -176,15 +183,5 @@ export function breadcrumbIgraca(
   kadar: { naziv: string; putanja: string },
   baseUrl: string,
 ): BreadcrumbListJsonLd {
-  const base = baseUrl.replace(/\/+$/, "");
-
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Početna", item: `${base}/` },
-      { "@type": "ListItem", position: 2, name: kadar.naziv, item: `${base}${kadar.putanja}` },
-      { "@type": "ListItem", position: 3, name: igrac.ime, item: `${base}${putanjaIgraca(igrac)}` },
-    ],
-  };
+  return mrvice(baseUrl, [kadar, { naziv: igrac.ime, putanja: putanjaIgraca(igrac) }]);
 }

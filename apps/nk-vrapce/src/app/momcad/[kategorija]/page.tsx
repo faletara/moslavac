@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Kadar from "@/components/momcad/Kadar";
 import { odlukaKategorije } from "@/lib/kadar";
-import { breadcrumbKadra, metaKadra } from "@/lib/stranicaKadra";
+import { jsonLdKadra, metaKadra } from "@/lib/stranicaKadra";
 import { kadarKategorije, kategorijeSezone } from "@/lib/stranicaMomcadi";
 
 interface Props {
@@ -33,7 +33,9 @@ export default async function KategorijaPage({ params }: Props) {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbKadra(odluka.kategorija)) }} />
+      {jsonLdKadra(odluka.kategorija, podaci.grupe).map((node) => (
+        <script key={node["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }} />
+      ))}
       <Kadar podaci={podaci} kategorije={kategorije} />
     </>
   );

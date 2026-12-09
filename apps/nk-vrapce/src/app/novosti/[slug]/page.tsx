@@ -4,6 +4,7 @@ import Clanak from "@/components/novosti/Clanak";
 import { naslovVijesti } from "@/lib/format";
 import { htmlToMetaDescription } from "@/lib/helpers/text";
 import { odlukaSlugaNovosti, putanjaNovosti, slugNovosti } from "@/lib/novosti";
+import { apsolutniUrl, metaStranice } from "@/lib/seo";
 import { BASE_URL } from "@/lib/siteUrl";
 import { kazaloNovosti, novostZaAdresu, podaciClanka } from "@/lib/stranicaNovosti";
 
@@ -25,26 +26,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!n || odlukaSlugaNovosti(slug, n).vrsta !== "prikazi") return {};
 
   const title = naslovVijesti(n.title);
-  const description = n.excerpt || htmlToMetaDescription(n.content) || undefined;
+  const description = n.excerpt || htmlToMetaDescription(n.content) || "";
 
-  return {
-    title,
-    description,
-    alternates: { canonical: putanjaNovosti(n) },
-    openGraph: {
-      type: "article",
-      title: `${title} | NK Vrapče`,
-      description,
-      publishedTime: n.date,
-      modifiedTime: n.updatedAt || n.date,
-      section: "Novosti",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${title} | NK Vrapče`,
-      description,
-    },
-  };
+  return metaStranice({
+    naslov: title,
+    opis: description,
+    putanja: putanjaNovosti(n),
+    vrsta: "article",
+    openGraph: { publishedTime: n.date, modifiedTime: n.updatedAt || n.date, section: "Novosti" },
+  });
 }
 
 export default async function NovostPage({ params }: Props) {
@@ -56,5 +46,5 @@ export default async function NovostPage({ params }: Props) {
 
   if (odluka.vrsta === "nema" || !n) notFound();
 
-  return <Clanak n={n} podaci={await podaciClanka(n)} logo={`${BASE_URL.replace(/\/+$/, "")}/grb-336.webp`} />;
+  return <Clanak n={n} podaci={await podaciClanka(n)} logo={apsolutniUrl(BASE_URL, "/grb-336.webp")} />;
 }

@@ -2,12 +2,11 @@ import Link from "next/link";
 import Crest from "@/components/home/Crest";
 import ImeIgraca from "@/components/igrac/ImeIgraca";
 import { pluralForm } from "@/lib/helpers/plural";
-import { calledOffLabel } from "@/lib/hns/matchStatus";
+import { calledOffLabel, isFinished } from "@/lib/hns/matchStatus";
 import { formatDanKratko, formatKickoff, imaSatnicu, ISHOD, shortTeamName } from "@/lib/format";
 import {
   bezStrijelaca,
   nasIshod,
-  poveznicaKluba,
   type KartoniIgraca,
   type PrikazTablice,
 } from "@/lib/natjecanje";
@@ -16,18 +15,8 @@ import type { CompetitionPlayerStat, Match, MatchOutcome, Team, TeamRanking } fr
 
 /* ---------- Zajedničko ---------- */
 
-/** Klub kao tekst ili, kad postoji njegova stranica, kao poveznica. */
 function Klub({ team, className }: { team: Team | null; className?: string }) {
-  const ime = team ? shortTeamName(team.name) : "";
-  const href = poveznicaKluba(team);
-
-  return href ? (
-    <Link href={href} className={className} prefetch={false}>
-      {ime}
-    </Link>
-  ) : (
-    <span className={className}>{ime}</span>
-  );
+  return <span className={className}>{team ? shortTeamName(team.name) : ""}</span>;
 }
 
 export function Pilula({ ishod, className = "" }: { ishod: MatchOutcome; className?: string }) {
@@ -230,7 +219,7 @@ function Termin({ m }: { m: Match }) {
   const { home, away } = m.score;
   const otkazano = calledOffLabel(m);
 
-  if (home.current != null && away.current != null && m.liveStatus === "PLAYED") {
+  if (home.current != null && away.current != null && isFinished(m)) {
     return (
       <span className="nu-rez">
         {home.current}
@@ -365,7 +354,7 @@ export function Strijelci({
 }
 
 export function Kartoni({ kartoni, utakmice }: { kartoni: KartoniIgraca[]; utakmice: Match[] }) {
-  const odigrano = utakmice.some((m) => m.liveStatus === "PLAYED");
+  const odigrano = utakmice.some(isFinished);
 
   return (
     <section id="kartoni" className="natj-stat" aria-labelledby="kartoni-naslov">

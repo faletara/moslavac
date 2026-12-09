@@ -10,6 +10,7 @@ import { pluralForm } from "@/lib/helpers/plural";
 import { calledOffLabel } from "@/lib/hns/matchStatus";
 import {
   adresaIgralista,
+  natjecanjeUtakmice,
   putanjaUtakmice,
   uputeDoIgralista,
 } from "@/lib/utakmica";
@@ -35,7 +36,7 @@ export function Tablica({
   return (
     <div className="tablica-utakmice">
       <table>
-        <caption className="sr">{m.competition?.name.trim()}</caption>
+        <caption className="sr">{natjecanjeUtakmice(m)}</caption>
         <thead>
           <tr>
             <th scope="col" className="t-m">

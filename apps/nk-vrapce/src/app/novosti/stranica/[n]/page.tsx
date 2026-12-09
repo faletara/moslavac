@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Lista from "@/components/novosti/Lista";
 import { NOVOSTI_PO_STRANICI, odlukaStranice, putanjaStranice } from "@/lib/novosti";
+import { metaStranice } from "@/lib/seo";
 import { kazaloNovosti, stranicaNovosti } from "@/lib/stranicaNovosti";
 
 interface Props {
@@ -33,13 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `Novosti, stranica ${odluka.broj}`;
   const description = `Starije novosti NK Vrapče, stranica ${odluka.broj}.`;
 
-  return {
-    title,
-    description,
-    alternates: { canonical: putanjaStranice(odluka.broj) },
-    openGraph: { type: "website", title: `${title} | NK Vrapče`, description },
-    twitter: { card: "summary_large_image", title: `${title} | NK Vrapče`, description },
-  };
+  return metaStranice({ naslov: title, opis: description, putanja: putanjaStranice(odluka.broj), slikaSajta: true });
 }
 
 export default async function StranicaNovostiPage({ params }: Props) {

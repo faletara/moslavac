@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Kadar from "@/components/momcad/Kadar";
-import { breadcrumbKadra, metaKadra, SENIORI } from "@/lib/stranicaKadra";
+import { jsonLdKadra, metaKadra, SENIORI } from "@/lib/stranicaKadra";
 import { kadarKategorije, kategorijeSezone } from "@/lib/stranicaMomcadi";
 
 // Statična stranica, kadar se osvježi jednom dnevno (ADR 0003). Mora ostati literal.
@@ -22,7 +22,9 @@ export default async function MomcadPage() {
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbKadra(kategorija)) }} />
+      {jsonLdKadra(kategorija, podaci.grupe).map((node) => (
+        <script key={node["@type"]} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }} />
+      ))}
       <Kadar podaci={podaci} kategorije={kategorije} />
     </>
   );
