@@ -40,10 +40,16 @@ function Kategorije({ kategorije, aktivna }: { kategorije: KategorijaKadra[]; ak
   );
 }
 
-function Brojka({ naziv, vrijednost }: { naziv: string; vrijednost: number | null }) {
+function Brojka({ naziv, kratko, vrijednost }: { naziv: string; kratko: string; vrijednost: number | null }) {
   return (
     <div className={`kdr-brojka${vrijednost == null ? " kdr-brojka--nema" : ""}`}>
-      <dt>{naziv}</dt>
+      <dt>
+        <span className="kdr-brojka__puno">{naziv}</span>
+        {/* uska kartica na mobitelu: kratica, puni naziv ostaje čitaču ekrana */}
+        <span className="kdr-brojka__kratko" aria-hidden>
+          {kratko}
+        </span>
+      </dt>
       <dd>
         {vrijednost?.toLocaleString("hr") ?? (
           <>
@@ -97,9 +103,9 @@ function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
       </div>
       {svoja && <p className="kdr-kartica__liga">{svoja}</p>}
       <dl className="kdr-kartica__brojke">
-        <Brojka naziv="Nastupi" vrijednost={b?.nastupi ?? null} />
-        <Brojka naziv="Golovi" vrijednost={b?.golovi ?? null} />
-        <Brojka naziv="Minute" vrijednost={b?.minute ?? null} />
+        <Brojka naziv="Nastupi" kratko="Nast." vrijednost={b?.nastupi ?? null} />
+        <Brojka naziv="Golovi" kratko="Gol." vrijednost={b?.golovi ?? null} />
+        <Brojka naziv="Minute" kratko="Min." vrijednost={b?.minute ?? null} />
       </dl>
     </>
   );

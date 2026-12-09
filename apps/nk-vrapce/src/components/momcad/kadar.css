@@ -72,20 +72,23 @@ a.kdr-kartica:hover .kdr-kartica__inicijali { transform: scale(1.06); }
 }
 .kdr-kadar__liga b { color: var(--papir); }
 .kdr-kadar__liga span { font-family: var(--mono); letter-spacing: .02em; text-transform: none; }
-.kdr-kartica__brojke { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; margin-top: auto; padding-top: 4px; }
+.kdr-kartica__brojke { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px; margin-top: auto; padding-top: 4px; }
 .kdr-brojka { display: flex; flex-direction: column-reverse; gap: 4px; }
 .kdr-brojka dt { font: 600 .75rem/1 var(--tekst); letter-spacing: .02em; color: var(--siva); }
 .kdr-brojka dd { font: 700 clamp(1.3rem, 2vw, 1.75rem)/.9 var(--disp); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kdr-brojka:nth-child(2) { align-items: center; text-align: center; }
 .kdr-brojka:nth-child(3) { align-items: flex-end; text-align: right; }
 .kdr-brojka--nema dd { color: var(--siva); }
+.kdr-brojka__kratko { display: none; }
 @media (max-width: 420px) {
   .kdr-kartica { gap: 10px; }
   .kdr-kartica__ime { font-size: .86rem; }
   .kdr-kartica__broj b { font-size: 1.35rem; }
   .kdr-kartica__broj span { font-size: .75rem; }
   .kdr-brojka dt { font-size: .75rem; }
-  .kdr-brojka dd { font-size: 1.15rem; }
+  .kdr-brojka dd { font-size: 1rem; }
+  .kdr-brojka__puno { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kdr-brojka__kratko { display: inline; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .kdr-mreza__stavka { animation: kdr-uvod .5s cubic-bezier(.2,.8,.2,1) both; }
