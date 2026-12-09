@@ -1517,7 +1517,7 @@ a.kar:hover .kar__akcija span { transform: translateX(4px); }
 .mjesec--sklop:not([open]) > .mjesec__glava { border-bottom-color: var(--rub); }
 .mjesec--sklop > .mjesec__glava:hover .mjesec__naslov { color: var(--kralj); }
 .mjesec--sklop > .mjesec__glava:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; }
-.mjesec__broj { margin-left: .6em; font-size: .8rem; vertical-align: .35em; color: var(--siva); letter-spacing: 0; }
+.mjesec__broj { display: inline-grid; place-items: center; min-width: 2.4em; margin-left: .6em; padding: .45em .5em .4em; vertical-align: .35em; background: var(--tinta); color: var(--zlato); font-size: .78rem; letter-spacing: 0; }
 .mjesec__znak { flex: none; width: 11px; height: 11px; margin: -6px 4px 0 auto; border-right: 2.5px solid; border-bottom: 2.5px solid; transform: rotate(45deg); }
 .mjesec--sklop[open] .mjesec__znak { transform: rotate(-135deg); margin-top: 6px; }
 .mjesec__napomena span { color: var(--tinta); font-weight: 700; }
@@ -1592,6 +1592,7 @@ a.red:focus-visible { outline-offset: -3px; }
 
 /* ---------- Odigrane (sklopljene dok postoje buduće) ---------- */
 .odigrane { margin-top: clamp(48px, 6vw, 80px); }
+.rtijelo > .odigrane:first-child { margin-top: 0; }
 .odigrane__gumb {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   min-height: 64px; padding: 0 20px; list-style: none; cursor: pointer;

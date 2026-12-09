@@ -125,7 +125,7 @@ describe("rasporedStranice", () => {
     expect(juniori.skraceneOdigrane).toBe(false);
   });
 
-  it("sve kategorije: raspored do kraja sljedećeg mjeseca; kategorija ima cijelu sezonu", () => {
+  it("sve kategorije: raspored prva dva mjeseca s utakmicama; kategorija ima cijelu sezonu", () => {
     const veljaca = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 1, 20, 14, 0), liveStatus: "SCHEDULED" });
     const sSijecnjom = [...sezona, veljaca];
     const sve = rasporedStranice(sSijecnjom, { kategorija: null, nowMs: SADA });
@@ -135,6 +135,16 @@ describe("rasporedStranice", () => {
     expect(sve.skraceneNadolazece).toBe(true);
     expect(seniori.nadolazece.flatMap((g) => g.utakmice).map((m) => m.id)).toContain(veljaca.id);
     expect(seniori.skraceneNadolazece).toBe(false);
+  });
+
+  it("sve kategorije: zimska stanka ne prazni raspored", () => {
+    const ozujak = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 2, 13, 14, 0), liveStatus: "SCHEDULED" });
+    const travanj = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 3, 10, 14, 0), liveStatus: "SCHEDULED" });
+    const svibanj = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 4, 8, 14, 0), liveStatus: "SCHEDULED" });
+    const sve = rasporedStranice([ozujak, travanj, svibanj], { kategorija: null, nowMs: SADA });
+
+    expect(sve.nadolazece.flatMap((g) => g.utakmice).map((m) => m.id)).toEqual([ozujak.id, travanj.id]);
+    expect(sve.skraceneNadolazece).toBe(true);
   });
 
   it("granica mjeseca je po zagrebačkom vremenu, i preko nove godine", () => {

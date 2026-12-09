@@ -97,7 +97,7 @@ export interface RasporedStranice {
   brojOdigranih: number;
   /** Odigrane su skraćene na zadnja dva mjeseca, pa stranica vodi na kategorije za sve rezultate. */
   skraceneOdigrane: boolean;
-  /** Na `/utakmice` raspored ide do kraja sljedećeg kalendarskog mjeseca; ostatak je na stranicama kategorija. */
+  /** Na `/utakmice` raspored pokazuje prva dva mjeseca s utakmicama; ostatak je na stranicama kategorija. */
   skraceneNadolazece: boolean;
   /** "Sezona 2026./27."; `null` kad nijedno natjecanje ne nosi sezonu. */
   sezona: string | null;
@@ -139,13 +139,6 @@ function kljucMjeseca(ms: number): string {
 function prethodniMjesec(nowMs: number): string {
   const d = zagrebDate(nowMs);
   const [godina, mjesec] = d.month === 1 ? [d.year - 1, 12] : [d.year, d.month - 1];
-
-  return `${godina}-${String(mjesec).padStart(2, "0")}`;
-}
-
-function sljedeciMjesec(nowMs: number): string {
-  const d = zagrebDate(nowMs);
-  const [godina, mjesec] = d.month === 12 ? [d.year + 1, 1] : [d.year, d.month + 1];
 
   return `${godina}-${String(mjesec).padStart(2, "0")}`;
 }
@@ -201,9 +194,11 @@ export function rasporedStranice(
   const odigrane =
     kategorija == null ? odigraneSezone.filter((m) => m.kickoffAtUtcMs != null && kljucMjeseca(m.kickoffAtUtcMs) >= odMjeseca) : odigraneSezone;
   const nadolazece = redom.filter((m) => !jeOdigrana(m, danas));
-  const doMjeseca = sljedeciMjesec(nowMs);
+  // prva dva mjeseca s utakmicama, i preko zimske stanke
+  const mjeseci = [...new Set(nadolazece.flatMap((m) => (m.kickoffAtUtcMs == null ? [] : [kljucMjeseca(m.kickoffAtUtcMs)])))];
+  const doMjeseca = mjeseci[1] ?? mjeseci[0];
   const prikazane =
-    kategorija == null
+    kategorija == null && doMjeseca
       ? nadolazece.filter((m) => m.kickoffAtUtcMs == null || kljucMjeseca(m.kickoffAtUtcMs) <= doMjeseca)
       : nadolazece;
   const sljedece = kategorije.flatMap((k) => {
