@@ -1,0 +1,149 @@
+/* =========================================================================
+   Momčad, smjer A "St. Pauli kartice": noćnoplavi heroj kao natjecanje,
+   sticky čipovi kategorija, pa kadar kao bijele kartice na kraljevsko plavoj
+   teksturi (St. Pauli smeđa). Kartica radi i bez fotke: inicijali i grb na
+   plavoj plohi, a brojke na dnu nose sadržaj. Ispod je zadnja i sljedeća
+   utakmica kategorije (Club Brugge NXT).
+   ========================================================================= */
+.kdr { background: var(--kralj) var(--tekstura); }
+
+/* ---------- Heroj ---------- */
+.kdr-heroj__naslov { max-width: none; }
+.kdr-heroj__broj { display: flex; align-items: baseline; gap: 12px; color: var(--na-plavoj); font: 700 .78rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; }
+.kdr-heroj__broj b { font: 700 clamp(3rem, 6vw, 5.4rem)/.9 var(--disp); letter-spacing: -.03em; color: var(--zlato); }
+@media (min-width: 1024px) { .kdr-heroj__broj { flex-direction: column; align-items: flex-end; } }
+@media (prefers-reduced-motion: no-preference) {
+  /* naslov je LCP: samo pomak, bez prozirnosti, da se iscrta odmah */
+  .kdr-heroj__naslov { animation: kdr-pomak .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes kdr-pomak { from { transform: translateY(16px); } }
+  .kdr-heroj__broj { animation: kdr-uvod .7s cubic-bezier(.2,.8,.2,1) .1s both; }
+  @keyframes kdr-uvod { from { opacity: 0; transform: translateY(16px); } }
+}
+
+/* ---------- Kadar ---------- */
+.kdr-kadar { padding-block: clamp(40px, 6vw, 88px); color: var(--papir); }
+.kdr :focus-visible { outline-color: var(--zlato); }
+.kdr-grupa + .kdr-grupa { margin-top: clamp(48px, 6vw, 80px); }
+.kdr-grupa { scroll-margin-top: calc(var(--chipovi-h) + 12px); }
+.kdr-grupa__naslov { margin-bottom: 18px; font: 700 clamp(1.5rem, 2.6vw, 2.1rem)/1 var(--disp); text-transform: uppercase; letter-spacing: -.01em; padding-top: .06em; }
+.kdr-mreza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 760px) { .kdr-mreza { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
+@media (min-width: 1024px) { .kdr-mreza { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
+@media (min-width: 1280px) { .kdr-mreza { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; } }
+.kdr-mreza__stavka { display: flex; }
+
+.kdr-kartica {
+  --kdr-k: clamp(12px, 1.6vw, 20px);
+  position: relative; display: flex; flex-direction: column; gap: 12px; width: 100%;
+  padding: var(--kdr-k); background: var(--bijela); color: var(--tinta); text-decoration: none;
+  box-shadow: 0 24px 40px -30px rgba(11, 18, 48, .9);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
+}
+a.kdr-kartica:hover { transform: translateY(-4px); box-shadow: 0 30px 50px -30px rgba(11, 18, 48, 1); }
+a.kdr-kartica:focus-visible { outline: 3px solid var(--zlato); outline-offset: 3px; }
+@media (hover: none) { a.kdr-kartica:hover { transform: none; } }
+.kdr-kartica__vrh { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 2.5em; }
+.kdr-kartica__ime { display: grid; font: 500 clamp(.92rem, 1.4vw, 1.15rem)/1.08 var(--tekst); min-width: 0; overflow-wrap: anywhere; }
+.kdr-kartica__ime b { font: 700 1.12em/1 var(--disp); letter-spacing: -.01em; }
+.kdr-kartica__broj { display: grid; justify-items: end; gap: 3px; flex: none; text-align: right; }
+.kdr-kartica__broj b { font: 700 clamp(1.5rem, 2.4vw, 2.1rem)/.85 var(--disp); letter-spacing: -.03em; color: var(--kralj); }
+.kdr-kartica__broj span { font: 600 .75rem/1 var(--tekst); letter-spacing: .06em; text-transform: uppercase; color: var(--siva); }
+
+.kdr-kartica__foto {
+  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 5 / 4; margin-inline: calc(var(--kdr-k) * -.35);
+  background: var(--plava-2) var(--tekstura);
+}
+.kdr-kartica__foto img:not(.kdr-kartica__grb) { object-fit: cover; object-position: 50% 15%; }
+.kdr-kartica__foto--bez { background: linear-gradient(160deg, transparent 62%, rgba(246,206,31,.85) 62.2%, rgba(246,206,31,.85) 63.6%, transparent 63.8%), var(--plava-2) var(--tekstura); }
+.kdr-kartica__grb { position: absolute; z-index: -1; right: -22%; top: -12%; width: 92%; height: auto; opacity: .14; }
+.kdr-kartica__inicijali {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font: 700 clamp(3.4rem, 7vw, 5.6rem)/1 var(--disp); letter-spacing: -.05em; color: transparent;
+  -webkit-text-stroke: 1.5px rgba(244, 243, 238, .78);
+  transition: transform .35s cubic-bezier(.2,.8,.2,1);
+}
+a.kdr-kartica:hover .kdr-kartica__inicijali { transform: scale(1.06); }
+.kdr-kartica__kap { position: absolute; left: 8px; bottom: 10px; --rot: -5deg; font-size: .75rem; }
+
+.kdr-kartica__liga { margin-bottom: -6px; font: 600 .75rem/1.2 var(--tekst); letter-spacing: .04em; text-transform: uppercase; color: var(--siva); }
+.kdr-kadar__liga {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: clamp(20px, 3vw, 32px);
+  font: 600 .8rem/1.3 var(--tekst); letter-spacing: .1em; text-transform: uppercase; color: var(--na-plavoj);
+}
+.kdr-kadar__liga b { color: var(--papir); }
+.kdr-kadar__liga span { font-family: var(--mono); letter-spacing: .02em; text-transform: none; }
+.kdr-kartica__brojke { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px; margin-top: auto; padding-top: 4px; }
+.kdr-brojka { display: flex; flex-direction: column-reverse; gap: 4px; }
+.kdr-brojka dt { font: 600 .75rem/1 var(--tekst); letter-spacing: .02em; color: var(--siva); }
+.kdr-brojka dd { font: 700 clamp(1.3rem, 2vw, 1.75rem)/.9 var(--disp); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kdr-brojka:nth-child(2) { align-items: center; text-align: center; }
+.kdr-brojka:nth-child(3) { align-items: flex-end; text-align: right; }
+.kdr-brojka--nema dd { color: var(--siva); }
+.kdr-brojka__kratko { display: none; }
+@media (max-width: 420px) {
+  .kdr-kartica { gap: 10px; }
+  .kdr-kartica__ime { font-size: .86rem; }
+  .kdr-kartica__broj b { font-size: 1.35rem; }
+  .kdr-kartica__broj span { font-size: .75rem; }
+  .kdr-brojka dt { font-size: .75rem; }
+  .kdr-brojka dd { font-size: 1rem; }
+  .kdr-brojka__puno { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .kdr-brojka__kratko { display: inline; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .kdr-mreza__stavka { animation: kdr-uvod .5s cubic-bezier(.2,.8,.2,1) both; }
+  .kdr-mreza__stavka:nth-child(2) { animation-delay: .04s; }
+  .kdr-mreza__stavka:nth-child(3) { animation-delay: .08s; }
+  .kdr-mreza__stavka:nth-child(n+4) { animation-delay: .12s; }
+}
+
+/* ---------- Prazno ---------- */
+.kdr-prazno {
+  display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); padding: clamp(24px, 4vw, 44px);
+  background: var(--plava-3); color: var(--papir); box-shadow: inset 0 3px 0 var(--zlato);
+}
+.kdr-prazno__znak { flex: none; font: 700 clamp(4rem, 9vw, 7rem)/.8 var(--disp); color: transparent; -webkit-text-stroke: 2px var(--zlato); }
+.kdr-prazno__tekst { display: grid; gap: 6px; font-weight: 600; color: var(--na-plavoj); }
+.kdr-prazno__naslov { font: 700 clamp(1.2rem, 2.2vw, 1.6rem)/1.15 var(--disp); color: var(--papir); }
+.kdr-raspored .kdr-prazno { background: var(--papir); color: var(--tinta); }
+.kdr-raspored .kdr-prazno__tekst { color: var(--siva); }
+.kdr-raspored .kdr-prazno__znak { -webkit-text-stroke-color: var(--kralj); }
+
+/* ---------- Zadnja i sljedeća utakmica ---------- */
+.kdr-raspored { padding-block: clamp(48px, 7vw, 104px); background: var(--papir); color: var(--tinta); }
+.kdr-raspored__glava { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; margin-bottom: clamp(24px, 3.4vw, 44px); }
+.kdr-raspored__glava .natj-h2 { margin-bottom: 0; }
+.kdr-raspored__veze { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.kdr-raspored__veza {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px;
+  font: 700 .8rem/1 var(--tekst); letter-spacing: .12em; text-transform: uppercase; color: var(--kralj); text-decoration: none;
+}
+.kdr-raspored__veza:hover { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.kdr-raspored__par { display: grid; gap: 16px; }
+@media (min-width: 860px) { .kdr-raspored__par { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; } }
+.kdr-raspored__par > :only-child { grid-column: 1 / -1; }
+
+.kdr-utakmica {
+  display: grid; gap: 14px; padding: clamp(18px, 2.4vw, 28px); background: var(--bijela); color: inherit; text-decoration: none;
+  border-top: 3px solid var(--tinta); box-shadow: 0 20px 40px -34px rgba(11, 18, 48, .9);
+  transition: transform .25s cubic-bezier(.2,.8,.2,1);
+}
+.kdr-utakmica:hover { transform: translateY(-3px); }
+.kdr-utakmica:focus-visible { outline: 3px solid var(--kralj); outline-offset: 3px; }
+.kdr-utakmica__oznaka { justify-self: start; font: 700 .75rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; padding: .55em .75em .5em; background: var(--tinta); color: var(--papir); }
+.kdr-utakmica__meta { font: 600 .9rem/1.3 var(--tekst); color: var(--siva); }
+.kdr-utakmica__par { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 14px; }
+.kdr-utakmica__tim { display: grid; justify-items: center; gap: 8px; min-width: 0; text-align: center; font-weight: 700; overflow-wrap: anywhere; }
+.kdr-utakmica__tim.mi span { font: 700 1.1rem/1 var(--disp); text-transform: uppercase; color: var(--kralj); padding-top: .08em; }
+.kdr-utakmica__grb { width: 44px !important; height: 44px !important; }
+.kdr-utakmica__rez {
+  display: inline-flex; align-items: baseline; justify-content: center; min-width: 88px; padding: 10px 14px 8px;
+  background: var(--tinta); color: var(--papir); border-radius: 4px; font: 700 2rem/1 var(--disp); font-variant-numeric: tabular-nums;
+}
+.kdr-utakmica__rez i { font-style: normal; opacity: .5; margin: 0 .12em; }
+.kdr-utakmica__rez--sat { background: none; color: var(--tinta); box-shadow: inset 0 0 0 1.5px var(--rub); font: 500 1.15rem/1 var(--mono); padding-block: 12px; }
+.kdr-utakmica__dan { font: 500 .85rem/1 var(--mono); color: var(--siva); }
+.kdr-utakmica__dno { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; }
+.kdr-utakmica__rez { flex-wrap: wrap; }
+.kdr-utakmica__dodatak { flex-basis: 100%; margin-top: 4px; text-align: center; font: 500 .75rem/1 var(--mono); color: var(--zlato); }
+.kdr-raspored__legenda { margin-top: 16px; }

@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { preload } from "react-dom";
 import { RefreshWhile } from "@/components/ui/refresh-while";
 import { liveMinute } from "@/lib/hns/matchStatus";
 import type { Facility, Match } from "@/types/hns";
 import { formatDanKratko, formatKickoff, formatMatchDay, imaSatnicu, shortTeamName } from "@/lib/format";
 import type { Sekcija } from "@/lib/home";
 import type { StanjeHeroja } from "@/lib/trenutak";
+import { putanjaUtakmice } from "@/lib/utakmica";
 import Crest from "./Crest";
+import { kontekstHeroja } from "./kontekst";
 import Meta from "./Meta";
 
 interface HerojProps {
@@ -22,12 +23,10 @@ const OSVJEZI_UZIVO_MS = 60_000;
 /**
  * Prvi ekran, kompozicija B: plava ploha, golemo VRAPČE s fotkom igrališta u
  * slovima u pozadini, a u prvom planu utakmica seniora koja je sada važna:
- * uživo, najava (danas, sutra ili sljedeća) ili rezultat.
+ * uživo, najava ili rezultat. Najava nosi datum, bez vremenskih riječi
+ * ("danas", "sutra").
  */
 export default function Heroj({ stanje, igraliste, ourTeamId, sekcije }: HerojProps) {
-  // Fotka u slovima je CSS pozadina, pa je next/image ne bi učitao rano.
-  preload("/stadion.jpg", { as: "image", fetchPriority: "high" });
-
   return (
     <section className="uvod uvod--b" aria-labelledby="uvod-naslov">
       <div className="uvod__scena">
@@ -51,7 +50,7 @@ export default function Heroj({ stanje, igraliste, ourTeamId, sekcije }: HerojPr
             </Semafor>
           )}
           {stanje.vrsta === "sljedeca" && (
-            <Najava match={stanje.utakmica} dan={stanje.dan} venue={igraliste} ourTeamId={ourTeamId}>
+            <Najava match={stanje.utakmica} venue={igraliste} ourTeamId={ourTeamId}>
               {stanje.uz && <MalaZadnja match={stanje.uz} ourTeamId={ourTeamId} />}
             </Najava>
           )}
@@ -82,7 +81,7 @@ function Tim({ match, strana, ourTeamId }: { match: Match; strana: "d" | "g"; ou
 
   return (
     <div className={`semafor__tim semafor__tim--${strana}`}>
-      <Crest team={team} ourTeamId={ourTeamId} size={80} />
+      <Crest team={team} ourTeamId={ourTeamId} size={80} sizes="(max-width: 640px) 40px, (max-width: 1040px) 52px, (max-width: 1600px) 5vw, 80px" />
       <span className={`semafor__ime${mi ? " mi" : ""}`}>{team ? shortTeamName(team.name) : "?"}</span>
     </div>
   );
@@ -117,6 +116,7 @@ function Semafor({
         {uzivo ? "Uživo: " : "Zadnja utakmica seniora: "}
         {domacin} {golDoma}, {gost} {golGost}
       </h2>
+      {!uzivo && <Kontekst stavke={kontekstHeroja("zadnja", match)} />}
       <div className="semafor" aria-hidden>
         <Tim match={match} strana="d" ourTeamId={ourTeamId} />
         <div className="semafor__rez">
@@ -143,31 +143,44 @@ function Semafor({
   );
 }
 
-/** Poveznica na stranicu utakmice (`/utakmice/[matchId]`, kao u ostalim klubovima). */
+/** Mono redak iznad semafora; stavka se ne lomi ("Sub 28. 11." ostaje u jednom retku). */
+function Kontekst({ stavke }: { stavke: string[] }) {
+  return (
+    <p className="ploha__kontekst mono">
+      {stavke.map((s, i) => (
+        <span key={s}>
+          {i > 0 && " "}
+          <span className="ploha__stavka">
+            {s}
+            {i < stavke.length - 1 && " ·"}
+          </span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Poveznica na stranicu utakmice, kanonskim slugom. */
 function Detalji({ match }: { match: Match }) {
   if (match.id == null) return null;
 
   return (
     <p className="ploha__akcija">
-      <Link className="gumb gumb--zlato" href={`/utakmice/${match.id}`} prefetch={false}>
+      <Link className="gumb gumb--zlato" href={putanjaUtakmice(match)} prefetch={false}>
         Detalji utakmice <span aria-hidden>→</span>
       </Link>
     </p>
   );
 }
 
-const DAN = { danas: "Danas", sutra: "Sutra" } as const;
-
 /** Najava utakmice seniora: semafor nosi satnicu umjesto rezultata. */
 function Najava({
   match,
-  dan,
   venue,
   ourTeamId,
   children,
 }: {
   match: Match;
-  dan: "danas" | "sutra" | null;
   venue: Facility | null;
   ourTeamId: number;
   children: React.ReactNode;
@@ -180,11 +193,12 @@ function Najava({
   return (
     <article className="ploha ploha--najava" aria-labelledby="rez-naslov" data-p="h-ploha">
       <h2 className="sr" id="rez-naslov">
-        {dan ? `${DAN[dan]}, ` : datum ? `${datum}, ` : ""}
+        {datum ? `${datum}, ` : ""}
         {sat ? `u ${sat}, ` : ""}
         {domacin} - {gost}
         {venue ? `, ${venue.name}` : ""}
       </h2>
+      <Kontekst stavke={kontekstHeroja("sljedeca", match)} />
       <div className="semafor" aria-hidden>
         <Tim match={match} strana="d" ourTeamId={ourTeamId} />
         <div className="semafor__rez">
@@ -204,10 +218,10 @@ function Najava({
       <Detalji match={match} />
       <div className="ploha__dno">
         <div className="najava">
-          <p className="najava__dan">{dan ? DAN[dan] : datum}</p>
+          <p className="najava__dan">{datum}</p>
           <Meta
             className="najava__gdje mono"
-            stavke={[dan ? datum : null, sat ? null : "Satnica nije objavljena", venue?.name]}
+            stavke={[sat ? null : "Satnica nije objavljena", venue?.name]}
           />
         </div>
         {children}

@@ -1,0 +1,105 @@
+{
+  "result": [
+    {
+      "id": 116096906,
+      "homeTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 591,
+        "fifaId": "107TYCH",
+        "name": "NK Trešnjevka",
+        "picture": "b4602795-36d5-47ad-9a18-06176aae3915",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 2,
+        "regular": 2,
+        "half": 2
+      },
+      "awayTeamResult": {
+        "current": 0,
+        "regular": 0,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1795972500000,
+      "competition": {
+        "id": 114507649,
+        "name": "1. \"A\" ZNL  PIONIRI 26/27",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "W",
+      "team": "H",
+      "playerMatchStats": {
+        "goals": 0,
+        "ownGoals": 0,
+        "penalties": 0,
+        "singleYellow": false,
+        "singleSinBin": false,
+        "red": false,
+        "secondYellow": false,
+        "secondSinBin": false
+      },
+      "showEvents": true,
+      "allowDetail": true
+    },
+    {
+      "id": 116096556,
+      "homeTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 602,
+        "fifaId": "107TXVC",
+        "name": "NK Sesvetski Kraljevec",
+        "picture": "466df1fb-9dd3-474c-97e5-3e3144d94d11",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 7,
+        "regular": 7,
+        "half": 4
+      },
+      "awayTeamResult": {
+        "current": 0,
+        "regular": 0,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1794655800000,
+      "competition": {
+        "id": 114507649,
+        "name": "1. \"A\" ZNL  PIONIRI 26/27",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "W",
+      "team": "H",
+      "playerMatchStats": {
+        "goals": 0,
+        "ownGoals": 0,
+        "penalties": 0,
+        "singleYellow": false,
+        "singleSinBin": false,
+        "red": false,
+        "secondYellow": false,
+        "secondSinBin": false
+      },
+      "showEvents": true,
+      "allowDetail": true
+    }
+  ],
+  "size": 2
+}

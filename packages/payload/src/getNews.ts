@@ -100,12 +100,51 @@ export const fetchNewsBySlug = (params: {
     adapt: (doc) => adaptNews(doc),
   });
 
-export const fetchNewsById = (params: { id: string }): Promise<News | null> =>
+/** Najnovija novost o utakmici (`sourceMatchId`), ili `null` kad je nema. */
+export const fetchNewsByMatchId = (params: {
+  matchId: number;
+}): Promise<News | null> =>
+  fetchList<PayloadNews, News>({
+    collection: "news",
+    schema: newsSchema,
+    where: { "where[sourceMatchId][equals]": params.matchId },
+    sort: "-publishedAt",
+    limit: 1,
+    adapt: (doc) => adaptNews(doc),
+  }).then((news) => news[0] ?? null);
+
+export const fetchNewsById =(params: { id: string }): Promise<News | null> =>
   fetchOne<PayloadNews, News>({
     collection: "news",
     schema: newsSchema,
     where: { "where[id][equals]": params.id },
     adapt: (doc) => adaptNews(doc),
+  });
+
+/** Kazalo svih novosti (id, slug, naslov, datumi) bez sadržaja: za statične
+ * parametre i sitemap kluba koji novostima bez sluga gradi slug iz naslova. */
+export interface NewsIndexEntry {
+  id: number;
+  slug: string | null;
+  title: string;
+  date: string;
+  updatedAt: string;
+}
+
+export const fetchNewsIndex = (): Promise<NewsIndexEntry[]> =>
+  fetchList<PayloadNews, NewsIndexEntry>({
+    collection: "news",
+    schema: newsSchema,
+    sort: "-publishedAt",
+    limit: 1000,
+    depth: 0,
+    adapt: (doc) => ({
+      id: doc.id,
+      slug: doc.slug,
+      title: doc.title,
+      date: doc.publishedAt || doc.createdAt,
+      updatedAt: doc.updatedAt || doc.publishedAt || doc.createdAt,
+    }),
   });
 
 /** Slug + timestamps only, for the sitemap. `depth: 0` and no lexical→HTML

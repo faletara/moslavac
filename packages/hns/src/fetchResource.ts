@@ -2,7 +2,7 @@ import "server-only";
 import { tenantSlug } from "@/lib/payload/getTenant";
 import { getHnsTeamId, resolveTransport } from "./client";
 import { HnsHttpError } from "./context";
-import { anyList, bareList, pagedList } from "./schemas";
+import { anyList, bareList, pagedList, pagedListWithSize } from "./schemas";
 import type { JsonValue } from "@/types/json";
 
 // The deep HNS data-fetch module. Every fetcher is a thin declaration over
@@ -153,4 +153,57 @@ export async function hnsListResult<T>(
   const { data, ok, error } = await runHnsQuery<JsonValue>(spec);
 
   return { data: unwrapList<T>(data, spec.paginated), ok, error };
+}
+
+const MAX_PAGES = 20;
+
+/**
+ * Sve stranice paginiranog endpointa, od `page=1`. HNS-ov WAF blokira poziv bez
+ * `page` i `pageSize`, a `page=0` je 400. Staje kad skupi `size` stavki iz
+ * ovojnice ili dobije kratku stranicu. Ako bilo koja stranica padne, ili lista
+ * ne stane u `MAX_PAGES` stranica, `ok` je `false`, a `data` prazan:
+ * djelomična lista izgledala bi kao potpuna.
+ */
+export async function hnsPagedListResult<T>(
+  spec: HnsSpec & { pageSize: number },
+): Promise<{ data: T[]; ok: boolean; error?: string }> {
+  const all: T[] = [];
+
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const { data, ok, error } = await runHnsQuery<JsonValue>({
+      ...spec,
+      path: (teamId) => {
+        const base = spec.path(teamId);
+
+        return `${base}${base.includes("?") ? "&" : "?"}page=${page}&pageSize=${spec.pageSize}`;
+      },
+    });
+
+    if (!ok) return { data: [], ok: false, error };
+
+    const parsed = pagedListWithSize.safeParse(data ?? {});
+
+    if (!parsed.success) {
+      console.error("hns: neočekivan oblik stranicirane liste", parsed.error.issues);
+
+      return { data: [], ok: false, error: "neočekivan oblik odgovora" };
+    }
+
+    const { items, size } = parsed.data;
+
+    // SAFETY: oblik stavke propisuje HNS-ova OpenAPI specifikacija, iz koje je
+    // generiran `hns.openapi.ts`; ovdje se raščlanjuje samo ovojnica.
+    all.push(...(items as T[]));
+
+    if (items.length < spec.pageSize || (size != null && all.length >= size)) {
+      return { data: all, ok: true };
+    }
+  }
+
+  // Sve stranice pune, a lista nije gotova: odrezana lista izgledala bi kao potpuna.
+  const error = `lista je dulja od ${MAX_PAGES} stranica po ${spec.pageSize}`;
+
+  console.error(`hns: ${error}: ${spec.path("<teamId>")}`);
+
+  return { data: [], ok: false, error };
 }

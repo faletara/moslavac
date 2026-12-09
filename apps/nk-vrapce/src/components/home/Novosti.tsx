@@ -1,10 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { formatDatum, naslovVijesti } from "@/lib/format";
+import { putanjaNovosti as putanja } from "@/lib/novosti";
 import type { News } from "@/types/news";
-
-/** Stranica vijesti (`/novosti/[id]`, kao u ostalim klubovima) dolazi kasnije. */
-const putanja = (v: News) => `/novosti/${v.id}`;
 
 function Slika({ vijest, sizes }: { vijest: News; sizes: string }) {
   return (
@@ -29,10 +27,13 @@ export default function Novosti({ vijesti }: { vijesti: News[] }) {
 
   return (
     <section className="novosti omot" id="novosti" aria-labelledby="novosti-naslov">
-      <header className="glava">
+      <header className="glava glava--sve">
         <h2 className="glava__naslov" id="novosti-naslov" data-p="naslov">
           Novosti
         </h2>
+        <Link className="vrpca__sve" href="/novosti" prefetch={false} data-p="gore">
+          Sve <span className="sr">novosti</span> <span aria-hidden>→</span>
+        </Link>
       </header>
       <div className="novosti__mreza">
         <article className="vijest vijest--glavna" data-p="vijest">

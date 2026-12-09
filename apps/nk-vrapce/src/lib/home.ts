@@ -12,6 +12,8 @@ import type { Competition, Facility, Match, TeamRanking } from "@/types/hns";
 import type { News } from "@/types/news";
 import { competitionLabel } from "./format";
 import { igraci, type Igrac } from "./momcad";
+import { putanjaNatjecanja } from "./natjecanje";
+import { sekcije, type Sekcija } from "./sekcije";
 import { kandidatiSezona, odaberiSezonu, oznakaSezone, polozaj, type Polozaj } from "./sezona";
 import { fetchShop, type Shop } from "./shop";
 import { uzrasti, type Uzrast } from "./skola";
@@ -37,6 +39,8 @@ export interface PrikazSezone {
   liga: string;
   /** "Sezona 2026./27." */
   oznaka: string;
+  /** Stranica natjecanja te sezone. */
+  putanja: string;
   stats: SeasonStats;
   tablica: TeamRanking[];
   polozaj: Polozaj | null;
@@ -59,8 +63,7 @@ export interface HomeData {
   shop: Shop | null;
 }
 
-/** Sekcije početne koje postoje samo s podacima; navigacija nudi samo one koje se prikazuju. */
-export type Sekcija = "sezona" | "raspored" | "momcad" | "novosti" | "shop";
+export { sekcije, type Sekcija };
 
 async function bezGreske<T>(opis: string, obecanje: Promise<T>, zamjena: T): Promise<T> {
   try {
@@ -140,6 +143,7 @@ async function prikazSezone(
   return {
     liga: competitionLabel(odabrana.natjecanje.name).competition,
     oznaka: oznakaSezone(odabrana.pocetak),
+    putanja: putanjaNatjecanja(odabrana.natjecanje),
     stats: odabrana.stats,
     tablica,
     polozaj: polozaj(tablica, ourTeamId),
@@ -147,8 +151,8 @@ async function prikazSezone(
   };
 }
 
-async function ucitaj(): Promise<HomeData> {
-  const nowMs = Date.now();
+/** Osnovni podaci početne, sa zadanim TTL-ovima fetchera (utakmice 60 s, tablica 180 s). */
+async function ucitajOsnovu() {
   const teamId = await bezGreske("HNS id kluba", getHnsTeamId(), "");
   const ourTeamId = Number(teamId);
 
@@ -161,16 +165,26 @@ async function ucitaj(): Promise<HomeData> {
     bezGreske("Momčad iz CMS-a", fetchRoster(), []),
   ]);
 
-  const utakmice = await osvjeziPocetu(dedupe(sveUtakmice), nowMs);
+  return { teamId, ourTeamId, sveUtakmice: dedupe(sveUtakmice), svaNatjecanja, filter, news, shop, roster };
+}
+
+/** Popis svih natjecanja nosi i prošlu sezonu; ona iz utakmica su rezerva ako popis zakaže. */
+function svaNatjecanjaS(svaNatjecanja: Competition[], utakmice: Match[]): Competition[] {
+  return [...svaNatjecanja, ...utakmice.flatMap((m) => (m.competition ? [m.competition] : []))];
+}
+
+async function ucitaj(): Promise<HomeData> {
+  const nowMs = Date.now();
+  const { teamId, ourTeamId, sveUtakmice, svaNatjecanja, filter, news, shop, roster } = await ucitajOsnovu();
+
+  const utakmice = await osvjeziPocetu(sveUtakmice, nowMs);
   const heroj = stanjeHeroja({
     zadnja: zadnjaSeniora(utakmice),
     sljedeca: sljedecaSeniora(utakmice, nowMs),
     nowMs,
   });
   const najava = heroj.vrsta === "sljedeca" ? heroj.utakmica : null;
-
-  // Popis svih natjecanja nosi i prošlu sezonu; ona iz utakmica su rezerva ako popis zakaže.
-  const natjecanja = [...svaNatjecanja, ...utakmice.flatMap((m) => (m.competition ? [m.competition] : []))];
+  const natjecanja = svaNatjecanjaS(svaNatjecanja, utakmice);
 
   const [herojIgraliste, sezona, hnsFotke] = await Promise.all([
     najava ? fetchVenue(najava, IGRALISTE_TTL) : Promise.resolve(null),
@@ -191,17 +205,5 @@ async function ucitaj(): Promise<HomeData> {
   };
 }
 
-/** Podaci početne, jednom po zahtjevu (koriste ih i stranica i navigacija u layoutu). */
+/** Podaci početne, jednom po zahtjevu (metapodaci i stranica). */
 export const getHomeData = cache(ucitaj);
-
-export function sekcije(data: HomeData): Set<Sekcija> {
-  const s = new Set<Sekcija>();
-
-  if (data.sezona && (data.sezona.stats.played > 0 || data.sezona.tablica.length > 0)) s.add("sezona");
-  if (data.raspored) s.add("raspored");
-  if (data.igraci.length > 0) s.add("momcad");
-  if (data.news.length > 0) s.add("novosti");
-  if (data.shop) s.add("shop");
-
-  return s;
-}

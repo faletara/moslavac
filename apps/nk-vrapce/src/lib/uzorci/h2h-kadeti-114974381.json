@@ -1,0 +1,263 @@
+{
+ "_izvor": "HNS GET /api/live/match/114974381/h2h/2 (kadeti) + jedna seniorska utakmica iz /api/live/match/114648673/h2h/2, dodana da popis ima dvije kategorije",
+ "result": [
+  {
+   "id": 114974381,
+   "homeTeam": {
+    "id": 592,
+    "fifaId": "107TYBG",
+    "name": "NK Vrapče",
+    "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+    "place": "Zagreb"
+   },
+   "awayTeam": {
+    "id": 616,
+    "fifaId": "107TZVD",
+    "name": "NK Špansko",
+    "picture": "ca466fae-1003-4946-8fae-82e723556899",
+    "place": "Zagreb"
+   },
+   "homeTeamResult": {
+    "current": 1,
+    "regular": 1,
+    "half": 1
+   },
+   "awayTeamResult": {
+    "current": 4,
+    "regular": 4,
+    "half": 2
+   },
+   "liveStatus": "PLAYED",
+   "dateTimeUTC": 1796544000000,
+   "round": "15",
+   "roundOrder": 15,
+   "matchNumber": 117,
+   "competition": {
+    "id": 114974130,
+    "name": "PRVA NL CENTAR KADETI 26./27.",
+    "picture": "f88ab06f-5ad3-4b29-8b18-962d68eded81",
+    "showStandings": true,
+    "showGoalDifference": true,
+    "showStats": true
+   },
+   "result": "L",
+   "showEvents": true,
+   "allowDetail": true
+  },
+  {
+   "id": 101043779,
+   "homeTeam": {
+    "id": 592,
+    "fifaId": "107TYBG",
+    "name": "NK Vrapče",
+    "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+    "place": "Zagreb"
+   },
+   "awayTeam": {
+    "id": 616,
+    "fifaId": "107TZVD",
+    "name": "NK Špansko",
+    "picture": "ca466fae-1003-4946-8fae-82e723556899",
+    "place": "Zagreb"
+   },
+   "homeTeamResult": {
+    "current": 4,
+    "regular": 4,
+    "half": 2
+   },
+   "awayTeamResult": {
+    "current": 0,
+    "regular": 0,
+    "half": 0
+   },
+   "liveStatus": "PLAYED",
+   "dateTimeUTC": 1777186800000,
+   "round": "24",
+   "roundOrder": 24,
+   "matchNumber": 185,
+   "competition": {
+    "id": 101043490,
+    "name": "PRVA NL CENTAR KADETI 25/26",
+    "picture": "18e92910-4a59-4d1e-84b0-0a30f7261104",
+    "showStandings": true,
+    "showGoalDifference": true,
+    "showStats": true
+   },
+   "result": "W",
+   "showEvents": true,
+   "allowDetail": true
+  },
+  {
+   "id": 101043659,
+   "homeTeam": {
+    "id": 616,
+    "fifaId": "107TZVD",
+    "name": "NK Špansko",
+    "picture": "ca466fae-1003-4946-8fae-82e723556899",
+    "place": "Zagreb"
+   },
+   "awayTeam": {
+    "id": 592,
+    "fifaId": "107TYBG",
+    "name": "NK Vrapče",
+    "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+    "place": "Zagreb"
+   },
+   "homeTeamResult": {
+    "current": 3,
+    "regular": 3,
+    "half": 0
+   },
+   "awayTeamResult": {
+    "current": 0,
+    "regular": 0,
+    "half": 0
+   },
+   "liveStatus": "PLAYED",
+   "dateTimeUTC": 1761465600000,
+   "round": "9",
+   "roundOrder": 9,
+   "matchNumber": 65,
+   "competition": {
+    "id": 101043490,
+    "name": "PRVA NL CENTAR KADETI 25/26",
+    "picture": "18e92910-4a59-4d1e-84b0-0a30f7261104",
+    "showStandings": true,
+    "showGoalDifference": true,
+    "showStats": true
+   },
+   "result": "L",
+   "showEvents": true,
+   "allowDetail": true
+  },
+  {
+   "id": 89252386,
+   "homeTeam": {
+    "id": 592,
+    "fifaId": "107TYBG",
+    "name": "NK Vrapče",
+    "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+    "place": "Zagreb"
+   },
+   "awayTeam": {
+    "id": 616,
+    "fifaId": "107TZVD",
+    "name": "NK Špansko",
+    "picture": "ca466fae-1003-4946-8fae-82e723556899",
+    "place": "Zagreb"
+   },
+   "homeTeamResult": {
+    "current": 2,
+    "regular": 2,
+    "half": 0
+   },
+   "awayTeamResult": {
+    "current": 1,
+    "regular": 1,
+    "half": 0
+   },
+   "liveStatus": "PLAYED",
+   "dateTimeUTC": 1740902400000,
+   "round": "16",
+   "roundOrder": 16,
+   "matchNumber": 128,
+   "competition": {
+    "id": 89252209,
+    "name": "DRUGA NL CENTAR KADETI 24/25",
+    "picture": "4cb5aeec-1196-4d71-9f7d-ca7a406b5a5b",
+    "showStandings": true,
+    "showGoalDifference": true,
+    "showStats": true
+   },
+   "result": "W",
+   "showEvents": true,
+   "allowDetail": true
+  },
+  {
+   "id": 89252266,
+   "homeTeam": {
+    "id": 616,
+    "fifaId": "107TZVD",
+    "name": "NK Špansko",
+    "picture": "ca466fae-1003-4946-8fae-82e723556899",
+    "place": "Zagreb"
+   },
+   "awayTeam": {
+    "id": 592,
+    "fifaId": "107TYBG",
+    "name": "NK Vrapče",
+    "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+    "place": "Zagreb"
+   },
+   "homeTeamResult": {
+    "current": 3,
+    "regular": 3,
+    "half": 1
+   },
+   "awayTeamResult": {
+    "current": 2,
+    "regular": 2,
+    "half": 0
+   },
+   "liveStatus": "PLAYED",
+   "dateTimeUTC": 1725174000000,
+   "round": "1",
+   "roundOrder": 1,
+   "matchNumber": 8,
+   "competition": {
+    "id": 89252209,
+    "name": "DRUGA NL CENTAR KADETI 24/25",
+    "picture": "4cb5aeec-1196-4d71-9f7d-ca7a406b5a5b",
+    "showStandings": true,
+    "showGoalDifference": true,
+    "showStats": true
+   },
+   "result": "L",
+   "showEvents": true,
+   "allowDetail": true
+  },
+  {
+   "id": 100583186,
+   "homeTeam": {
+    "id": 639,
+    "fifaId": "107TYZB",
+    "name": "NK Maksimir",
+    "picture": "2f9ec1d3-1386-4816-af16-3e16865c5cd0",
+    "place": "Zagreb"
+   },
+   "awayTeam": {
+    "id": 592,
+    "fifaId": "107TYBG",
+    "name": "NK Vrapče",
+    "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+    "place": "Zagreb"
+   },
+   "homeTeamResult": {
+    "current": 5,
+    "regular": 5,
+    "half": 3
+   },
+   "awayTeamResult": {
+    "current": 1,
+    "regular": 1,
+    "half": 0
+   },
+   "liveStatus": "PLAYED",
+   "dateTimeUTC": 1772289000000,
+   "round": "16",
+   "roundOrder": 16,
+   "matchNumber": 121,
+   "competition": {
+    "id": 100580402,
+    "name": "TREĆA NL CENTAR 25/26",
+    "picture": "b1110053-63d6-429e-a70d-39f508fab1bb",
+    "showStandings": true,
+    "showGoalDifference": true,
+    "showStats": true
+   },
+   "result": "L",
+   "showEvents": true,
+   "allowDetail": true
+  }
+ ]
+}

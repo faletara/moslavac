@@ -60,11 +60,11 @@ function formatPrice(prices: z.output<typeof productSchema>["prices"]): string {
   return `${prices.currency_prefix}${value.replace(".", prices.currency_decimal_separator)}${prices.currency_suffix}`;
 }
 
-export async function fetchShop(): Promise<Shop | null> {
+export async function fetchShop(revalidate = SHOP_TTL): Promise<Shop | null> {
   try {
     const response = await fetch(STORE_URL, {
       headers: { Accept: "application/json" },
-      next: { revalidate: SHOP_TTL, tags: ["navijaj-shop"] },
+      next: { revalidate, tags: ["navijaj-shop"] },
     });
 
     if (!response.ok) {

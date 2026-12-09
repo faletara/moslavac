@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { runWithHnsContext } from "./context";
 import type { HnsFetchOptions, HnsTransport } from "./context";
 import type { JsonValue } from "@/types/json";
-import { hnsList, hnsListResult, hnsResource } from "./fetchResource";
+import { hnsList, hnsListResult, hnsPagedListResult, hnsResource } from "./fetchResource";
 
 interface Call {
   endpoint: string;
@@ -185,5 +185,35 @@ describe("hnsResource", () => {
     expect(result).toBeNull();
     expect(spy).toHaveBeenCalledOnce();
     spy.mockRestore();
+  });
+});
+
+describe("hnsPagedListResult", () => {
+  const spec = { path: () => "/api/live/x", revalidate: 60, pageSize: 2 };
+
+  it("skuplja stranice dok ne dođe kratka stranica", async () => {
+    const stranice: JsonValue[] = [
+      { result: [{ id: 1 }, { id: 2 }], size: 3 },
+      { result: [{ id: 3 }], size: 3 },
+    ];
+    const transport: HnsTransport = async (endpoint) =>
+      stranice[Number(endpoint.match(/page=(\d+)/)?.[1]) - 1] ?? null;
+
+    const r = await runWithHnsContext(ctx(transport), () => hnsPagedListResult<{ id: number }>(spec));
+
+    expect(r).toEqual({ data: [{ id: 1 }, { id: 2 }, { id: 3 }], ok: true });
+  });
+
+  it("lista odrezana na najvećem broju stranica nije ok: djelomična bi izgledala potpuna", async () => {
+    const greska = vi.spyOn(console, "error").mockImplementation(() => {});
+    // svaka stranica je puna, a `size` kaže da ima još
+    const transport: HnsTransport = async () => ({ result: [{ id: 1 }, { id: 2 }], size: 1000 });
+
+    const r = await runWithHnsContext(ctx(transport), () => hnsPagedListResult<{ id: number }>(spec));
+
+    expect(r.ok).toBe(false);
+    expect(r.data).toEqual([]);
+    expect(greska).toHaveBeenCalled();
+    greska.mockRestore();
   });
 });

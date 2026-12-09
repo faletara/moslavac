@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { Competition, TeamRanking } from "@/types/hns";
-import { kandidatiSezona, odaberiSezonu, oznakaSezone, polozaj, sezonaIzNaziva, sezonaZaDatum } from "./sezona";
+import type { Competition, Match, TeamRanking } from "@/types/hns";
+import {
+  aktivnaSezona,
+  natjecanjaSezone,
+  kandidatiSezona, odaberiSezonu, oznakaSezone, polozaj, sezonaIzNaziva, sezonaZaDatum } from "./sezona";
 
 function natjecanje(id: number, name: string): Competition {
   return { id, name } as Competition;
@@ -16,6 +19,10 @@ describe("sezonaIzNaziva i oznakaSezone", () => {
     expect(sezonaIzNaziva("Treća NL Centar 26/27")).toBe(2026);
     expect(sezonaIzNaziva("PRVA NL CENTAR JUNIORI 26./27.")).toBe(2026);
     expect(sezonaIzNaziva("1. liga skupina A")).toBeNull();
+    // statistika igrača piše sezonu punim godinama
+    expect(sezonaIzNaziva("PRVA NL CENTAR JUNIORI 2026./2027.")).toBe(2026);
+    expect(sezonaIzNaziva("TREĆA NL CENTAR 2025/2026")).toBe(2025);
+    expect(sezonaIzNaziva("2.\"B2\" ZNL LIMAČI 26/27 - 2017")).toBe(2026);
     expect(oznakaSezone(2026)).toBe("Sezona 2026./27.");
     expect(oznakaSezone(2099)).toBe("Sezona 2099./00.");
   });
@@ -94,6 +101,34 @@ describe("odaberiSezonu", () => {
 
   it("prazni podaci", () => {
     expect(odaberiSezonu([])).toBeNull();
+  });
+});
+
+describe("aktivnaSezona i natjecanjaSezone", () => {
+  const ut = (c: Competition | null) => ({ competition: c }) as Match;
+
+  it("nova sezona je aktivna čim HNS objavi njezinu prvu utakmicu, u bilo kojoj kategoriji", () => {
+    expect(aktivnaSezona([ut(LIGA_2526), ut(null), ut(natjecanje(9, "1. liga skupina A"))])).toBe(2025);
+    expect(aktivnaSezona([ut(LIGA_2526), ut(KADETI_2627)])).toBe(2026);
+    expect(aktivnaSezona([])).toBeNull();
+  });
+
+  it("sva natjecanja aktivne sezone, svih kategorija, jednom", () => {
+    const sva = [LIGA_2526, LIGA_2627, KUP_2627, KADETI_2627, LIGA_2627, natjecanje(0, "bez sezone")];
+
+    expect(natjecanjaSezone(sva, [], 2026).map((c) => c.id)).toEqual([2, 3, 4]);
+    expect(natjecanjaSezone(sva, [], 2030)).toEqual([]);
+  });
+
+  it("natjecanje bez sezone u nazivu ne nestaje: sezona dolazi iz datuma naših utakmica, po idu", () => {
+    const skupina = natjecanje(115624020, "1. liga skupina A");
+    const stara = natjecanje(66, "1. liga skupina B");
+    const utakmice = [
+      { competition: skupina, kickoffAtUtcMs: Date.UTC(2026, 10, 7, 10) },
+      { competition: stara, kickoffAtUtcMs: Date.UTC(2024, 9, 1, 10) },
+    ] as Match[];
+
+    expect(natjecanjaSezone([LIGA_2627, skupina, stara], utakmice, 2026).map((c) => c.id)).toEqual([2, 115624020]);
   });
 });
 

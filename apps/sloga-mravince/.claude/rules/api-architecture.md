@@ -61,7 +61,7 @@ browser ──► GET /api/utakmice/[id]/uzivo ──► fetchLiveMatch ──�
     `Cache-Control: public, s-maxage=30, stale-while-revalidate=30`;
   - 400 for an id that is not a positive integer, without calling HNS;
   - 404 for an unknown match, 502 when HNS fails — both `no-store`.
-- Exposed by `sloga-mravince`. Another club opts in by adding the same
+- Exposed by `sloga-mravince` and `nk-vrapce`. Another club opts in by adding the same
   three-line `route.ts`; it never writes its own handler or mapping.
 - The browser side is **one** shared hook, `useLiveMatch` in
   `packages/ui/src/use-live-match.ts`: it starts from the server-rendered

@@ -1,12 +1,12 @@
 import Image from "next/image";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/sdk/tabs";
 import { KLUB } from "@/lib/club";
 import type { Uzrast } from "@/lib/skola";
 
 const kljuc = (ime: string) => ime.toLocaleLowerCase("hr").replace(/\s+/g, "-");
 
 /**
- * Škola nogometa za roditelje, na bijeloj plohi: uzrasti su redovi (shadcn Tabs,
+ * Škola nogometa za roditelje, na bijeloj plohi: uzrasti su redovi (UI SDK Tabs,
  * okomito), a poziv na upis šalje mail koji već nosi odabrani uzrast i godišta.
  * Godišta dolaze iz tekuće sezone (`uzrasti` u lib/skola), pa se svake godine
  * pomaknu sama. Desno (na mobitelu iznad popisa) je fotka.
@@ -32,17 +32,17 @@ export default function Skola({ uzrasti }: { uzrasti: Uzrast[] }) {
         <Tabs defaultValue={kljuc(uzrasti[0].ime)} orientation="vertical" className="skola__upis">
           <TabsList className="uzrasti" aria-label="Uzrasti po godištu" data-p="uzrasti">
             {uzrasti.map(({ ime, godista: [a, b] }) => (
-              <TabsTrigger key={ime} value={kljuc(ime)} className="uzrast">
+              <TabsTab key={ime} value={kljuc(ime)} className="uzrast">
                 <span className="uzrast__ime">{ime}</span>
                 <span className="uzrast__god">
                   {a}. i {b}.
                 </span>
-              </TabsTrigger>
+              </TabsTab>
             ))}
           </TabsList>
 
           {uzrasti.map(({ ime, godista: [a, b] }) => (
-            <TabsContent key={ime} value={kljuc(ime)} className="odabrani">
+            <TabsPanel key={ime} value={kljuc(ime)} className="odabrani">
               <a className="gumb gumb--tinta" href={KLUB.mobitel.href}>
                 Nazovi {KLUB.mobitel.label}
               </a>
@@ -52,7 +52,7 @@ export default function Skola({ uzrasti }: { uzrasti: Uzrast[] }) {
               >
                 Pošalji upit na mail
               </a>
-            </TabsContent>
+            </TabsPanel>
           ))}
         </Tabs>
       </div>

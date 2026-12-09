@@ -1,4 +1,4 @@
-import type { Competition, TeamRanking } from "@/types/hns";
+import type { Competition, Match, TeamRanking } from "@/types/hns";
 import { competitionLabel, zagrebDate } from "./format";
 
 /**
@@ -9,9 +9,9 @@ import { competitionLabel, zagrebDate } from "./format";
  * prethodna.
  */
 
-/** Početna godina sezone iz naziva natjecanja: "26/27" i "26./27." su 2026. */
+/** Početna godina sezone iz naziva natjecanja: "26/27", "26./27." i "2026./2027." su 2026. */
 export function sezonaIzNaziva(naziv: string): number | null {
-  const m = naziv.match(/(\d{2})\.?\/(\d{2})/);
+  const m = naziv.match(/(?<!\d)(?:20)?(\d{2})\.?\/(?:20)?(\d{2})(?!\d)/);
 
   if (!m) return null;
 
@@ -83,6 +83,48 @@ export function odaberiSezonu<T extends { pocetak: number; odigrano: number }>(k
   if (najnovija.odigrano > 0 || !prethodna || prethodna.odigrano === 0) return najnovija;
 
   return prethodna;
+}
+
+/**
+ * Aktivna sezona svih kategorija: najnovija sezona u kojoj klub ima utakmicu.
+ * Nova sezona postaje aktivna čim HNS objavi njezinu prvu utakmicu.
+ */
+export function aktivnaSezona(utakmice: Match[]): number | null {
+  const sezone = utakmice.flatMap((m) => {
+    const pocetak = m.competition ? sezonaIzNaziva(m.competition.name) : null;
+
+    return pocetak == null ? [] : [pocetak];
+  });
+
+  return sezone.length > 0 ? Math.max(...sezone) : null;
+}
+
+/**
+ * Natjecanja svih kategorija u zadanoj sezoni, svako jednom. Sezona je iz
+ * naziva, a kad je naziv nema ("1. liga skupina A"), iz datuma naših utakmica
+ * tog natjecanja (uparenih po idu). Bez ijednog od dva natjecanje ne ulazi.
+ */
+export function natjecanjaSezone(
+  natjecanja: Competition[],
+  utakmice: Match[],
+  pocetak: number,
+): (Competition & { id: number })[] {
+  const poDatumu = new Map<number, number>();
+
+  for (const m of utakmice) {
+    const id = m.competition?.id;
+
+    if (id != null && m.kickoffAtUtcMs != null) poDatumu.set(id, Math.max(poDatumu.get(id) ?? 0, sezonaZaDatum(m.kickoffAtUtcMs)));
+  }
+
+  const poId = new Map<number, Competition & { id: number }>();
+
+  for (const c of natjecanja) {
+    if (c.id == null || poId.has(c.id)) continue;
+    if ((sezonaIzNaziva(c.name) ?? poDatumu.get(c.id)) === pocetak) poId.set(c.id, { ...c, id: c.id });
+  }
+
+  return [...poId.values()];
 }
 
 function nasRed(tablica: TeamRanking[], ourTeamId: number): TeamRanking | null {

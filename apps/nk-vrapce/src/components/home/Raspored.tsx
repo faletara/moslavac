@@ -8,6 +8,7 @@ import {
   shortTeamName,
 } from "@/lib/format";
 import type { Raspored as RasporedData } from "@/lib/trenutak";
+import { putanjaUtakmice } from "@/lib/utakmica";
 import type { Match } from "@/types/hns";
 import Crest from "./Crest";
 
@@ -28,10 +29,13 @@ export default function Raspored({ raspored, ourTeamId }: { raspored: RasporedDa
   return (
     <section className="vikend" id="raspored" aria-labelledby="raspored-naslov">
       <div className="omot">
-        <header className="glava glava--tamno">
+        <header className="glava glava--tamno glava--sve">
           <h2 className="glava__naslov" id="raspored-naslov" data-p="naslov">
             Utakmice
           </h2>
+          <Link className="vrpca__sve" href="/utakmice" prefetch={false} data-p="gore">
+            Sve <span className="sr">utakmice</span> <span aria-hidden>→</span>
+          </Link>
         </header>
         <ol className="utakmice" data-p="utakmice">
           {raspored.utakmice.map((m) => (
@@ -80,7 +84,7 @@ function Red({ match, ourTeamId }: { match: Match; ourTeamId: number }) {
         )}
         <Klub team={match.awayTeam} ourTeamId={ourTeamId} />
       </div>
-      <Link className="ut__detalji" href={`/utakmice/${match.id}`} prefetch={false}>
+      <Link className="ut__detalji" href={putanjaUtakmice(match)} prefetch={false}>
         Detalji
         <span className="sr">
           {" "}

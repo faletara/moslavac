@@ -7,7 +7,7 @@ import type {
   MatchSlots,
 } from "@/types/hns";
 import { adaptCompetition, adaptMatch } from "./adapters";
-import { currentSeasonTag, getSeniorCompetitionFilter } from "./client";
+import { getSeniorCompetitionFilter, isCurrentSeasonName } from "./client";
 import { hnsList, hnsListResult, hnsResource } from "./fetchResource";
 import type { HnsCacheOptions } from "./fetchResource";
 import { isFinished } from "./matchStatus";
@@ -32,12 +32,10 @@ export async function fetchCurrentSeasonCompetitionsResult(
     revalidate: opts.revalidate ?? COMPETITIONS_TTL,
   });
 
-  const seasonTag = currentSeasonTag();
-
   const competitions = data
     .map(adaptCompetition)
     .filter((competition): competition is Competition => competition !== null)
-    .filter((c) => c.name.includes(seasonTag));
+    .filter((c) => isCurrentSeasonName(c.name));
 
   return { competitions, ok };
 }
