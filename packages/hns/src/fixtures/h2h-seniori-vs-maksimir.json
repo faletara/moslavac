@@ -1,0 +1,220 @@
+{
+  "result": [
+    {
+      "id": 114648673,
+      "homeTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 639,
+        "fifaId": "107TYZB",
+        "name": "NK Maksimir",
+        "picture": "2f9ec1d3-1386-4816-af16-3e16865c5cd0",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 0
+      },
+      "awayTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 1
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1789225200000,
+      "round": "3",
+      "roundOrder": 3,
+      "matchNumber": 17,
+      "competition": {
+        "id": 114608014,
+        "name": "Treća NL Centar 26/27",
+        "picture": "7cb82776-950f-4315-9a70-9e7489201b29",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "D",
+      "showEvents": true,
+      "allowDetail": true
+    },
+    {
+      "id": 100583186,
+      "homeTeam": {
+        "id": 639,
+        "fifaId": "107TYZB",
+        "name": "NK Maksimir",
+        "picture": "2f9ec1d3-1386-4816-af16-3e16865c5cd0",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 5,
+        "regular": 5,
+        "half": 3
+      },
+      "awayTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1772289000000,
+      "round": "16",
+      "roundOrder": 16,
+      "matchNumber": 121,
+      "competition": {
+        "id": 100580402,
+        "name": "TREĆA NL CENTAR 25/26",
+        "picture": "b1110053-63d6-429e-a70d-39f508fab1bb",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "L",
+      "showEvents": true,
+      "allowDetail": true
+    },
+    {
+      "id": 100583066,
+      "homeTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 639,
+        "fifaId": "107TYZB",
+        "name": "NK Maksimir",
+        "picture": "2f9ec1d3-1386-4816-af16-3e16865c5cd0",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 3,
+        "regular": 3,
+        "half": 1
+      },
+      "awayTeamResult": {
+        "current": 2,
+        "regular": 2,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1756567800000,
+      "round": "1",
+      "roundOrder": 1,
+      "matchNumber": 1,
+      "competition": {
+        "id": 100580402,
+        "name": "TREĆA NL CENTAR 25/26",
+        "picture": "b1110053-63d6-429e-a70d-39f508fab1bb",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "W",
+      "showEvents": true,
+      "allowDetail": true
+    },
+    {
+      "id": 90477971,
+      "homeTeam": {
+        "id": 639,
+        "fifaId": "107TYZB",
+        "name": "NK Maksimir",
+        "picture": "2f9ec1d3-1386-4816-af16-3e16865c5cd0",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 0
+      },
+      "awayTeamResult": {
+        "current": 0,
+        "regular": 0,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1744210800000,
+      "round": "1/4F",
+      "roundOrder": 4,
+      "matchNumber": 43,
+      "competition": {
+        "id": 90472539,
+        "name": "KUP ZNS-a - SENIORI 24/25",
+        "picture": "2b6ba198-70df-4e44-983f-7ca76fd095b9",
+        "showStandings": false,
+        "showGoalDifference": false,
+        "showStats": true
+      },
+      "result": "L",
+      "showEvents": true,
+      "allowDetail": true
+    },
+    {
+      "id": 89040465,
+      "homeTeam": {
+        "id": 639,
+        "fifaId": "107TYZB",
+        "name": "NK Maksimir",
+        "picture": "2f9ec1d3-1386-4816-af16-3e16865c5cd0",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 1
+      },
+      "awayTeamResult": {
+        "current": 2,
+        "regular": 2,
+        "half": 1
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1742655600000,
+      "round": "19",
+      "roundOrder": 19,
+      "matchNumber": 151,
+      "competition": {
+        "id": 89040210,
+        "name": "Treća NL Centar 24/25",
+        "picture": "398cb388-6769-4513-bbbe-9fc3b3ed9583",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "W",
+      "showEvents": true,
+      "allowDetail": true
+    }
+  ],
+  "size": 5
+}

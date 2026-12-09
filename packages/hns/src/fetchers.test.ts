@@ -309,6 +309,33 @@ describe("fetchAllCompetitions", () => {
   });
 });
 
+describe("fetchCurrentSeasonCompetitionsResult", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("zadržava Prvu NL juniora i kadeta, koje HNS imenuje \"26./27.\"", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-09T12:00:00Z"));
+
+    const transport: HnsTransport = async () => [
+      { id: 114608014, name: "Treća NL Centar 26/27" },
+      { id: 114975565, name: "PRVA NL CENTAR JUNIORI 26./27." },
+      { id: 114974130, name: "PRVA NL CENTAR KADETI 26./27." },
+      { id: 1, name: "PRVA NL CENTAR JUNIORI 2026./2027." },
+      { id: 100580402, name: "TREĆA NL CENTAR 25/26" },
+      { id: 2, name: "PRVA NL CENTAR KADETI 25./26." },
+    ];
+
+    const { competitions, ok } = await runWithHnsContext(ctx(transport), () =>
+      fetchCurrentSeasonCompetitionsResult(),
+    );
+
+    expect(ok).toBe(true);
+    expect(competitions.map((c) => c.id)).toEqual([114608014, 114975565, 114974130, 1]);
+  });
+});
+
 describe("HNS fetcher cache TTL", () => {
   type Fetch = (opts: { revalidate?: number }) => Promise<object | null>;
 

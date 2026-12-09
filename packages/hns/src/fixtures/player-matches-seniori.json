@@ -1,0 +1,109 @@
+{
+  "result": [
+    {
+      "id": 114648775,
+      "homeTeam": {
+        "id": 591,
+        "fifaId": "107TYCH",
+        "name": "NK Trešnjevka",
+        "picture": "b4602795-36d5-47ad-9a18-06176aae3915",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "homeTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 0
+      },
+      "awayTeamResult": {
+        "current": 3,
+        "regular": 3,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1795855500000,
+      "competition": {
+        "id": 114608014,
+        "name": "Treća NL Centar 26/27",
+        "picture": "7cb82776-950f-4315-9a70-9e7489201b29",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "W",
+      "team": "A",
+      "playerMatchStats": {
+        "minutesPlayed": 89,
+        "goals": 0,
+        "ownGoals": 0,
+        "penalties": 0,
+        "singleYellow": false,
+        "singleSinBin": false,
+        "red": true,
+        "secondYellow": false,
+        "secondSinBin": false
+      },
+      "showEvents": true,
+      "allowDetail": true
+    },
+    {
+      "id": 114648763,
+      "homeTeam": {
+        "id": 592,
+        "fifaId": "107TYBG",
+        "name": "NK Vrapče",
+        "picture": "c1713cad-300c-4cf7-b4c4-20de49b1db3f",
+        "place": "Zagreb"
+      },
+      "awayTeam": {
+        "id": 1301,
+        "fifaId": "107WBPB",
+        "name": "NK Kurilovec",
+        "picture": "48151fae-7cd0-4843-a4d4-1abf0e99e23b",
+        "place": "Velika Gorica"
+      },
+      "homeTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 1
+      },
+      "awayTeamResult": {
+        "current": 1,
+        "regular": 1,
+        "half": 0
+      },
+      "liveStatus": "PLAYED",
+      "dateTimeUTC": 1795264200000,
+      "competition": {
+        "id": 114608014,
+        "name": "Treća NL Centar 26/27",
+        "picture": "7cb82776-950f-4315-9a70-9e7489201b29",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "result": "D",
+      "team": "H",
+      "playerMatchStats": {
+        "minutesPlayed": 90,
+        "goals": 0,
+        "ownGoals": 0,
+        "penalties": 0,
+        "singleYellow": false,
+        "singleSinBin": false,
+        "red": false,
+        "secondYellow": false,
+        "secondSinBin": false
+      },
+      "showEvents": true,
+      "allowDetail": true
+    }
+  ],
+  "size": 2
+}

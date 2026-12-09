@@ -1,0 +1,62 @@
+[
+  {
+    "minutesPlayed": 675,
+    "matchesPlayed": 10,
+    "fullMatchesPlayed": 4,
+    "goals": 0,
+    "penalties": 0,
+    "ownGoals": 0,
+    "yellowCards": 0,
+    "redCards": 1,
+    "captain": 0,
+    "competition": {
+      "id": 114608014,
+      "name": "Treća nogometna liga Centar 26/27",
+      "picture": "7cb82776-950f-4315-9a70-9e7489201b29",
+      "showStandings": true,
+      "showGoalDifference": true,
+      "showStats": true
+    },
+    "allowDetail": true
+  },
+  {
+    "minutesPlayed": 114,
+    "matchesPlayed": 2,
+    "fullMatchesPlayed": 0,
+    "goals": 0,
+    "penalties": 0,
+    "ownGoals": 0,
+    "yellowCards": 0,
+    "redCards": 0,
+    "captain": 0,
+    "competition": {
+      "id": 117231216,
+      "name": "KUP ZNS-a - SENIORI 26/27",
+      "picture": "78a18169-432e-4d83-a30a-1db40f717517",
+      "showStandings": false,
+      "showGoalDifference": false,
+      "showStats": true
+    },
+    "allowDetail": true
+  },
+  {
+    "minutesPlayed": 2388,
+    "matchesPlayed": 28,
+    "fullMatchesPlayed": 19,
+    "goals": 1,
+    "penalties": 0,
+    "ownGoals": 0,
+    "yellowCards": 4,
+    "redCards": 0,
+    "captain": 0,
+    "competition": {
+      "id": 100580402,
+      "name": "TREĆA NL CENTAR 2025/2026",
+      "picture": "b1110053-63d6-429e-a70d-39f508fab1bb",
+      "showStandings": true,
+      "showGoalDifference": true,
+      "showStats": true
+    },
+    "allowDetail": true
+  }
+]

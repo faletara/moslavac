@@ -19,3 +19,11 @@ export const pagedList = z
 
 /** Niz stavki, bez obzira koju od dvije ovojnice HNS pošalje. */
 export const anyList = z.union([bareList, pagedList]);
+
+/** Stranicirana ovojnica s ukupnim brojem stavki (`size`) za listanje po stranicama. */
+export const pagedListWithSize = z
+  .object({
+    result: z.array(z.unknown()).nullish(),
+    size: z.number().nullish(),
+  })
+  .transform((body) => ({ items: body.result ?? [], size: body.size ?? null }));
