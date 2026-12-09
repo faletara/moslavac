@@ -12,6 +12,7 @@ import {
   formatRound,
   imaSatnicu,
   shortTeamName,
+  zagrebDate,
 } from "@/lib/format";
 import {
   natpisStanja,
@@ -78,6 +79,7 @@ function trenuci(dogadaji: MatchEvent[], strana: MatchSide): Trenutak[] {
 }
 
 /** `.dvoboj__grb` je `clamp(56px, 7.4vw, 104px)`: na mobitelu dosta je grb od 128 px. */
+const DANI = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
 const GRB_SIZES = "(max-width: 757px) 56px, (max-width: 1405px) 7.4vw, 104px";
 
 function Tim({
@@ -203,12 +205,10 @@ export function Semafor({
               {stanje === "otkazana" && (
                 <span className="sr">Prvotni termin: </span>
               )}
-              <span className="dvoboj__termin-dan">
-                {formatMatchDay(ms).split(",")[0]}{" "}
-                {formatDatum(ms).split(" ").pop()}
-              </span>
+              <span className="dvoboj__termin-dan">{DANI[zagrebDate(ms).weekday]}</span>
               <span className="dvoboj__termin-datum">
-                {formatMatchDay(ms).split(", ")[1]}
+                {zagrebDate(ms).day}. {zagrebDate(ms).month}.
+                <span className="dvoboj__termin-god"> {zagrebDate(ms).year}.</span>
               </span>
               {pocetak ? (
                 <span className="dvoboj__termin-sat">{pocetak}</span>

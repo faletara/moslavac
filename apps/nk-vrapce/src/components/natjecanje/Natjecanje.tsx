@@ -24,20 +24,21 @@ import type { Competition, Match } from "@/types/hns";
 import { Kartoni, koloKupa, NaseUtakmice, Pilula, Strijelci, Tablica } from "./Sekcije";
 import TrakaSidara from "./TrakaSidara";
 import "./natjecanje.css";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 const BOD = { one: "bod", few: "boda", many: "bodova" };
 
 /** Broj na pločicama semafora s početne, znamenka po pločici. */
-function Plocice({ broj, mi }: { broj: number; mi?: boolean }) {
+function Plocice({ broj, mi, znamenki = 1 }: { broj: number; mi?: boolean; znamenki?: number }) {
+  const z = String(broj).padStart(znamenki, " ").split("");
+
   return (
     <span className="natj-polozaj__plocice" aria-hidden>
-      {String(broj)
-        .split("")
-        .map((z, i) => (
-          <span key={i} className={`plocica${mi ? " plocica--mi" : ""}`}>
-            <span className="plocica__z">{z}</span>
-          </span>
-        ))}
+      {z.map((c, i) => (
+        <span key={i} className={`plocica${mi ? " plocica--mi" : ""}${c === " " ? " plocica--prazna" : ""}`}>
+          <span className="plocica__z">{c === " " ? "" : c}</span>
+        </span>
+      ))}
     </span>
   );
 }
@@ -45,20 +46,21 @@ function Plocice({ broj, mi }: { broj: number; mi?: boolean }) {
 /** Naše mjesto i bodovi kao semafor u heroju; na mobitelu sažeto ispod naslova. */
 function Polozaj({ polozaj }: { polozaj: NasPolozaj }) {
   const bod = pluralForm(polozaj.bodovi, BOD);
+  const znamenki = Math.max(String(polozaj.mjesto).length, String(polozaj.bodovi).length);
 
   return (
     <dl className="natj-polozaj" aria-label="Vrapče na tablici">
       <div className="natj-polozaj__stavka">
         <dt>Mjesto</dt>
         <dd>
-          <Plocice broj={polozaj.mjesto} mi />
+          <Plocice broj={polozaj.mjesto} mi znamenki={znamenki} />
           <span className="sr">{polozaj.mjesto}.</span>
         </dd>
       </div>
       <div className="natj-polozaj__stavka">
         <dt>{bod}</dt>
         <dd>
-          <Plocice broj={polozaj.bodovi} />
+          <Plocice broj={polozaj.bodovi} znamenki={znamenki} />
           <span className="sr">{polozaj.bodovi}</span>
         </dd>
       </div>
@@ -81,11 +83,18 @@ function KupPolozaj({ zadnja, ourTeamId }: { zadnja: Match; ourTeamId: number })
   const ishod = nasIshod(zadnja, ourTeamId);
   const { home, away } = zadnja.score;
   const dodatak = dodatakRezultata(zadnja.score);
+  const doma = zadnja.homeTeam?.id === ourTeamId;
+  const [nasiPenali, njihoviPenali] = doma
+    ? [home.penalties, away.penalties]
+    : [away.penalties, home.penalties];
+  // u kupu poraz, i na jedanaesterce, znači kraj
+  const ispali =
+    ishod === "L" || (nasiPenali != null && njihoviPenali != null && nasiPenali < njihoviPenali);
 
   return (
     <dl className="natj-polozaj natj-polozaj--kup" aria-label="Vrapče u kupu">
       <div className="natj-polozaj__stavka">
-        <dt>Zadnje kolo</dt>
+        <dt>{ispali ? "Ispali u" : "Zadnje kolo"}</dt>
         <dd className="natj-polozaj__rez">
           <span className="natj-polozaj__kolo">{kolo.glavno}</span>
           {kolo.pod !== "kolo" && <small>{kolo.pod}</small>}
@@ -97,7 +106,7 @@ function KupPolozaj({ zadnja, ourTeamId }: { zadnja: Match; ourTeamId: number })
           <span>
             {home.current}:{away.current}
           </span>
-          {dodatak && <small className="mono">{dodatak}</small>}
+          {dodatak && <small className="mono"><Dodatak tekst={dodatak} /></small>}
           {ishod && <Pilula ishod={ishod} />}
         </dd>
       </div>

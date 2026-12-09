@@ -16,6 +16,7 @@ import { calledOffLabel, liveMinute } from "@/lib/hns/matchStatus";
 import { nasIshod } from "@/lib/natjecanje";
 import { putanjaUtakmice, stanjeUtakmice } from "@/lib/utakmica";
 import type { Match, Team } from "@/types/hns";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 export function ime(team: Team | null): string {
   return team ? shortTeamName(team.name) : "?";
@@ -82,7 +83,7 @@ export default function Red({ m, svi, ourTeamId }: { m: Match; svi: boolean; our
             {home.current}
             <i>:</i>
             {away.current}
-            {dodatak && <small className="red__dodatak">{dodatak}</small>}
+            {dodatak && <small className="red__dodatak"><Dodatak tekst={dodatak} /></small>}
           </span>
         ) : satnica ? (
           <span className="red__sred red__sred--sat">{satnica}</span>

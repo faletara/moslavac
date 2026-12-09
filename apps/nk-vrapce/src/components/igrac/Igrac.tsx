@@ -14,6 +14,7 @@ import { razdvojiIme } from "@/lib/momcad";
 import type { PodaciIgraca } from "@/lib/stranicaIgraca";
 import Nastupi from "./Nastupi";
 import "./igrac.css";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 const NASTUP = { one: "nastup", few: "nastupa", many: "nastupa" };
 const GOL = { one: "gol", few: "gola", many: "golova" };
@@ -31,7 +32,7 @@ function Brojke({ brojke, varijanta }: { brojke: BrojkeNatjecanja; varijanta: "h
   const { nastupi, minute, golovi, zuti, crveni } = brojke;
 
   return (
-    <dl className={`prf-brojke prf-brojke--${varijanta}${crveni > 0 ? " prf-brojke--pet" : ""}`}>
+    <dl className={`prf-brojke prf-brojke--heroj prf-brojke--${varijanta}`}>
       <div className="prf-brojka">
         <dt>Nastupi</dt>
         <dd>
@@ -47,11 +48,9 @@ function Brojke({ brojke, varijanta }: { brojke: BrojkeNatjecanja; varijanta: "h
               <span className="prf-brojka__v" aria-hidden>
                 –
               </span>
-              {varijanta === "blok" && (
-                <span className="prf-brojka__pod" aria-hidden>
-                  HNS ne vodi
-                </span>
-              )}
+              <span className="prf-brojka__pod" aria-hidden>
+                HNS ne vodi
+              </span>
               <span className="sr">HNS za ovo natjecanje ne vodi minute</span>
             </>
           ) : (
@@ -167,7 +166,7 @@ function Rezultat({ n }: { n: NastupIgraca }) {
       {home.current}
       <i>:</i>
       {away.current}
-      {dodatak && <small className="prf-nastup__dodatak">{dodatak}</small>}
+      {dodatak && <small className="prf-nastup__dodatak"><Dodatak tekst={dodatak} /></small>}
     </span>
   );
 }
@@ -186,7 +185,7 @@ function NizNastupa({ nastupi }: { nastupi: NastupIgraca[] }) {
         { znak: "G", opis: "u gostima" },
       ]}
     />
-    <ol className="prf-nastupi">
+    <ol className={`prf-nastupi${nastupi.every((n) => n.minute == null) ? " prf-nastupi--bez-minuta" : ""}`}>
       {nastupi.map((n, i) => {
         const ms = n.utakmica.kickoffAtUtcMs;
         const sadrzaj = (

@@ -13,6 +13,7 @@ import { nasIshod } from "@/lib/natjecanje";
 import { putanjaRasporeda, type Kategorija } from "@/lib/raspored";
 import { putanjaUtakmice } from "@/lib/utakmica";
 import type { Match } from "@/types/hns";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 function Susjed({
   m,
@@ -66,7 +67,7 @@ function Susjed({
       <span className="susjed__imena">
         {domacin} - {gost}
       </span>
-      {dodatak && <span className="susjed__dodatak mono">{dodatak}</span>}
+      {dodatak && <span className="susjed__dodatak mono"><Dodatak tekst={dodatak} /></span>}
       {(ms != null || ishod) && (
         <span className="susjed__dno">
           {ms != null && <span className="susjed__dan mono">{formatDanKratko(ms)}</span>}

@@ -21,6 +21,7 @@ import type { HeadToHead, Match, TeamRanking } from "@/types/hns";
 export { LegendaForme };
 import { Kalendar, Pribadaca } from "./Ikone";
 import { Otkaz } from "./ZiviPaneli";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 export { Panel, Postave, Tijek, Zapisnik } from "./ZiviPaneli";
 
@@ -132,7 +133,7 @@ function MedusobniRed({ m, ourTeamId }: { m: Match; ourTeamId: number }) {
         <span className="susret__rez">
           {m.score.home.current}:{m.score.away.current}
           {dodatakRezultata(m.score) && (
-            <small className="susret__dodatak">{dodatakRezultata(m.score)}</small>
+            <small className="susret__dodatak"><Dodatak tekst={dodatakRezultata(m.score) ?? ""} /></small>
           )}
         </span>
         <span
@@ -310,7 +311,9 @@ export function Najava({
             Na tablici
           </h3>
           <ul className="usporedba">
-            {redovi.map(({ team, red }) => (
+            {[...redovi]
+              .sort((a, b) => (a.red?.position ?? Infinity) - (b.red?.position ?? Infinity))
+              .map(({ team, red }) => (
               <li
                 key={team?.id ?? team?.name}
                 className={`usporedba__red${team?.id === ourTeamId ? " mi" : ""}`}

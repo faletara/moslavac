@@ -822,6 +822,7 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .dvoboj__termin { grid-area: rez; display: grid; justify-items: center; gap: 6px; text-align: center; }
 .dvoboj__termin-dan { font: 700 .85rem/1 var(--tekst); letter-spacing: .18em; text-transform: uppercase; color: var(--na-plavoj); }
 .dvoboj__termin-datum { font: 700 clamp(3rem, 8vw, 7.4rem)/.86 var(--disp); color: var(--zlato); letter-spacing: -.03em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dvoboj__termin-god { display: block; margin-top: .12em; font-size: .36em; letter-spacing: .02em; color: var(--papir); }
 .dvoboj__termin-sat {
   margin-top: 6px; padding: .2em .45em .14em; background: #102056; border-radius: 4px;
   font: 700 clamp(1.6rem, 3vw, 2.6rem)/1 var(--disp); font-variant-numeric: tabular-nums;
@@ -1100,7 +1101,7 @@ tr.mi .mforma__k { box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .uoci { display: grid; gap: clamp(36px, 5vw, 56px); }
 .otkaz {
   display: grid; gap: 10px; padding: clamp(22px, 3vw, 32px);
-  background: var(--papir-2); box-shadow: inset 4px 0 0 var(--crvena);
+  background: var(--papir-2); border-top: 3px solid var(--crvena);
 }
 .otkaz__naslov { font: 700 clamp(1.8rem, 3.6vw, 2.6rem)/.95 var(--disp); text-transform: uppercase; color: var(--crvena); padding-top: .06em; }
 .otkaz p { max-width: 52ch; color: var(--tinta); font-weight: 600; }
@@ -1108,7 +1109,7 @@ tr.mi .mforma__k { box-shadow: inset 0 0 0 1.5px var(--tinta); }
 .uoci__lbl { font: 700 .75rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--siva); }
 .uoci__gdje {
   display: grid; gap: 20px; padding: clamp(22px, 3vw, 32px);
-  background: var(--papir-2); box-shadow: inset 4px 0 0 var(--kralj);
+  background: var(--papir-2); border-top: 2px solid var(--tinta);
 }
 @media (min-width: 700px) { .uoci__gdje { grid-template-columns: minmax(0, 1fr) auto; align-items: end; } }
 .uoci__mjesto { display: grid; gap: 8px; }
@@ -1408,7 +1409,7 @@ a.kar:hover .kar__akcija span { transform: translateX(4px); }
 .ntab:hover { background-color: var(--papir); }
 .ntab:active { transform: scale(.99); }
 .ntab:focus-visible { outline-color: var(--papir); }
-.ntab__lbl { font: 700 .75rem/1 var(--tekst); letter-spacing: .16em; text-transform: uppercase; }
+.ntab__lbl { font: 700 .85rem/1.1 var(--tekst); letter-spacing: .1em; text-transform: uppercase; }
 .ntab__brojke { display: flex; align-items: baseline; gap: 16px; }
 .ntab__mjesto { font: 700 clamp(3.4rem, 8vw, 7.5rem)/.8 var(--disp); letter-spacing: -.04em; color: var(--kralj); }
 .ntab__bod { font: 700 clamp(1.4rem, 2.4vw, 2rem)/1 var(--disp); font-variant-numeric: tabular-nums; }
@@ -1421,7 +1422,7 @@ a.kar:hover .kar__akcija span { transform: translateX(4px); }
 .slj__mreza--tablica > .ntab-niz { grid-template-rows: 1fr auto; }
 /* dvije ili tri lige (dvije ekipe u kategoriji): semafor preko cijele širine, lige u redu ispod */
 @media (min-width: 640px) {
-  .slj__mreza--lige > .ntab-niz { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .slj__mreza--lige > .ntab-niz { grid-template-columns: repeat(var(--lige, 2), minmax(0, 1fr)); }
   .slj__mreza--lige .ntab-niz__legenda { grid-column: 1 / -1; }
 }
 .ntab__liga { font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
@@ -1510,6 +1511,15 @@ a.kar:hover .kar__akcija span { transform: translateX(4px); }
 }
 .mjesec__naslov { font: 700 clamp(1.5rem, 3vw, 2.4rem)/.95 var(--disp); text-transform: uppercase; letter-spacing: -.01em; padding-top: .06em; }
 .mjesec__napomena { font-size: .8rem; color: var(--siva); }
+.mjesec--sklop > .mjesec__glava { position: static; list-style: none; cursor: pointer; align-items: center; }
+.mjesec--sklop > .mjesec__glava::-webkit-details-marker { display: none; }
+.mjesec--sklop[open] > .mjesec__glava { position: sticky; }
+.mjesec--sklop:not([open]) > .mjesec__glava { border-bottom-color: var(--rub); }
+.mjesec--sklop > .mjesec__glava:hover .mjesec__naslov { color: var(--kralj); }
+.mjesec--sklop > .mjesec__glava:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; }
+.mjesec__broj { margin-left: .6em; font-size: .8rem; vertical-align: .35em; color: var(--siva); letter-spacing: 0; }
+.mjesec__znak { flex: none; width: 11px; height: 11px; margin: -6px 4px 0 auto; border-right: 2.5px solid; border-bottom: 2.5px solid; transform: rotate(45deg); }
+.mjesec--sklop[open] .mjesec__znak { transform: rotate(-135deg); margin-top: 6px; }
 .mjesec__napomena span { color: var(--tinta); font-weight: 700; }
 
 /* Mobitel: sitni red (datum, kategorija, liga, kolo, doma/gosti), pa par; oko 80 px. */
@@ -1585,7 +1595,7 @@ a.red:focus-visible { outline-offset: -3px; }
 .odigrane__gumb {
   display: flex; align-items: center; justify-content: space-between; gap: 16px;
   min-height: 64px; padding: 0 20px; list-style: none; cursor: pointer;
-  background: var(--papir-2); box-shadow: inset 4px 0 0 var(--kralj);
+  background: var(--papir-2); border-top: 2px solid var(--tinta);
   font: 700 clamp(1.2rem, 2.4vw, 1.8rem)/1 var(--disp); text-transform: uppercase;
   transition: background-color .2s;
 }
@@ -1629,8 +1639,11 @@ a.red:focus-visible { outline-offset: -3px; }
 
 /* ---------- Mrvice: jedan obrazac na svim stranicama (uvijek na noćnoj plavoj) ---------- */
 .mrvice { min-width: 0; max-width: 100%; font-size: .8rem; }
-.mrvice ol { display: flex; flex-wrap: wrap; align-items: center; color: var(--na-plavoj); }
-.mrvice li { display: flex; align-items: center; min-width: 0; }
+.mrvice ol { display: flex; flex-wrap: nowrap; align-items: center; color: var(--na-plavoj); }
+.mrvice li { display: flex; align-items: center; flex: none; min-width: 0; }
+/* zadnja mrvica (naslov stranice) se skrati, ne lomi red */
+.mrvice li:last-child { flex: 0 1 auto; }
+.mrvice li:last-child > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mrvice li + li::before { content: "/"; margin-inline: 10px; opacity: .5; }
 .mrvice a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; transition: color .2s; }
 .mrvice a:hover { color: var(--zlato); }

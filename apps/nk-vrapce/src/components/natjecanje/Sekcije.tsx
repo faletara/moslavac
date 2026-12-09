@@ -13,6 +13,7 @@ import {
 } from "@/lib/natjecanje";
 import { putanjaUtakmice } from "@/lib/utakmica";
 import type { CompetitionPlayerStat, Match, MatchOutcome, Team, TeamRanking } from "@/types/hns";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 /* ---------- Zajedničko ---------- */
 
@@ -73,11 +74,8 @@ export function Tablica({
           ) : (
             <span className="natj-tablica__kolo">{prikaz.naslov}</span>
           )}
-          <span className="natj-tablica__tocka" aria-hidden>
-            {" "}
-            ·{" "}
-          </span>
-          <span className="natj-tablica__sezona">{prikaz.sezona}</span>
+          {/* sezona je već u heroju; naslov je nosi samo za čitač ekrana */}
+          <span className="sr">, {prikaz.sezona}</span>
         </h2>
 
         {prikaz.vrsta === "prazno" ? (
@@ -226,7 +224,7 @@ function Termin({ m }: { m: Match }) {
           <i>:</i>
           {away.current}
         </span>
-        {dodatak && <small className="nu-rez__pen">{dodatak}</small>}
+        {dodatak && <small className="nu-rez__pen"><Dodatak tekst={dodatak} /></small>}
       </span>
     );
   }

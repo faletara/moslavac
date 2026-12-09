@@ -24,6 +24,7 @@ import type { PodaciKadra } from "@/lib/stranicaMomcadi";
 import { putanjaUtakmice } from "@/lib/utakmica";
 import type { Match } from "@/types/hns";
 import "./kadar.css";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 const IGRAC = { one: "igrač", few: "igrača", many: "igrača" };
 
@@ -44,7 +45,7 @@ function Brojka({ naziv, vrijednost }: { naziv: string; vrijednost: number | nul
     <div className={`kdr-brojka${vrijednost == null ? " kdr-brojka--nema" : ""}`}>
       <dt>{naziv}</dt>
       <dd>
-        {vrijednost ?? (
+        {vrijednost?.toLocaleString("hr") ?? (
           <>
             <span aria-hidden>–</span>
             <span className="sr">nije poznato</span>
@@ -57,7 +58,7 @@ function Brojka({ naziv, vrijednost }: { naziv: string; vrijednost: number | nul
 
 /**
  * Kartica St. Paulija: ime gore lijevo, broj gore desno, fotka ili inicijali,
- * tri brojke lige i "Profil". Kad je liga igrača drukčija od lige kategorije
+ * tri brojke lige; cijela kartica vodi na profil. Kad je liga igrača drukčija od lige kategorije
  * (druga liga godišta, samo kup), kartica je imenuje.
  */
 function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
@@ -100,11 +101,6 @@ function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
         <Brojka naziv="Golovi" vrijednost={b?.golovi ?? null} />
         <Brojka naziv="Minute" vrijednost={b?.minute ?? null} />
       </dl>
-      {c.putanja && (
-        <span className="kdr-kartica__profil" aria-hidden>
-          Profil <span>→</span>
-        </span>
-      )}
     </>
   );
 
@@ -170,7 +166,7 @@ function Utakmica({ m, oznaka, ourTeamId }: { m: Match; oznaka: string; ourTeamI
               {home.current}
               <i>:</i>
               {away.current}
-              {dodatak && <small className="kdr-utakmica__dodatak">{dodatak}</small>}
+              {dodatak && <small className="kdr-utakmica__dodatak"><Dodatak tekst={dodatak} /></small>}
             </>
           ) : (
             (otkazano ?? (ms != null && imaSatnicu(ms) ? formatKickoff(ms) : "–:–"))

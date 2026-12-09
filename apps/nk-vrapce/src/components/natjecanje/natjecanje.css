@@ -102,8 +102,6 @@ body:has(.natj-heroj) { scroll-padding-top: calc(var(--natj-traka, 52px) + 12px)
 /* ---------- Tablica ---------- */
 .natj-tablica { padding-top: clamp(36px, 5vw, 72px); }
 .natj-tablica__naslov { display: grid; justify-items: start; gap: 12px; }
-.natj-tablica__tocka { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.natj-tablica__sezona { font: 700 .95rem/1 var(--tekst); letter-spacing: .04em; text-transform: none; color: var(--siva); }
 .natj-tablica__zavrsena {
   display: inline-block; padding: .2em .4em .12em; background: var(--zlato) var(--tekstura); color: var(--tinta);
   font-size: .62em; letter-spacing: .01em; box-shadow: 0 10px 20px -14px rgba(11,18,48,.6);
@@ -121,7 +119,7 @@ body:has(.natj-heroj) { scroll-padding-top: calc(var(--natj-traka, 52px) + 12px)
 }
 .ljestvica tbody tr { transition: background-color .2s; }
 .ljestvica tbody tr:hover { background: rgba(31, 55, 144, .05); }
-.ljestvica .lj-poz { width: 56px; text-align: left; font-weight: 700; padding-left: 0; }
+.ljestvica .lj-poz { width: 64px; text-align: left; font-weight: 700; padding-left: 10px; }
 .ljestvica .lj-klub { text-align: left; overflow: hidden; text-overflow: ellipsis; }
 .ljestvica .lj-ut { width: 56px; }
 .ljestvica .lj-pni { width: 96px; }
@@ -142,10 +140,6 @@ body:has(.natj-heroj) { scroll-padding-top: calc(var(--natj-traka, 52px) + 12px)
 .ljestvica tr.lj-mi td, .ljestvica tr.lj-mi th { border-bottom-color: transparent; background: var(--kralj); color: var(--papir); font-weight: 700; }
 .ljestvica tr:has(+ .lj-mi) td, .ljestvica tr:has(+ .lj-mi) th { border-bottom-color: transparent; }
 .ljestvica tr.lj-mi .lj-poz { position: relative; color: var(--zlato); font: 700 1.35rem/1 var(--disp); }
-.ljestvica tr.lj-mi .lj-poz::before {
-  content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: -100vmax; right: -100vmax;
-  background: var(--kralj);
-}
 .lj-mi__klub { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .lj-mi__grb { flex: none; width: 36px !important; height: 36px !important; }
 .lj-mi__ime { font: 700 1.6rem/1 var(--disp); text-transform: uppercase; letter-spacing: .01em; padding-top: .08em; }
@@ -163,7 +157,7 @@ body:has(.natj-heroj) { scroll-padding-top: calc(var(--natj-traka, 52px) + 12px)
 }
 @media (max-width: 759px) {
   .ljestvica td, .ljestvica tbody th { height: 52px; font-size: .95rem; }
-  .ljestvica .lj-poz { width: 34px; }
+  .ljestvica .lj-poz { width: 40px; padding-left: 6px; }
   .ljestvica .lj-ut { width: 36px; }
   .ljestvica .lj-gr { width: 44px; }
   .ljestvica .lj-bod { width: 40px; }
@@ -329,3 +323,7 @@ a.nu-red:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 @media (min-width: 1024px) {
   .natj-polozaj--kup { grid-template-columns: auto auto; }
 }
+/* kup: oznaka ispod vrijednosti i na mobitelu, kao na desktopu */
+.natj-polozaj--kup .natj-polozaj__stavka { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
+/* prazna pločica poravna jednoznamenkasti broj s dvoznamenkastim */
+.plocica--prazna { opacity: .35; }
