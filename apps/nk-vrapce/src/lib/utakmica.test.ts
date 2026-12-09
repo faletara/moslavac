@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { adaptMatch } from "@/lib/hns/adapters";
+import { adaptLineups, adaptMatch } from "@/lib/hns/adapters";
 import type { HnsMatch, Match, MatchEvent } from "@/types/hns";
 import uzorakH2h from "./uzorci/h2h-kadeti-114974381.json";
+import uzorakPostava from "./uzorci/lineups-114648690.json";
 import {
   medusobniIsteKategorije,
+  redoviFormacije,
   breadcrumbJsonLd,
   idIzSluga,
   odlukaSluga,
@@ -421,5 +423,25 @@ describe("medusobniIsteKategorije (HNS H2H uzorak, kadeti protiv Španskog)", ()
 
     expect(h2h.matches).toEqual([]);
     expect(h2h.summary.played).toBe(0);
+  });
+});
+
+describe("redoviFormacije (HNS postave 114648690)", () => {
+  const postave = adaptLineups(uzorakPostava.result as unknown as Parameters<typeof adaptLineups>[0])!;
+  const brojevi = (redovi: ReturnType<typeof redoviFormacije>) => redovi?.map((r) => r.map((p) => p.shirtNumber));
+
+  it("slaže 4-2-3-1 od vratara do napadača, s lijeva na desno", () => {
+    expect(brojevi(redoviFormacije(postave.home))).toEqual([[1], [20, 7, 23, 14], [5, 8], [11, 19, 15], [24]]);
+  });
+
+  it("bez formacije ili s nepotpunim pozicijama nema terena", () => {
+    expect(redoviFormacije(postave.away)).toBeNull();
+    expect(redoviFormacije({ ...postave.home!, formation: null })).toBeNull();
+    expect(
+      redoviFormacije({
+        ...postave.home!,
+        players: postave.home!.players.map((p) => (p.formationPositionId === 8 ? { ...p, formationPositionId: null } : p)),
+      }),
+    ).toBeNull();
   });
 });

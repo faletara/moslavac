@@ -733,11 +733,10 @@ html { overflow-x: clip; }
 .uvod__prazno { display: flex; justify-content: center; }
 
 /* =========================================================================
-   Detalj utakmice, smjer B "Match centre" (prototip v1)
+   Detalj utakmice, "match centre"
    Heroj u noćnoj plavoj kao početna, pa sticky traka: sažeti rezultat
    (pojavi se kad semafor heroja ode ispod trake) i tabovi. Paneli su svi u
-   HTML-u; neaktivni su skriveni CSS-om. `?varijanta=a` sve panele slaže
-   redom s naslovima ("Zapisnik").
+   HTML-u; neaktivni su skriveni CSS-om.
    ========================================================================= */
 :root { --crvena: #C62A22; --mini: 56px; --tabovi-h: 48px; }
 
@@ -769,12 +768,13 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .dvoboj__natjecanje { color: var(--na-plavoj); font-weight: 600; font-size: .95rem; justify-content: center; }
 .dvoboj__natjecanje > span + span { border-left-color: rgba(244, 243, 238, .35); }
 
-/* Semafor: strijelci i crveni kartoni stoje ispod grba svoje momčadi;
-   mobitel ih dijeli po sredini kao FotMob. */
+/* Semafor: strijelci i crveni kartoni stoje ispod grba svoje momčadi, a
+   stanje (kraj, poluvrijeme) između njih, ispod rezultata. Mobitel dijeli
+   trenutke po sredini kao FotMob, a stanje ide ispod. */
 .dvoboj__semafor {
   width: 100%; max-width: 1080px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  grid-template-areas: "d rez g" "sd . sg";
+  grid-template-areas: "d rez g" "sd st sg";
   align-items: center; column-gap: clamp(10px, 4vw, 64px); row-gap: clamp(14px, 2vw, 22px);
   margin-top: clamp(22px, 3.4vw, 48px);
 }
@@ -814,7 +814,7 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 }
 .dvoboj__termin-bez { margin-top: 8px; font: 700 .78rem/1.3 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--papir); max-width: 16ch; }
 
-.dvoboj__stanje { display: grid; justify-items: center; gap: 8px; margin-top: clamp(18px, 2.6vw, 32px); }
+.dvoboj__stanje { grid-area: st; align-self: start; display: grid; justify-items: center; gap: 8px; }
 .dvoboj__natpis {
   display: inline-flex; align-items: center; gap: .6em;
   font: 700 .8rem/1 var(--tekst); letter-spacing: .16em; text-transform: uppercase;
@@ -832,7 +832,7 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   .dvoboj { padding-bottom: calc(var(--mini) + 24px); }
   .dvoboj__semafor {
     grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr);
-    grid-template-areas: "d rez rez g" "sd sd sg sg";
+    grid-template-areas: "d rez rez g" "sd sd sg sg" "st st st st";
     column-gap: 8px; margin-top: 22px;
   }
   .dvoboj .plocica { --v: 70px; }
@@ -933,16 +933,6 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .panel:focus-visible { outline: 3px solid var(--kralj); outline-offset: 8px; }
 .panel__naslov { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* varijanta A: jedan scroll, sekcije s naslovima, bez tabova */
-.centar[data-varijanta="a"] .traka__tabovi { display: none; }
-.centar[data-varijanta="a"] .panel { display: block; animation: none; }
-.centar[data-varijanta="a"] .panel + .panel { margin-top: clamp(64px, 8vw, 112px); }
-.centar[data-varijanta="a"] .panel__naslov {
-  position: static; width: auto; height: auto; overflow: visible; clip: auto; white-space: normal;
-  font: 700 clamp(2.6rem, 6.4vw, 5rem)/.9 var(--disp); text-transform: uppercase; letter-spacing: -.005em;
-  margin-bottom: clamp(22px, 3vw, 36px);
-}
-
 /* ---------- Ikone ---------- */
 .ikona { width: 20px; height: 20px; flex: none; color: var(--tinta); }
 .ikona--mala { width: 15px; height: 15px; }
@@ -1023,6 +1013,39 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .znak__strelica { font: 700 .95rem/1 var(--tekst); }
 .znak--ulaz .znak__strelica { color: var(--kralj); }
 .znak--izlaz .znak__strelica { color: var(--crvena); }
+
+/* Teren: DOM ide od vratara prema napadu (redoslijed čitanja), a crta se
+   obrnuto, napad gore. */
+.teren { display: grid; gap: 10px; margin: 0; }
+.teren__polje {
+  position: relative; display: flex; flex-direction: column-reverse; justify-content: space-around;
+  aspect-ratio: 68 / 88; padding: 18px 6px; overflow: hidden;
+  background: var(--dubina); color: var(--papir);
+  box-shadow: inset 0 0 0 2px rgba(244, 243, 238, .22);
+}
+/* polovica, centralni krug, kazneni prostori: samo crte, bez nove dekoracije */
+.teren__polje::before, .teren__polje::after {
+  content: ""; position: absolute; left: 22%; right: 22%; height: 15%; pointer-events: none;
+  box-shadow: inset 0 0 0 2px rgba(244, 243, 238, .16);
+}
+.teren__polje::before { top: 0; }
+.teren__polje::after { bottom: 0; }
+.teren__red { position: relative; z-index: 1; }
+.teren__red > ol { display: flex; justify-content: space-around; gap: 4px; }
+.teren__igr { flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 5px; text-align: center; }
+.teren__broj {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+  background: var(--papir); color: var(--tinta); font: 700 1rem/1 var(--disp); font-variant-numeric: tabular-nums; padding-top: .08em;
+}
+.postava--mi .teren__broj { background: var(--zlato); }
+.teren__ime { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: .78rem; font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.teren__ime .igr__kap { width: 16px; height: 16px; font-size: .6rem; flex: none; }
+.teren__dog { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 6px; }
+.teren__dog .znak { color: var(--na-plavoj); font-size: .66rem; }
+.teren__dog .ikona { color: var(--papir); }
+.teren__dog .znak--ulaz .znak__strelica { color: var(--zlato); }
+.teren__dog .znak--izlaz .znak__strelica { color: #FF8A80; }
+@media (min-width: 700px) { .teren__ime { font-size: .85rem; } .teren__broj { width: 40px; height: 40px; } }
 .postava__strucni { display: grid; gap: 8px; margin-top: 20px; }
 .postava__strucni div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
 .postava__strucni dt { font: 700 .7rem/1 var(--tekst); letter-spacing: .12em; text-transform: uppercase; color: var(--siva); }
@@ -1143,7 +1166,7 @@ a.susret:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 .strana { display: grid; gap: 32px; align-content: start; min-width: 0; }
 /* na mobitelu zapisnik pripada Tijeku; ostali tabovi ga ne ponavljaju */
 @media (max-width: 1023px) {
-  .centar[data-varijanta="b"]:not(:has(.panel--tijek[data-state="active"])) .strana__zapisnik { display: none; }
+  .centar:not(:has(.panel--tijek[data-state="active"])) .strana__zapisnik { display: none; }
 }
 .susjedi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
 @media (min-width: 1024px) { .susjedi { grid-template-columns: minmax(0, 1fr); } }

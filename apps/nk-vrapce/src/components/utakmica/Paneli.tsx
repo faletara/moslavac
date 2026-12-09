@@ -15,6 +15,7 @@ import { isFinished, isLive } from "@/lib/hns/matchStatus";
 import {
   adresaIgralista,
   prikazaniDogadaji,
+  redoviFormacije,
   putanjaUtakmice,
   stavkeTijeka,
   stranaGola,
@@ -324,6 +325,55 @@ function Igrac({ p, dogadaji }: { p: Player; dogadaji: DogadajIgraca[] }) {
   );
 }
 
+/** Prvih 11 na terenu, kad HNS ima formaciju i pozicije svih igrača. */
+function Teren({
+  redovi,
+  formacija,
+  dogadaji,
+}: {
+  redovi: Player[][];
+  formacija: string;
+  dogadaji: Map<number, DogadajIgraca[]>;
+}) {
+  return (
+    <figure className="teren">
+      <figcaption className="postava__h">Formacija {formacija}</figcaption>
+      <ol className="teren__polje">
+        {redovi.map((red, i) => (
+          <li key={i} className="teren__red">
+            <ol>
+              {red.map((p) => {
+                const dog = dogadaji.get(p.personId ?? -1) ?? [];
+
+                return (
+                  <li key={p.personId ?? p.name} className="teren__igr">
+                    <span className="teren__broj">{p.shirtNumber ?? ""}</span>
+                    <span className="teren__ime">
+                      {p.formationShortName || p.shortName || p.name}
+                      {p.captain && (
+                        <abbr className="igr__kap" title="Kapetan">
+                          K
+                        </abbr>
+                      )}
+                    </span>
+                    {dog.length > 0 && (
+                      <ul className="teren__dog">
+                        {dog.map((e, k) => (
+                          <ZnakDogadaja key={k} e={e} />
+                        ))}
+                      </ul>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </li>
+        ))}
+      </ol>
+    </figure>
+  );
+}
+
 function Postava({
   postava,
   team,
@@ -340,6 +390,7 @@ function Postava({
   );
   const prvih = igraci.filter((p) => p.starting);
   const klupa = igraci.filter((p) => !p.starting);
+  const redovi = redoviFormacije(postava);
   const ime = team ? shortTeamName(team.name) : "";
   const red = (p: Player) => (
     <Igrac
@@ -362,8 +413,18 @@ function Postava({
         <p className="prazno prazno--malo">HNS nije objavio postavu.</p>
       ) : (
         <>
-          <h4 className="postava__h">Početnih {prvih.length}</h4>
-          <ol className="postava__popis">{prvih.map(red)}</ol>
+          {redovi && postava?.formation ? (
+            <Teren
+              redovi={redovi}
+              formacija={postava.formation}
+              dogadaji={dogadaji}
+            />
+          ) : (
+            <>
+              <h4 className="postava__h">Početnih {prvih.length}</h4>
+              <ol className="postava__popis">{prvih.map(red)}</ol>
+            </>
+          )}
           {klupa.length > 0 && (
             <>
               <h4 className="postava__h">Klupa</h4>
@@ -578,7 +639,9 @@ function MedusobniRed({ m, ourTeamId }: { m: Match; ourTeamId: number }) {
           {m.awayTeam ? shortTeamName(m.awayTeam.name) : "?"}
         </span>
       </span>
-      <span className="susret__natjecanje">{label.competition}</span>
+      <span className="susret__natjecanje">
+        {label.competition} · {label.category.toLocaleLowerCase("hr")}
+      </span>
       {ishod && (
         <span
           className={`susret__ishod mforma__k forma__k--${ishod.slovo}`}
@@ -823,7 +886,10 @@ export function Zapisnik({
     "";
   const popis = (lista: MatchEvent[]) =>
     lista
-      .map((d) => `${prezime(d)} (${minuta(d).replace("'", ".")})`)
+      .map((d) => {
+        const min = minuta(d).replace("'", ".");
+        return min ? `${prezime(d)} (${min})` : prezime(d);
+      })
       .join(", ");
   const zuti = kartoni("yellow");
   const crveni = kartoni("red");

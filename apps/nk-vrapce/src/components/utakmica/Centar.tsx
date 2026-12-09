@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TabUtakmice } from "@/lib/utakmica";
 
@@ -17,16 +11,11 @@ const NAZIV_TABA: Record<TabUtakmice, string> = {
   tablica: "Tablica",
 };
 
-/** Varijanta se čita iz adrese jednom; ne mijenja se bez nove stranice. */
-const bezPretplate = () => () => {};
-
 /**
  * Match centre ispod heroja: sticky traka (sažeti rezultat i tabovi) i
  * paneli. Paneli dolaze sa servera i svi su u HTML-u (`forceMount`); CSS
  * skriva neaktivne. Aktivni tab je u hashu. Kad semafor heroja izađe ispod
  * trake, traka pokaže grbove i rezultat.
- *
- * Prototip: `?varijanta=a` pokaže sve panele redom, bez tabova ("Zapisnik").
  */
 export default function Centar({
   tabovi,
@@ -45,14 +34,6 @@ export default function Centar({
 }) {
   const [tab, setTab] = useState<TabUtakmice>(zadani);
   const [sazeto, setSazeto] = useState(false);
-  const varijanta = useSyncExternalStore(
-    bezPretplate,
-    () =>
-      new URLSearchParams(window.location.search).get("varijanta") === "a"
-        ? "a"
-        : "b",
-    () => "b",
-  );
   const trakaRef = useRef<HTMLDivElement>(null);
   const tijeloRef = useRef<HTMLDivElement>(null);
 
@@ -133,7 +114,6 @@ export default function Centar({
       onValueChange={promijeni}
       className="centar"
       data-sazeto={sazeto ? "" : undefined}
-      data-varijanta={varijanta}
     >
       <div className="traka" ref={trakaRef}>
         <div className="traka__mini" aria-hidden={!sazeto} inert={!sazeto}>

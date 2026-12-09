@@ -84,7 +84,7 @@ function Tim({
   return (
     <div className={`dvoboj__tim dvoboj__tim--${strana}`}>
       <span className="dvoboj__grb">
-        <Crest team={team} ourTeamId={ourTeamId} size={96} />
+        <Crest team={team} ourTeamId={ourTeamId} size={96} priority />
       </span>
       <span className={`dvoboj__ime${team?.id === ourTeamId ? " mi" : ""}`}>
         {ime(team)}
@@ -227,38 +227,38 @@ export default function Heroj({
               <Trenuci popis={trenuci(dogadaji, "away")} strana="g" />
             </>
           )}
+          <div className="dvoboj__stanje">
+            <p className={`dvoboj__natpis dvoboj__natpis--${stanje}`}>
+              {stanje === "uzivo" && (
+                <i className="dvoboj__tocka" aria-hidden />
+              )}
+              {natpisStanja(m)}
+            </p>
+            {igrano && home.half != null && away.half != null && (
+              <p className="dvoboj__pol mono">
+                Poluvrijeme {home.half}:{away.half}
+              </p>
+            )}
+            {home.extra != null && away.extra != null && (
+              <p className="dvoboj__pol mono">
+                Nakon produžetaka {home.extra}:{away.extra}
+              </p>
+            )}
+            {home.penalties != null && away.penalties != null && (
+              <p className="dvoboj__pol mono">
+                Jedanaesterci {home.penalties}:{away.penalties}
+              </p>
+            )}
+            <Meta
+              className="dvoboj__meta mono"
+              stavke={
+                igrano
+                  ? [ms != null ? formatDatum(ms) : null, pocetak, igraliste]
+                  : [igraliste]
+              }
+            />
+          </div>
         </div>
-
-        <div className="dvoboj__stanje">
-          <p className={`dvoboj__natpis dvoboj__natpis--${stanje}`}>
-            {stanje === "uzivo" && <i className="dvoboj__tocka" aria-hidden />}
-            {natpisStanja(m)}
-          </p>
-          {igrano && home.half != null && away.half != null && (
-            <p className="dvoboj__pol mono">
-              Poluvrijeme {home.half}:{away.half}
-            </p>
-          )}
-          {home.extra != null && away.extra != null && (
-            <p className="dvoboj__pol mono">
-              Nakon produžetaka {home.extra}:{away.extra}
-            </p>
-          )}
-          {home.penalties != null && away.penalties != null && (
-            <p className="dvoboj__pol mono">
-              Jedanaesterci {home.penalties}:{away.penalties}
-            </p>
-          )}
-        </div>
-
-        <Meta
-          className="dvoboj__meta mono"
-          stavke={
-            igrano
-              ? [ms != null ? formatDatum(ms) : null, pocetak, igraliste]
-              : [igraliste]
-          }
-        />
       </div>
     </section>
   );

@@ -1,7 +1,16 @@
 import { slugify } from "@/lib/helpers/slug";
 import { getCometImageUrl } from "@/lib/hns/imageUrl";
 import { calledOffLabel, isCalledOff, isFinished, isLive, liveMinute } from "@/lib/hns/matchStatus";
-import type { Facility, HeadToHead, HeadToHeadSummary, Match, MatchEvent, MatchSide } from "@/types/hns";
+import type {
+  Facility,
+  HeadToHead,
+  HeadToHeadSummary,
+  LineupPlayer,
+  Match,
+  MatchEvent,
+  MatchSide,
+  TeamLineup,
+} from "@/types/hns";
 import type { BreadcrumbListJsonLd, PostalAddressJsonLd, SportsEventJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
 import { competitionLabel, formatDatum, shortTeamName, zagrebDayKey } from "./format";
 
@@ -392,4 +401,35 @@ export function medusobniIsteKategorije(matches: Match[], match: Match, ourTeamI
   });
 
   return { matches: oznaceni, summary };
+}
+
+/**
+ * Postava na terenu: redovi od vratara prema napadu, svaki s lijeva na desno.
+ * HNS pozicije broji tim redom (0 vratar, pa linije iz `4-2-3-1`), pa red
+ * nastaje iz formacije. `null` kad formacija ili pozicija nekog od prvih 11
+ * nedostaje; tada stranica prikazuje popis.
+ */
+export function redoviFormacije(postava: TeamLineup | null): LineupPlayer[][] | null {
+  const linije = (postava?.formation ?? "").split("-").map(Number);
+
+  if (!postava?.formation || linije.some((n) => !Number.isInteger(n) || n <= 0)) return null;
+
+  const ukupno = 1 + linije.reduce((a, b) => a + b, 0);
+  const prvih = postava.players.filter((p) => p.starting);
+  const poPoziciji = new Map(prvih.map((p) => [p.formationPositionId, p]));
+
+  if (prvih.length !== ukupno || Array.from({ length: ukupno }, (_, i) => i).some((i) => !poPoziciji.has(i))) {
+    return null;
+  }
+
+  let sljedeca = 1;
+
+  return [
+    [poPoziciji.get(0)!],
+    ...linije.map((n) => {
+      const red = Array.from({ length: n }, (_, k) => poPoziciji.get(sljedeca + k)!);
+      sljedeca += n;
+      return red;
+    }),
+  ];
 }
