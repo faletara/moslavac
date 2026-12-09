@@ -9,6 +9,8 @@ import { KLUB } from "./club";
 export interface Poveznica {
   href: string;
   label: string;
+  /** Kraći naziv za zaglavlje na desktopu, gdje je mjesta malo. */
+  kratko?: string;
   /** Stranica stranice, sekcija početne ili trgovina izvan stranice (nova kartica). */
   vrsta: "stranica" | "sidro" | "vanjska";
 }
@@ -26,7 +28,7 @@ export function navigacija({
     { href: "/novosti", label: "Novosti", vrsta: "stranica" },
     { href: "/#skola", label: "Škola", vrsta: "sidro" },
     { href: "/#tribina", label: "Tribina", vrsta: "sidro" },
-    { href: "/#dodi", label: "Dođi na utakmicu", vrsta: "sidro" },
+    { href: "/#dodi", label: "Dođi na utakmicu", kratko: "Kontakt", vrsta: "sidro" },
     { href: KLUB.shop, label: "Shop", vrsta: "vanjska" },
   ];
 }

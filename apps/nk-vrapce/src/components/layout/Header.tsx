@@ -129,7 +129,7 @@ export default function Header({ poveznice }: { poveznice: Poveznica[] }) {
                     className={aktivno ? "je-aktivno" : undefined}
                     aria-current={trenutna ? "page" : uVidu ? "location" : undefined}
                   >
-                    {p.label}
+                    {p.kratko ?? p.label}
                   </Link>
                 )}
               </li>
