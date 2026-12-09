@@ -76,7 +76,12 @@ export default function Header({ poveznice }: { poveznice: Poveznica[] }) {
 
     const promatrac = new IntersectionObserver(
       (unosi) => {
-        for (const u of unosi) if (u.isIntersecting) setSekcija(`/#${u.target.id}`);
+        for (const u of unosi) {
+          const href = `/#${u.target.id}`;
+          // sekcija koja izađe iz pojasa gasi oznaku, pa vrh stranice ne drži zadnju sekciju
+          if (u.isIntersecting) setSekcija(href);
+          else setSekcija((s) => (s === href ? null : s));
+        }
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
