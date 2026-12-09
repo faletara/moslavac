@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
+import StranicaRasporeda, { metadataRasporeda } from "@/components/raspored/Stranica";
 import Centar from "@/components/utakmica/Centar";
 import Heroj, { Mini } from "@/components/utakmica/Heroj";
 import {
@@ -14,9 +15,11 @@ import Strana from "@/components/utakmica/Strana";
 import { getHnsTeamId } from "@/lib/hns/client";
 import { getTenant } from "@/lib/payload/getTenant";
 import { formatDatum, shortTeamName } from "@/lib/format";
+import { kategorijaZaSlug } from "@/lib/raspored";
 import { BASE_URL } from "@/lib/siteUrl";
 import {
   podaciUtakmice,
+  raspored,
   utakmica,
   utakmiceSezone,
 } from "@/lib/stranicaUtakmice";
@@ -40,12 +43,34 @@ interface Props {
 // se HTML renderira najviše jednom dnevno. Mora ostati literal.
 export const revalidate = 86400;
 
+/**
+ * Jedan dinamički segment nosi dvije vrste stranica: kategoriju
+ * (`/utakmice/juniori`, slug nikad ne završava brojem) i utakmicu
+ * (`/utakmice/vrapce-tresnjevka-2026-12-06-114648775`, HNS id na kraju).
+ */
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
-  const sezona = await utakmiceSezone();
+  const [sezona, { kategorije }] = await Promise.all([
+    utakmiceSezone(),
+    raspored(null),
+  ]);
 
-  return sezona
-    .filter((m) => m.id != null && m.allowDetail !== false)
-    .map((m) => ({ slug: slugUtakmice(m) }));
+  return [
+    ...kategorije.map((k) => ({ slug: k.slug })),
+    ...sezona
+      .filter((m) => m.id != null && m.allowDetail !== false)
+      .map((m) => ({ slug: slugUtakmice(m) })),
+  ];
+}
+
+/** Kategorija sa stranicom: poznat uzrast koji u aktivnoj sezoni ima utakmice. */
+async function kategorijaSezone(slug: string) {
+  const kategorija = kategorijaZaSlug(slug);
+
+  if (!kategorija) return null;
+
+  const { kategorije } = await raspored(null);
+
+  return kategorije.some((k) => k.slug === slug) ? kategorija : null;
 }
 
 async function utakmicaZaSlug(slug: string): Promise<Match | null> {
@@ -68,6 +93,13 @@ function naslov(m: Match): string {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
+
+  if (kategorijaZaSlug(slug)) {
+    const kategorija = await kategorijaSezone(slug);
+
+    return kategorija ? metadataRasporeda(kategorija) : {};
+  }
+
   const m = await utakmicaZaSlug(slug);
 
   if (!m || odlukaSluga(slug, m).vrsta === "nema") return {};
@@ -92,6 +124,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function UtakmicaPage({ params }: Props) {
   const { slug } = await params;
+
+  if (kategorijaZaSlug(slug)) {
+    const kategorija = await kategorijaSezone(slug);
+
+    if (!kategorija) notFound();
+
+    return <StranicaRasporeda kategorija={kategorija} />;
+  }
+
   const m = await utakmicaZaSlug(slug);
   const odluka = odlukaSluga(slug, m);
 

@@ -1,0 +1,201 @@
+import { describe, expect, it } from "vitest";
+import type { Match } from "@/types/hns";
+import {
+  ishodUtakmice,
+  jeKategorija,
+  kategorijaUtakmice,
+  kategorijeRasporeda,
+  metaRasporeda,
+  rasporedJsonLd,
+  rasporedStranice,
+} from "./raspored";
+
+const SENIORI = "Treća NL Centar 26/27";
+const JUNIORI = '1."A" ZNL JUNIORI 26/27';
+const KADETI = '1."A" ZNL KADETI 26/27';
+const MLADI_PIONIRI = "2. ZNL MLAĐI PIONIRI 26/27";
+const LIMACI_17 = '2."B2" ZNL  LIMAČI 26/27 - 2017';
+const LIMACI_18 = '2."B2" ZNL  LIMAČI 26/27 - 2018';
+
+let sljedeciId = 1;
+
+function utakmica(natjecanje: string, polja: Partial<Match> = {}): Match {
+  return {
+    id: sljedeciId++,
+    homeTeam: { id: 1, name: "NK Vrapče" },
+    awayTeam: { id: 2, name: "NK Trešnjevka" },
+    kickoffAtUtcMs: Date.UTC(2026, 11, 6, 10, 0),
+    liveStatus: "PLAYED",
+    competition: { id: 9, name: natjecanje },
+    score: { home: { current: 2, half: 1 }, away: { current: 1, half: 0 } },
+    allowDetail: true,
+    ...polja,
+  } as Match;
+}
+
+describe("kategorija iz naziva natjecanja", () => {
+  it("uzrast iz HNS naziva, godišta jedne kategorije dijele stranicu", () => {
+    expect(kategorijaUtakmice(utakmica(SENIORI))).toEqual({ slug: "seniori", naziv: "Seniori" });
+    expect(kategorijaUtakmice(utakmica(JUNIORI))).toEqual({ slug: "juniori", naziv: "Juniori" });
+    expect(kategorijaUtakmice(utakmica(MLADI_PIONIRI))).toEqual({ slug: "mladi-pioniri", naziv: "Mlađi pioniri" });
+    expect(kategorijaUtakmice(utakmica(LIMACI_17))).toEqual({ slug: "limaci", naziv: "Limači" });
+    expect(kategorijaUtakmice(utakmica(SENIORI, { competition: null }))).toBeNull();
+  });
+
+  it("kategorije sezone od seniora prema najmlađima, svaka jednom", () => {
+    const sezona = [LIMACI_18, KADETI, SENIORI, LIMACI_17, JUNIORI, MLADI_PIONIRI, KADETI].map((n) => utakmica(n));
+
+    expect(kategorijeRasporeda(sezona).map((k) => k.slug)).toEqual([
+      "seniori",
+      "juniori",
+      "kadeti",
+      "mladi-pioniri",
+      "limaci",
+    ]);
+  });
+
+  it("slug kategorije nikad ne završava brojem, pa se ne miješa sa slugom utakmice", () => {
+    expect(jeKategorija("juniori")).toBe(true);
+    expect(jeKategorija("mladi-pioniri")).toBe(true);
+    expect(jeKategorija("vrapce-tresnjevka-2026-12-06-114648775")).toBe(false);
+    expect(jeKategorija("114648775")).toBe(false);
+    expect(jeKategorija("veterani")).toBe(false);
+  });
+});
+
+/** Srijeda 9. 12. 2026. u 14:00 po zagrebačkom vremenu. */
+const SADA = Date.UTC(2026, 11, 9, 13, 0);
+
+function dan(mjesec: number, dan: number, sat = 15): number {
+  return Date.UTC(2026, mjesec - 1, dan, sat - 1, 0);
+}
+
+describe("rasporedStranice", () => {
+  const odigrana = utakmica(SENIORI, { kickoffAtUtcMs: dan(11, 29) });
+  const ranijaOdigrana = utakmica(JUNIORI, { kickoffAtUtcMs: dan(10, 4) });
+  const odgodenaProsla = utakmica(KADETI, { kickoffAtUtcMs: dan(11, 22), liveStatus: "POSTPONED" });
+  const jutrosNeupisana = utakmica(KADETI, { kickoffAtUtcMs: dan(12, 9, 10), liveStatus: null });
+  const uzivo = utakmica(JUNIORI, { kickoffAtUtcMs: dan(12, 9, 13), liveStatus: "RUNNING" });
+  const seniori = utakmica(SENIORI, { kickoffAtUtcMs: dan(12, 13), liveStatus: null });
+  const otkazanaBuduca = utakmica(JUNIORI, { kickoffAtUtcMs: dan(12, 12), liveStatus: "CANCELED" });
+  const sijecanj = utakmica(JUNIORI, { kickoffAtUtcMs: Date.UTC(2027, 0, 16, 10), liveStatus: null });
+  const bezTermina = utakmica(KADETI, { kickoffAtUtcMs: null, liveStatus: null });
+  const sezona = [sijecanj, odigrana, seniori, bezTermina, odgodenaProsla, ranijaOdigrana, uzivo, otkazanaBuduca, jutrosNeupisana];
+
+  it("buduće od današnjeg dana po mjesecima, odigrane i prošle otkazane od najnovije", () => {
+    const r = rasporedStranice(sezona, { kategorija: null, nowMs: SADA });
+
+    expect(r.nadolazece.map((g) => [g.naslov, g.utakmice.map((m) => m.id)])).toEqual([
+      ["Prosinac 2026", [jutrosNeupisana.id, uzivo.id, otkazanaBuduca.id, seniori.id]],
+      ["Siječanj 2027", [sijecanj.id]],
+      ["Termin nije objavljen", [bezTermina.id]],
+    ]);
+    expect(r.odigrane.map((g) => [g.naslov, g.utakmice.map((m) => m.id)])).toEqual([
+      ["Studeni 2026", [odigrana.id, odgodenaProsla.id]],
+      ["Listopad 2026", [ranijaOdigrana.id]],
+    ]);
+    expect(r.brojOdigranih).toBe(3);
+  });
+
+  it("sljedeća utakmica svake kategorije, bez otkazanih; utakmica u tijeku je sljedeća", () => {
+    const r = rasporedStranice(sezona, { kategorija: null, nowMs: SADA });
+
+    expect(r.sljedece.map((m) => m.id)).toEqual([seniori.id, uzivo.id, jutrosNeupisana.id]);
+  });
+
+  it("stranica kategorije: samo njezine utakmice i jedna sljedeća", () => {
+    const r = rasporedStranice(sezona, { kategorija: "juniori", nowMs: SADA });
+
+    expect(r.sljedece.map((m) => m.id)).toEqual([uzivo.id]);
+    expect(r.nadolazece.flatMap((g) => g.utakmice).map((m) => m.id)).toEqual([uzivo.id, otkazanaBuduca.id, sijecanj.id]);
+    expect(r.odigrane.flatMap((g) => g.utakmice).map((m) => m.id)).toEqual([ranijaOdigrana.id]);
+    expect(r.kategorije.map((k) => k.slug)).toEqual(["seniori", "juniori", "kadeti"]);
+  });
+
+  it("pauza sezone: nema budućih ni sljedeće, odigrane ostaju", () => {
+    const r = rasporedStranice([odigrana, ranijaOdigrana], { kategorija: null, nowMs: SADA });
+
+    expect(r.nadolazece).toEqual([]);
+    expect(r.sljedece).toEqual([]);
+    expect(r.brojOdigranih).toBe(2);
+  });
+
+  it("aktivna sezona: nova postaje aktivna čim HNS objavi njezinu prvu utakmicu", () => {
+    expect(rasporedStranice([odigrana], { kategorija: null, nowMs: SADA }).sezona).toBe("Sezona 2026./27.");
+    expect(
+      rasporedStranice([utakmica("Treća NL Centar 25/26"), utakmica(KADETI.replace("26/27", "27/28"), { liveStatus: null })], {
+        kategorija: null,
+        nowMs: SADA,
+      }).sezona,
+    ).toBe("Sezona 2027./28.");
+    expect(rasporedStranice([], { kategorija: null, nowMs: SADA }).sezona).toBeNull();
+  });
+});
+
+describe("ishodUtakmice", () => {
+  it("iz našeg kuta, doma i u gostima", () => {
+    expect(ishodUtakmice(utakmica(SENIORI), 1)).toBe("W");
+    expect(ishodUtakmice(utakmica(SENIORI), 2)).toBe("L");
+    expect(
+      ishodUtakmice(utakmica(SENIORI, { score: { home: { current: 1 }, away: { current: 1 } } } as Partial<Match>), 2),
+    ).toBe("D");
+  });
+
+  it("samo odigrana utakmica s rezultatom ima ishod", () => {
+    expect(ishodUtakmice(utakmica(SENIORI, { liveStatus: "RUNNING" }), 1)).toBeNull();
+    expect(ishodUtakmice(utakmica(SENIORI, { score: { home: {}, away: {} } } as Partial<Match>), 1)).toBeNull();
+    expect(ishodUtakmice(utakmica(SENIORI), 77)).toBeNull();
+  });
+});
+
+describe("naslov, opis i JSON-LD", () => {
+  it("naslov i opis nose ključni pojam kategorije", () => {
+    expect(metaRasporeda(null, "Sezona 2026./27.")).toEqual({
+      title: "Utakmice — raspored i rezultati",
+      description: "Raspored i rezultati svih kategorija NK Vrapče, od seniora do limača. Sezona 2026./27.",
+      canonical: "/utakmice",
+    });
+    expect(metaRasporeda({ slug: "juniori", naziv: "Juniori" }, null)).toEqual({
+      title: "Juniori — raspored i rezultati",
+      description: "Raspored i rezultati juniora NK Vrapče: datum, satnica, igralište i ishod svake utakmice.",
+      canonical: "/utakmice/juniori",
+    });
+  });
+
+  it("mrvice do kategorije i popis stranica utakmica koje HNS dopušta", () => {
+    const m = utakmica(JUNIORI, { id: 114648775 });
+    const skrivena = utakmica(JUNIORI, { id: 5, allowDetail: false });
+    const [mrvice, popis] = rasporedJsonLd({
+      kategorija: { slug: "juniori", naziv: "Juniori" },
+      utakmice: [m, skrivena],
+      baseUrl: "https://nk-vrapce.hr/",
+    });
+
+    expect(mrvice).toEqual({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Početna", item: "https://nk-vrapce.hr/" },
+        { "@type": "ListItem", position: 2, name: "Utakmice", item: "https://nk-vrapce.hr/utakmice" },
+        { "@type": "ListItem", position: 3, name: "Juniori", item: "https://nk-vrapce.hr/utakmice/juniori" },
+      ],
+    });
+    expect(popis).toEqual({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          url: "https://nk-vrapce.hr/utakmice/vrapce-tresnjevka-2026-12-06-114648775",
+        },
+      ],
+    });
+  });
+
+  it("bez kategorije mrvice završavaju na Utakmicama", () => {
+    const [mrvice] = rasporedJsonLd({ kategorija: null, utakmice: [], baseUrl: "https://nk-vrapce.hr" });
+
+    expect(mrvice.itemListElement.map((i) => i.name)).toEqual(["Početna", "Utakmice"]);
+  });
+});
