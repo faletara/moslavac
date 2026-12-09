@@ -1,18 +1,28 @@
 import "server-only";
 import type {
+  HnsMatch,
   HnsPaginatedResultsTeamPlayer,
   HnsPlayerCompetitionStats,
   HnsTeamPlayer,
   Player,
+  PlayerAppearance,
+  PlayerCompetitionRecord,
   PlayerCompetitionStats,
   PlayerSearchResult,
 } from "@/types/hns";
 import {
   adaptPlayer,
+  adaptPlayerAppearance,
+  adaptPlayerCompetitionRecord,
   adaptPlayerCompetitionStats,
   adaptPlayerSearchResult,
 } from "./adapters";
-import { hnsList, hnsResource } from "./fetchResource";
+import {
+  hnsList,
+  hnsListResult,
+  hnsPagedListResult,
+  hnsResource,
+} from "./fetchResource";
 import type { HnsCacheOptions } from "./fetchResource";
 
 const PLAYER_TTL = 3600;
@@ -82,6 +92,43 @@ export async function fetchPlayerStats(
     ) ?? null;
 
   return stat ? adaptPlayerCompetitionStats(stat) : null;
+}
+
+/**
+ * Igračeva statistika u svim natjecanjima za naš klub, svih sezona i
+ * kategorija, jedan zapis po natjecanju. Natjecanja se uparuju po
+ * `competition.id`: naziv se razlikuje od onog u listi natjecanja.
+ * `ok: false` znači da dohvat nije uspio.
+ */
+export async function fetchPlayerCompetitionRecordsResult(
+  params: { personId: number } & HnsCacheOptions,
+): Promise<{ records: PlayerCompetitionRecord[]; ok: boolean }> {
+  const { data, ok } = await hnsListResult<HnsPlayerCompetitionStats>({
+    path: (teamId) => `/api/live/player/${params.personId}/stats/${teamId}`,
+    tag: `player-${params.personId}-stats`,
+    revalidate: params.revalidate ?? PLAYER_TTL,
+  });
+
+  return { records: data.map(adaptPlayerCompetitionRecord), ok };
+}
+
+const APPEARANCES_PAGE_SIZE = 100;
+
+/**
+ * Svi nastupi igrača za naš klub, najnoviji prvi, kroz sve stranice od prve.
+ * `ok: false` znači da dohvat nije uspio.
+ */
+export async function fetchPlayerAppearancesResult(
+  params: { personId: number } & HnsCacheOptions,
+): Promise<{ appearances: PlayerAppearance[]; ok: boolean }> {
+  const { data, ok } = await hnsPagedListResult<HnsMatch>({
+    path: (teamId) => `/api/live/player/${params.personId}/matches/paginated/${teamId}`,
+    tag: `player-${params.personId}-matches`,
+    revalidate: params.revalidate ?? PLAYER_TTL,
+    pageSize: APPEARANCES_PAGE_SIZE,
+  });
+
+  return { appearances: data.map(adaptPlayerAppearance), ok };
 }
 
 export async function searchPlayers(

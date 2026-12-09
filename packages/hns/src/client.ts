@@ -61,12 +61,32 @@ export async function getSeniorCompetitionFilter(): Promise<string | null> {
 	return (await getTenant()).hns.seniorCompetitionFilter ?? null;
 }
 
-export function currentSeasonTag(): string {
+function currentSeasonStartYear(): number {
 	const now = new Date();
 	const year = now.getFullYear();
 	const month = now.getMonth() + 1;
-	const startYear = month >= 8 ? year : year - 1;
+
+	return month >= 8 ? year : year - 1;
+}
+
+export function currentSeasonTag(): string {
+	const startYear = currentSeasonStartYear();
 	const pad = (n: number) => String(n % 100).padStart(2, "0");
 
 	return `${pad(startYear)}/${pad(startYear + 1)}`;
+}
+
+/**
+ * Nosi li naziv natjecanja tekuću sezonu. HNS je piše na više načina:
+ * "26/27", "26./27." i "2026./2027.".
+ */
+export function isCurrentSeasonName(name: string): boolean {
+	const m = name.match(/(\d{4}|\d{2})\.?\/(\d{4}|\d{2})\.?/);
+
+	if (!m) return false;
+
+	const start = Number(m[1]) % 100;
+	const end = Number(m[2]) % 100;
+
+	return (start + 1) % 100 === end && start === currentSeasonStartYear() % 100;
 }

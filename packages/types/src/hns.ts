@@ -348,3 +348,59 @@ export interface CompetitionPlayerStat {
   value: number;
   team: Team | null;
 }
+
+/**
+ * Igračeva statistika u jednom natjecanju, za profil igrača. Za razliku od
+ * `PlayerCompetitionStats`, polje koje HNS ne šalje ostaje `null`, nikad 0:
+ * minuta nema u ZNL natjecanjima mlađih kategorija, a asistencija u statistici
+ * igrača zasad nema nigdje.
+ */
+export interface PlayerCompetitionRecord {
+  competition: Competition | null;
+  matchesPlayed: number;
+  fullMatchesPlayed: number;
+  minutesPlayed: number | null;
+  goals: number;
+  assists: number | null;
+  penalties: number;
+  ownGoals: number;
+  yellowCards: number;
+  redCards: number;
+  captain: number;
+}
+
+/**
+ * Jedan nastup igrača. `match.teamSide` i `match.teamResult` su iz perspektive
+ * igračeve momčadi. Minute i asistencije su `null` kad ih HNS ne šalje.
+ */
+export interface PlayerAppearance {
+  match: Match;
+  minutesPlayed: number | null;
+  goals: number;
+  assists: number | null;
+  penalties: number;
+  ownGoals: number;
+  yellowCard: boolean;
+  secondYellow: boolean;
+  redCard: boolean;
+}
+
+/** Zbroj odigranih međusobnih utakmica iz perspektive našeg kluba. */
+export interface HeadToHeadSummary {
+  played: number;
+  wins: number;
+  draws: number;
+  losses: number;
+  goalsFor: number;
+  goalsAgainst: number;
+}
+
+/**
+ * HNS H2H za jednu utakmicu: susreti istih klubova u istoj dobnoj kategoriji,
+ * najnoviji prvi. `teamSide` i `teamResult` svake utakmice su iz perspektive
+ * našeg kluba. Za odigranu utakmicu popis uključuje i nju samu.
+ */
+export interface HeadToHead {
+  matches: Match[];
+  summary: HeadToHeadSummary;
+}

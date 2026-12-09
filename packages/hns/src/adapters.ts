@@ -33,6 +33,8 @@ import type {
   MatchScoreSide,
   MatchSide,
   Player,
+  PlayerAppearance,
+  PlayerCompetitionRecord,
   PlayerCompetitionStats,
   PlayerSearchResult,
   Team,
@@ -470,6 +472,40 @@ export function adaptPlayerCompetitionStats(
     redCards: numberOrZero(raw.redCards),
     captain: numberOrZero(raw.captain),
     allowDetail: raw.allowDetail !== false,
+  };
+}
+
+export function adaptPlayerCompetitionRecord(
+  raw: HnsPlayerCompetitionStats,
+): PlayerCompetitionRecord {
+  return {
+    competition: adaptCompetition(raw.competition),
+    matchesPlayed: numberOrZero(raw.matchesPlayed),
+    fullMatchesPlayed: numberOrZero(raw.fullMatchesPlayed),
+    minutesPlayed: nullableNumber(raw.minutesPlayed),
+    goals: numberOrZero(raw.goals),
+    assists: nullableNumber(raw.assists),
+    penalties: numberOrZero(raw.penalties),
+    ownGoals: numberOrZero(raw.ownGoals),
+    yellowCards: numberOrZero(raw.yellowCards),
+    redCards: numberOrZero(raw.redCards),
+    captain: numberOrZero(raw.captain),
+  };
+}
+
+export function adaptPlayerAppearance(raw: HnsMatch): PlayerAppearance {
+  const stats = raw.playerMatchStats;
+
+  return {
+    match: adaptMatch(raw),
+    minutesPlayed: nullableNumber(stats?.minutesPlayed),
+    goals: numberOrZero(stats?.goals),
+    assists: nullableNumber(stats?.assists),
+    penalties: numberOrZero(stats?.penalties),
+    ownGoals: numberOrZero(stats?.ownGoals),
+    yellowCard: bool(stats?.singleYellow),
+    secondYellow: bool(stats?.secondYellow),
+    redCard: bool(stats?.red),
   };
 }
 
