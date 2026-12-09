@@ -1,27 +1,29 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import type { Sekcija } from "@/lib/home";
+import { jeTrenutna, type Poveznica } from "@/lib/navigacija";
 import Crte from "./Crte";
-import { glavnaNavigacija, hrefSidra } from "./nav";
 
 type Izbornik = (typeof import("./MobileMenu"))["default"];
 
 /**
- * Zalijepljeno zaglavlje: grb s imenom i navigacija po sekcijama. Na vrhu
- * početne prozirno je i leži na heroju, nakon skrola postaje svijetla traka. Ispod 1181 px ostaje grb i izbornik.
+ * Zalijepljeno zaglavlje: grb s imenom (poveznica na početnu) i navigacija.
+ * Na vrhu početne prozirno je i leži na heroju, nakon skrola postaje svijetla
+ * traka. Ispod 1024 px ostaje grb s imenom i gumb mobilnog izbornika.
  * Nakon prvih 600 px skrije se dok se skrola prema dolje i vrati čim se
  * krene gore (osim uz smanjen pokret); skrol prati ScrollTrigger, ne vlastiti
- * `scroll` listener. Poveznica sekcije koja je na sredini
- * ekrana dobije tanku crtu.
+ * `scroll` listener. Trenutna stranica ima `aria-current="page"`; na početnoj
+ * sidro sekcije koja je na sredini ekrana dobije `aria-current="location"`.
  */
-export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
+export default function Header({ poveznice }: { poveznice: Poveznica[] }) {
   const [skrolano, setSkrolano] = useState(false);
   const [skriveno, setSkriveno] = useState(false);
-  const [aktivno, setAktivno] = useState<string | null>(null);
-  const naPocetnoj = usePathname() === "/";
+  const [sekcija, setSekcija] = useState<string | null>(null);
+  const putanja = usePathname();
+  const naPocetnoj = putanja === "/";
   const [izbornik, setIzbornik] = useState<{ Drawer: Izbornik; otvoren: boolean } | null>(null);
   const kliknuto = useRef(false);
 
@@ -52,7 +54,9 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
             const y = st.scroll();
 
             setSkrolano(y > 8);
+
             if (!tiho && y > 600 && st.direction === 1) setSkriveno(true);
+
             if (st.direction === -1) setSkriveno(false);
           },
           // Stranica otvorena usred skrola (povratak, sidro): rub zaglavlja odmah.
@@ -68,17 +72,22 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
   }, []);
 
   useEffect(() => {
+    if (!naPocetnoj) return;
+
     const promatrac = new IntersectionObserver(
       (unosi) => {
-        for (const u of unosi) if (u.isIntersecting) setAktivno(`#${u.target.id}`);
+        for (const u of unosi) if (u.isIntersecting) setSekcija(`/#${u.target.id}`);
       },
       { rootMargin: "-45% 0px -50% 0px" },
     );
 
     document.querySelectorAll("main section[id]").forEach((s) => promatrac.observe(s));
 
-    return () => promatrac.disconnect();
-  }, []);
+    return () => {
+      promatrac.disconnect();
+      setSekcija(null);
+    };
+  }, [naPocetnoj]);
 
   const klase = ["zaglavlje", skrolano && "je-skrolano", skriveno && "je-skriveno"]
     .filter(Boolean)
@@ -86,29 +95,50 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
 
   return (
     <header className={klase} id="vrh">
-      <a className="zaglavlje__grb" href="#vrh" aria-label="NK Vrapče, na vrh stranice">
+      <Link
+        className="zaglavlje__grb"
+        href="/"
+        prefetch={false}
+        aria-label="NK Vrapče, početna"
+        aria-current={naPocetnoj ? "page" : undefined}
+      >
         <Image src="/grb-128.webp" alt="" width={128} height={130} sizes="44px" />
         <span className="zaglavlje__ime">
           NK Vrapče<small>od 1938.</small>
         </span>
-      </a>
+      </Link>
       <nav className="zaglavlje__nav" aria-label="Glavna navigacija">
         <ul>
-          {glavnaNavigacija(sekcije).map((link) => (
-            <li key={link.href}>
-              <a
-                href={hrefSidra(link.href, naPocetnoj)}
-                className={aktivno === link.href ? "je-aktivno" : undefined}
-                aria-current={aktivno === link.href ? "location" : undefined}
-              >
-                {link.label}
-              </a>
-            </li>
-          ))}
+          {poveznice.map((p) => {
+            const trenutna = jeTrenutna(p.href, putanja);
+            const uVidu = naPocetnoj && sekcija === p.href;
+            const aktivno = trenutna || uVidu;
+
+            return (
+              <li key={p.href}>
+                {p.vrsta === "vanjska" ? (
+                  <a href={p.href} target="_blank" rel="noopener" className="zaglavlje__vanjska">
+                    {p.label}
+                    <span aria-hidden> ↗</span>
+                    <span className="sr-only"> (otvara se u novoj kartici)</span>
+                  </a>
+                ) : (
+                  <Link
+                    href={p.href}
+                    prefetch={false}
+                    className={aktivno ? "je-aktivno" : undefined}
+                    aria-current={trenutna ? "page" : uVidu ? "location" : undefined}
+                  >
+                    {p.kratko ?? p.label}
+                  </Link>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </nav>
       {izbornik ? (
-        <izbornik.Drawer sekcije={sekcije} otvoren={izbornik.otvoren} />
+        <izbornik.Drawer poveznice={poveznice} otvoren={izbornik.otvoren} />
       ) : (
         <button
           type="button"

@@ -172,18 +172,26 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) {
 .zaglavlje__ime small { font: 700 .66rem/1.4 var(--tekst); letter-spacing: .12em; color: var(--kralj); }
 body:has(.uvod--b) .zaglavlje:not(.je-skrolano) .zaglavlje__ime small { color: var(--zlato); }
 .zaglavlje__nav { margin-left: auto; }
-.zaglavlje__nav ul { display: flex; gap: 6px; }
-/* aktivna sekcija i hover: tanka crta ispod riječi (kraljevsko plava, na heroju zlatna) */
+.zaglavlje__nav ul { display: flex; gap: 2px; }
+/* hover, sekcija u vidu i trenutna stranica: crta ispod riječi (kraljevsko plava, na tamnom zlatna) */
 .zaglavlje__nav a {
   --crtica: var(--kralj);
   display: block; padding: 10px 12px; font-weight: 600; font-size: .95rem; text-decoration: none;
-  color: inherit; opacity: .78;
+  color: inherit; opacity: .78; white-space: nowrap;
   background: linear-gradient(var(--crtica), var(--crtica)) no-repeat 50% calc(100% - 4px) / 0 2px;
   transition: opacity .2s, background-size .25s cubic-bezier(.2,.8,.2,1);
 }
 body:has(.uvod--b) .zaglavlje:not(.je-skrolano) .zaglavlje__nav a { --crtica: var(--zlato); }
 body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: var(--zlato); }
 .zaglavlje__nav a:hover, .zaglavlje__nav a.je-aktivno { opacity: 1; background-size: calc(100% - 24px) 2px; }
+.zaglavlje__nav a[aria-current="page"] { font-weight: 700; background-size: calc(100% - 24px) 3px; }
+.zaglavlje__nav .zaglavlje__vanjska span[aria-hidden] { font-size: .8em; }
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .zaglavlje__nav a { padding-inline: 8px; font-size: .9rem; }
+  .zaglavlje__nav a:hover, .zaglavlje__nav a.je-aktivno, .zaglavlje__nav a[aria-current="page"] { background-size: calc(100% - 16px) 2px; }
+  .zaglavlje__nav a[aria-current="page"] { background-size: calc(100% - 16px) 3px; }
+}
+
 /* samo hamburger: kvadrat 44 px, ime gumba nosi aria-label */
 .zaglavlje__izbornik {
   display: none; margin-left: auto; align-items: center; justify-content: center;
@@ -194,7 +202,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 .zaglavlje__crte i { display: block; height: 2px; background: currentColor; transition: transform .3s; }
 .zaglavlje__izbornik[data-otvoreno] .zaglavlje__crte i:first-child { transform: translateY(3.5px) rotate(45deg); }
 .zaglavlje__izbornik[data-otvoreno] .zaglavlje__crte i:last-child { transform: translateY(-3.5px) rotate(-45deg); }
-@media (max-width: 1180px) {
+@media (max-width: 1023.98px) {
   .zaglavlje__nav { display: none; }
   .zaglavlje__izbornik { display: inline-flex; }
 }
@@ -217,7 +225,15 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
   font: 700 clamp(2.1rem, 9vw, 3.6rem)/1 var(--disp); text-transform: uppercase;
   border-bottom: 1px solid rgba(244,243,238,.12);
 }
-.izbornik ol a:hover { color: var(--zlato); }
+.izbornik ol a:hover, .izbornik a[aria-current="page"] { color: var(--zlato); }
+.izbornik ol a[aria-current="page"]::after { content: ""; width: .32em; height: .32em; background: var(--zlato); align-self: center; }
+/* sekcije početne i trgovina: manja slova ispod pravih stranica */
+.izbornik__ostalo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; margin-top: 24px; }
+.izbornik__ostalo a {
+  display: flex; align-items: center; gap: 6px; min-height: 48px; padding-block: 8px;
+  font-weight: 700; font-size: 1.05rem; border-bottom: 1px solid rgba(244,243,238,.12);
+}
+.izbornik__ostalo a:hover { color: var(--zlato); }
 .izbornik__dno { margin-top: 24px; color: rgba(244,243,238,.75); }
 .izbornik__dno a { color: var(--zlato); }
 .izbornik__pozadina { background: rgba(11, 24, 70, .6); }

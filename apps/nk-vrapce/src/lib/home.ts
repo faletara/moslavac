@@ -1,6 +1,5 @@
 import "server-only";
 import { cache } from "react";
-import { ONE_DAY_TTL } from "@/lib/helpers/cacheTtl";
 import { computeSeasonStats, type SeasonStats } from "@/lib/helpers/seasonStats";
 import { getHnsTeamId, getSeniorCompetitionFilter } from "@/lib/hns/client";
 import { fetchAllCompetitions, fetchCompetitionMatches } from "@/lib/hns/competitions";
@@ -118,7 +117,6 @@ async function prikazSezone(
   natjecanja: Competition[],
   filter: string | null,
   ourTeamId: number,
-  revalidate?: number,
 ): Promise<PrikazSezone | null> {
   // Dvije najnovije sezone: nova se prikazuje od prvog odigranog kola, do tada prošla.
   const kandidati = await Promise.all(
@@ -126,7 +124,7 @@ async function prikazSezone(
       .slice(0, 2)
       .map(async (k) => {
         const stats = computeSeasonStats(
-          await fetchCompetitionMatches({ competitionId: k.natjecanje.id, revalidate }),
+          await fetchCompetitionMatches({ competitionId: k.natjecanje.id }),
           ourTeamId,
         );
 
@@ -137,7 +135,7 @@ async function prikazSezone(
 
   if (!odabrana) return null;
 
-  const tablica = await fetchTeamStandings({ competitionId: odabrana.natjecanje.id, revalidate });
+  const tablica = await fetchTeamStandings({ competitionId: odabrana.natjecanje.id });
 
   return {
     liga: competitionLabel(odabrana.natjecanje.name).competition,
@@ -149,20 +147,17 @@ async function prikazSezone(
   };
 }
 
-/**
- * Podaci zajednički početnoj i navigaciji. `revalidate` nadjačava zadane TTL-ove
- * fetchera; bez njega vrijede zadani (utakmice 60 s, tablica 180 s).
- */
-async function ucitajOsnovu(revalidate?: number) {
+/** Osnovni podaci početne, sa zadanim TTL-ovima fetchera (utakmice 60 s, tablica 180 s). */
+async function ucitajOsnovu() {
   const teamId = await bezGreske("HNS id kluba", getHnsTeamId(), "");
   const ourTeamId = Number(teamId);
 
   const [sveUtakmice, svaNatjecanja, filter, news, shop, roster] = await Promise.all([
-    teamId ? fetchAllMatches({ revalidate }) : Promise.resolve([]),
-    teamId ? fetchAllCompetitions({ revalidate }) : Promise.resolve([]),
+    teamId ? fetchAllMatches() : Promise.resolve([]),
+    teamId ? fetchAllCompetitions() : Promise.resolve([]),
     bezGreske("Filtar lige seniora", getSeniorCompetitionFilter(), null),
     bezGreske("Novosti", fetchNewsPaginated({ page: 1, size: NEWS_SHOWN }).then((n) => n.content), []),
-    fetchShop(revalidate),
+    fetchShop(),
     bezGreske("Momčad iz CMS-a", fetchRoster(), []),
   ]);
 
@@ -208,22 +203,3 @@ async function ucitaj(): Promise<HomeData> {
 
 /** Podaci početne, jednom po zahtjevu (metapodaci i stranica). */
 export const getHomeData = cache(ucitaj);
-
-/**
- * Sekcije za navigaciju u root layoutu. Layout dijeli rok renderiranja sa svim
- * rutama, a Next uzima najkraći rok na ruti, pa ovdje svi pozivi traju dan:
- * kratki TTL početne vratio bi statične stranice (utakmice) na renderiranje
- * svakih 30–60 s (ADR 0003). Navigacija zato kasni za početnom do jednog dana.
- */
-export const getNavSekcije = cache(async (): Promise<Sekcija[]> => {
-  const nowMs = Date.now();
-  const { teamId, ourTeamId, sveUtakmice, svaNatjecanja, filter, news, shop, roster } = await ucitajOsnovu(ONE_DAY_TTL);
-
-  const sezona = teamId
-    ? await prikazSezone(svaNatjecanjaS(svaNatjecanja, sveUtakmice), filter, ourTeamId, ONE_DAY_TTL)
-    : null;
-
-  return [
-    ...sekcije({ sezona, raspored: odaberiRaspored(sveUtakmice, nowMs), igraci: igraci(roster), news, shop }),
-  ];
-});

@@ -9,30 +9,51 @@ import {
   DrawerTrigger,
 } from "@ui-sdk/react/drawer";
 import Image from "next/image";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { KLUB } from "@/lib/club";
-import type { Sekcija } from "@/lib/home";
+import { jeTrenutna, type Poveznica } from "@/lib/navigacija";
 import Crte from "./Crte";
-import { hrefSidra, izbornik } from "./nav";
+
+function sModifikatorom(event: MouseEvent): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey;
+}
 
 /**
- * Izbornik ispod 1181 px: UI SDK Drawer s gornjeg ruba preko cijelog ekrana,
- * sa sekcijama u verzalu. Drži fokus u sebi, zatvara se Escapeom i
- * vraća fokus na gumb. Poveznica prvo zatvori izbornik, a skok na sidro
- * slijedi kad se drawer zatvori, da zaključano skrolanje ne poništi skok.
+ * Izbornik ispod 1024 px: UI SDK Drawer s gornjeg ruba preko cijelog ekrana.
+ * Prave stranice su u verzalu, ispod njih manje sekcije početne i trgovina.
+ * Drži fokus u sebi, zatvara se Escapeom i vraća fokus na gumb. Trenutna
+ * stranica je zlatna i nosi `aria-current="page"`.
+ * Na početnoj sidro prvo zatvori izbornik, a skok slijedi kad se drawer
+ * zatvori, da zaključano skrolanje ne poništi skok. Poveznica na stranicu
+ * navigira odmah i zatvori izbornik.
  * Zaglavlje ga učita poslije hidratacije; `otvoren` je klik na gumb prije toga.
  */
 export default function MobileMenu({
-  sekcije,
+  poveznice,
   otvoren = false,
 }: {
-  sekcije: Sekcija[];
+  poveznice: Poveznica[];
   otvoren?: boolean;
 }) {
   const [open, setOpen] = useState(otvoren);
   const pendingHash = useRef<string | null>(null);
-  const naPocetnoj = usePathname() === "/";
+  const putanja = usePathname();
+  const naPocetnoj = putanja === "/";
+  const stranice = poveznice.filter((p) => p.vrsta === "stranica");
+  const ostalo = poveznice.filter((p) => p.vrsta !== "stranica");
+
+  function zatvori(event: MouseEvent, href: string) {
+    if (sModifikatorom(event)) return;
+
+    if (naPocetnoj && href.startsWith("/#")) {
+      event.preventDefault();
+      pendingHash.current = href.slice(1);
+    }
+
+    setOpen(false);
+  }
 
   return (
     <Drawer
@@ -42,6 +63,7 @@ export default function MobileMenu({
       preventEdgeSwipe
       onOpenChangeComplete={(isOpen) => {
         if (isOpen || !pendingHash.current) return;
+
         document.querySelector(pendingHash.current)?.scrollIntoView();
         history.replaceState(null, "", pendingHash.current);
         pendingHash.current = null;
@@ -66,23 +88,35 @@ export default function MobileMenu({
         <div className="izbornik__tijelo">
           <nav aria-label="Mobilna navigacija">
             <ol>
-              {izbornik(sekcije).map((link) => (
-                <li key={link.href}>
-                  <a
-                    href={hrefSidra(link.href, naPocetnoj)}
-                    onClick={(event) => {
-                      // Izvan početne poveznica normalno vodi na početnu.
-                      if (!naPocetnoj) return;
-                      event.preventDefault();
-                      pendingHash.current = link.href;
-                      setOpen(false);
-                    }}
+              {stranice.map((p) => (
+                <li key={p.href}>
+                  <Link
+                    href={p.href}
+                    prefetch={false}
+                    aria-current={jeTrenutna(p.href, putanja) ? "page" : undefined}
+                    onClick={(event) => zatvori(event, p.href)}
                   >
-                    {link.label}
-                  </a>
+                    {p.label}
+                  </Link>
                 </li>
               ))}
             </ol>
+            <ul className="izbornik__ostalo">
+              {ostalo.map((p) => (
+                <li key={p.href}>
+                  {p.vrsta === "vanjska" ? (
+                    <a href={p.href} target="_blank" rel="noopener">
+                      {p.label} <span aria-hidden>↗</span>
+                      <span className="sr-only"> (otvara se u novoj kartici)</span>
+                    </a>
+                  ) : (
+                    <Link href={p.href} prefetch={false} onClick={(event) => zatvori(event, p.href)}>
+                      {p.label}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
           </nav>
           <p className="izbornik__dno">
             {KLUB.adresa} · <a href={KLUB.mobitel.href}>{KLUB.mobitel.label}</a>

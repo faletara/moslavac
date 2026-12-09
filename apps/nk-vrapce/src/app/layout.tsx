@@ -5,9 +5,9 @@ import Header from "@/components/layout/Header";
 import Pokret from "@/components/pokret/Pokret";
 import Uvod from "@/components/pokret/Uvod";
 import PredUcitaj from "@/components/sdk/PredUcitaj";
-import { getNavSekcije } from "@/lib/home";
 import ClubRootShell from "@/lib/app-shell/shell/ClubRootShell";
 import { clubMetadataRoute } from "@/lib/app-shell/shell/clubRoutes";
+import { navigacijaKluba } from "@/lib/navigacijaKluba";
 import { BASE_URL } from "@/lib/siteUrl";
 
 /*
@@ -68,8 +68,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Navigacija nudi samo sekcije koje početna prikazuje, iz podataka s dnevnim TTL-om (ADR 0003).
-  const sekcije = await getNavSekcije();
+  const poveznice = await navigacijaKluba();
 
   return (
     <ClubRootShell
@@ -82,9 +81,9 @@ export default async function RootLayout({
       <a className="preskoci" href="#sadrzaj">
         Preskoči na sadržaj
       </a>
-      <Header sekcije={sekcije} />
+      <Header poveznice={poveznice} />
       <main id="sadrzaj">{children}</main>
-      <Footer sekcije={sekcije} />
+      <Footer poveznice={poveznice} />
       <Pokret />
       <PredUcitaj />
     </ClubRootShell>
