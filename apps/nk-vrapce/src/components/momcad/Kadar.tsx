@@ -2,45 +2,56 @@ import Image from "next/image";
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
 import "@/components/natjecanje/natjecanje.css";
-import { formatDanKratko, formatKickoff, formatRound, imaSatnicu, shortTeamName } from "@/lib/format";
+import { Pilula } from "@/components/natjecanje/Sekcije";
+import { LegendaForme } from "@/components/zajednicko/Forma";
+import Mrvice from "@/components/zajednicko/Mrvice";
+import TaboviKategorija from "@/components/zajednicko/TaboviKategorija";
+import {
+  dodatakRezultata,
+  formatDanKratko,
+  formatKickoff,
+  formatRound,
+  imaSatnicu,
+  shortTeamName,
+} from "@/lib/format";
 import { pluralForm } from "@/lib/helpers/plural";
 import { calledOffLabel, isFinished } from "@/lib/hns/matchStatus";
 import { putanjaKadra, type ClanKadra, type KategorijaKadra } from "@/lib/kadar";
-import { jeKup, nazivNatjecanja, putanjaNatjecanja } from "@/lib/natjecanje";
+import { jeKup, nasIshod, nazivNatjecanja, putanjaNatjecanja } from "@/lib/natjecanje";
 import { putanjaRasporeda } from "@/lib/raspored";
 import { oznakaSezone } from "@/lib/sezona";
 import type { PodaciKadra } from "@/lib/stranicaMomcadi";
 import { putanjaUtakmice } from "@/lib/utakmica";
 import type { Match } from "@/types/hns";
 import "./kadar.css";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 const IGRAC = { one: "igrač", few: "igrača", many: "igrača" };
 
-/** Sticky čipovi kategorija; svaka kategorija je svoja stranica. */
+/** Sticky birač kategorija, isti kao na Utakmicama; svaka kategorija je svoja stranica. */
 function Kategorije({ kategorije, aktivna }: { kategorije: KategorijaKadra[]; aktivna: string }) {
   if (kategorije.length < 2) return null;
 
   return (
-    <nav className="kdr-cipovi" aria-label="Kategorije">
-      <ul className="omot kdr-cipovi__popis">
-        {kategorije.map((k) => (
-          <li key={k.slug}>
-            <Link href={putanjaKadra(k)} className="kdr-cip" aria-current={k.slug === aktivna ? "page" : undefined} prefetch={false}>
-              {k.naziv}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <TaboviKategorija
+      aktivna={aktivna}
+      stavke={kategorije.map((k) => ({ kljuc: k.slug, naziv: k.naziv, href: putanjaKadra(k) }))}
+    />
   );
 }
 
-function Brojka({ naziv, vrijednost }: { naziv: string; vrijednost: number | null }) {
+function Brojka({ naziv, kratko, vrijednost }: { naziv: string; kratko: string; vrijednost: number | null }) {
   return (
     <div className={`kdr-brojka${vrijednost == null ? " kdr-brojka--nema" : ""}`}>
-      <dt>{naziv}</dt>
+      <dt>
+        <span className="kdr-brojka__puno">{naziv}</span>
+        {/* uska kartica na mobitelu: kratica, puni naziv ostaje čitaču ekrana */}
+        <span className="kdr-brojka__kratko" aria-hidden>
+          {kratko}
+        </span>
+      </dt>
       <dd>
-        {vrijednost ?? (
+        {vrijednost?.toLocaleString("hr") ?? (
           <>
             <span aria-hidden>–</span>
             <span className="sr">nije poznato</span>
@@ -53,7 +64,7 @@ function Brojka({ naziv, vrijednost }: { naziv: string; vrijednost: number | nul
 
 /**
  * Kartica St. Paulija: ime gore lijevo, broj gore desno, fotka ili inicijali,
- * tri brojke lige i "Profil". Kad je liga igrača drukčija od lige kategorije
+ * tri brojke lige; cijela kartica vodi na profil. Kad je liga igrača drukčija od lige kategorije
  * (druga liga godišta, samo kup), kartica je imenuje.
  */
 function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
@@ -66,15 +77,13 @@ function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
         <h3 className="kdr-kartica__ime">
           <span>{c.ime}</span> <b>{c.prezime}</b>
         </h3>
-        {(c.broj != null || c.pozicija) && (
+        {/* pozicija je naslov skupine u kojoj kartica stoji, pa se na kartici ne ponavlja */}
+        {c.broj != null && (
           <p className="kdr-kartica__broj">
-            {c.broj != null && (
-              <b>
-                <span className="sr">Broj </span>
-                {c.broj}
-              </b>
-            )}
-            {c.pozicija && <span>{c.pozicija}</span>}
+            <b>
+              <span className="sr">Broj </span>
+              {c.broj}
+            </b>
           </p>
         )}
       </div>
@@ -94,15 +103,10 @@ function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
       </div>
       {svoja && <p className="kdr-kartica__liga">{svoja}</p>}
       <dl className="kdr-kartica__brojke">
-        <Brojka naziv="Nastupi" vrijednost={b?.nastupi ?? null} />
-        <Brojka naziv="Golovi" vrijednost={b?.golovi ?? null} />
-        <Brojka naziv="Minute" vrijednost={b?.minute ?? null} />
+        <Brojka naziv="Nastupi" kratko="Nast." vrijednost={b?.nastupi ?? null} />
+        <Brojka naziv="Golovi" kratko="Gol." vrijednost={b?.golovi ?? null} />
+        <Brojka naziv="Minute" kratko="Min." vrijednost={b?.minute ?? null} />
       </dl>
-      {c.putanja && (
-        <span className="kdr-kartica__profil" aria-hidden>
-          Profil <span>→</span>
-        </span>
-      )}
     </>
   );
 
@@ -143,6 +147,8 @@ function Utakmica({ m, oznaka, ourTeamId }: { m: Match; oznaka: string; ourTeamI
   const ms = m.kickoffAtUtcMs;
   const { home, away } = m.score;
   const igrano = isFinished(m) && home.current != null && away.current != null;
+  const dodatak = igrano ? dodatakRezultata(m.score) : null;
+  const ishod = nasIshod(m, ourTeamId);
   const otkazano = calledOffLabel(m);
   const kolo = formatRound(m.round);
   const tim = (t: Match["homeTeam"]) => (
@@ -166,6 +172,7 @@ function Utakmica({ m, oznaka, ourTeamId }: { m: Match; oznaka: string; ourTeamI
               {home.current}
               <i>:</i>
               {away.current}
+              {dodatak && <small className="kdr-utakmica__dodatak"><Dodatak tekst={dodatak} /></small>}
             </>
           ) : (
             (otkazano ?? (ms != null && imaSatnicu(ms) ? formatKickoff(ms) : "–:–"))
@@ -173,7 +180,10 @@ function Utakmica({ m, oznaka, ourTeamId }: { m: Match; oznaka: string; ourTeamI
         </span>
         {tim(m.awayTeam)}
       </span>
-      <span className="kdr-utakmica__dan">{ms != null ? formatDanKratko(ms) : "Termin nije objavljen"}</span>
+      <span className="kdr-utakmica__dno">
+        <span className="kdr-utakmica__dan">{ms != null ? formatDanKratko(ms) : "Termin nije objavljen"}</span>
+        {ishod && <Pilula ishod={ishod} />}
+      </span>
     </Link>
   );
 }
@@ -190,13 +200,15 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
       <header className="natj-heroj kdr-heroj">
         <div className="omot natj-heroj__omot">
           <div className="natj-heroj__glavno">
-            <p className="natj-heroj__vrh">
-              <Link href="/" className="natj-heroj__put" prefetch={false}>
-                Početna
-              </Link>
-              <span className="oznaka natj-heroj__kategorija">Momčad</span>
-              {oznakaS && <span className="natj-heroj__sezona">{oznakaS}</span>}
-            </p>
+            <Mrvice
+              stavke={[
+                { naziv: "Početna", href: "/" },
+                ...(kategorija.slug === "seniori"
+                  ? [{ naziv: "Momčad" }]
+                  : [{ naziv: "Momčad", href: "/momcad" }, { naziv: kategorija.naziv }]),
+              ]}
+            />
+            {oznakaS && <p className="natj-heroj__sezona mono">{oznakaS}</p>}
             <h1 className="natj-heroj__naslov kdr-heroj__naslov">
               <span className="sr">Momčad, </span>
               {kategorija.naziv}
@@ -270,10 +282,13 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
               </p>
             </div>
             {zadnja || sljedeca ? (
-              <div className="kdr-raspored__par">
-                {zadnja && <Utakmica m={zadnja} oznaka="Zadnja odigrana" ourTeamId={ourTeamId} />}
-                {sljedeca && <Utakmica m={sljedeca} oznaka="Sljedeća" ourTeamId={ourTeamId} />}
-              </div>
+              <>
+                <div className="kdr-raspored__par">
+                  {zadnja && <Utakmica m={zadnja} oznaka="Zadnja odigrana" ourTeamId={ourTeamId} />}
+                  {sljedeca && <Utakmica m={sljedeca} oznaka="Sljedeća" ourTeamId={ourTeamId} />}
+                </div>
+                {zadnja && <LegendaForme className="kdr-raspored__legenda" />}
+              </>
             ) : (
               <Prazno znak="–">
                 <p>HNS nije objavio raspored ove kategorije.</p>

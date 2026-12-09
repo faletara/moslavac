@@ -38,7 +38,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
       if (!model.kategorije.some((k) => k.slug === kategorija.slug)) return null;
 
       const sljedeca = model.sljedece[0] ?? null;
-      const naTablici = sljedeca ? null : await naTabliciKategorije(kategorija.slug).catch(() => null);
+      const naTablici = sljedeca ? null : ((await naTabliciKategorije(kategorija.slug).catch(() => []))[0] ?? null);
 
       return karticaKategorije({
         naziv: kategorija.naziv,

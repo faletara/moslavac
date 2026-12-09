@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
 import ImeIgraca from "@/components/igrac/ImeIgraca";
+import { Forma } from "@/components/zajednicko/Forma";
 import { pluralForm } from "@/lib/helpers/plural";
 import { calledOffLabel, isFinished } from "@/lib/hns/matchStatus";
-import { formatDanKratko, formatKickoff, imaSatnicu, ISHOD, shortTeamName } from "@/lib/format";
+import { dodatakRezultata, formatDanKratko, formatKickoff, imaSatnicu, ISHOD, shortTeamName } from "@/lib/format";
 import {
   bezStrijelaca,
   nasIshod,
@@ -12,6 +13,7 @@ import {
 } from "@/lib/natjecanje";
 import { putanjaUtakmice } from "@/lib/utakmica";
 import type { CompetitionPlayerStat, Match, MatchOutcome, Team, TeamRanking } from "@/types/hns";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 /* ---------- Zajedničko ---------- */
 
@@ -72,11 +74,8 @@ export function Tablica({
           ) : (
             <span className="natj-tablica__kolo">{prikaz.naslov}</span>
           )}
-          <span className="natj-tablica__tocka" aria-hidden>
-            {" "}
-            ·{" "}
-          </span>
-          <span className="natj-tablica__sezona">{prikaz.sezona}</span>
+          {/* sezona je već u heroju; naslov je nosi samo za čitač ekrana */}
+          <span className="sr">, {prikaz.sezona}</span>
         </h2>
 
         {prikaz.vrsta === "prazno" ? (
@@ -128,7 +127,7 @@ export function Tablica({
                       <th scope="row" className="lj-klub">
                         {mi ? (
                           <span className="lj-mi__klub">
-                            <Crest team={r.team} ourTeamId={ourTeamId} size={96} className="lj-mi__grb" />
+                            <Crest team={r.team} ourTeamId={ourTeamId} size={36} className="lj-mi__grb" />
                             <span className="lj-mi__ime">Vrapče</span>
                           </span>
                         ) : (
@@ -149,11 +148,7 @@ export function Tablica({
                       <td className="lj-bod">{r.points}</td>
                       {imaFormu && (
                         <td className="lj-forma lj-siroko">
-                          <span className="lj-forma__niz">
-                            {r.form.slice(-5).map((ishod, i) => (
-                              <Pilula key={i} ishod={ishod} className="natj-pilula--mala" />
-                            ))}
-                          </span>
+                          <Forma forma={r.form} className="lj-forma__niz" />
                         </td>
                       )}
                     </tr>
@@ -187,9 +182,9 @@ export function Tablica({
                 <div className="lj-siroko natj-legenda__forma">
                   <dt>Forma</dt>
                   <dd>
-                    <Pilula ishod="W" className="natj-pilula--mala" /> pobjeda
-                    <Pilula ishod="D" className="natj-pilula--mala" /> neriješeno
-                    <Pilula ishod="L" className="natj-pilula--mala" /> poraz, zadnjih pet utakmica
+                    <span className="mforma__k forma__k--P">P</span> pobjeda
+                    <span className="mforma__k forma__k--N">N</span> neriješeno
+                    <span className="mforma__k forma__k--I">I</span> poraz, zadnjih pet utakmica
                   </dd>
                 </div>
               )}
@@ -204,7 +199,7 @@ export function Tablica({
 /* ---------- Naše utakmice ---------- */
 
 /** Kolo kupa iz HNS oznake: "1/16F" je 1/16 finala, "F" finale, ostalo kako jest. */
-function koloKupa(round: string | null): { glavno: string; pod: string } {
+export function koloKupa(round: string | null): { glavno: string; pod: string } {
   const r = round?.trim() ?? "";
   const dio = r.match(/^(\d+\/\d+)\s*F$/iu);
 
@@ -220,16 +215,16 @@ function Termin({ m }: { m: Match }) {
   const otkazano = calledOffLabel(m);
 
   if (home.current != null && away.current != null && isFinished(m)) {
+    const dodatak = dodatakRezultata(m.score);
+
     return (
-      <span className="nu-rez">
-        {home.current}
-        <i>:</i>
-        {away.current}
-        {home.penalties != null && away.penalties != null && (
-          <small className="nu-rez__pen">
-            {home.penalties}:{away.penalties} <abbr title="nakon jedanaesteraca">jd.</abbr>
-          </small>
-        )}
+      <span className="nu-rez-omot">
+        <span className="nu-rez">
+          {home.current}
+          <i>:</i>
+          {away.current}
+        </span>
+        {dodatak && <small className="nu-rez__pen"><Dodatak tekst={dodatak} /></small>}
       </span>
     );
   }

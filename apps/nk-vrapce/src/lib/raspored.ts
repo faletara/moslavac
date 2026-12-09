@@ -2,7 +2,8 @@ import { slugify } from "@/lib/helpers/slug";
 import { isCalledOff, isFinished, isLive } from "@/lib/hns/matchStatus";
 import type { Competition, Match } from "@/types/hns";
 import type { BreadcrumbListJsonLd } from "@/types/jsonld";
-import { competitionLabel, zagrebDate, zagrebDayKey } from "./format";
+import { LIVE_WINDOW_BEFORE_MS } from "@/lib/hns/livePolling";
+import { competitionLabel, imaSatnicu, zagrebDate, zagrebDayKey } from "./format";
 import { jeKup } from "./natjecanje";
 import { aktivnaSezona, oznakaSezone, sezonaIzNaziva } from "./sezona";
 import { apsolutniUrl, mrvice } from "./seo";
@@ -96,8 +97,36 @@ export interface RasporedStranice {
   brojOdigranih: number;
   /** Odigrane su skraćene na zadnja dva mjeseca, pa stranica vodi na kategorije za sve rezultate. */
   skraceneOdigrane: boolean;
+  /** Na `/utakmice` raspored pokazuje prva dva mjeseca s utakmicama; ostatak je na stranicama kategorija. */
+  skraceneNadolazece: boolean;
   /** "Sezona 2026./27."; `null` kad nijedno natjecanje ne nosi sezonu. */
   sezona: string | null;
+  /** Utakmice čiji redak rezultat i minutu dohvaća s rute uživo (vidi `moguceUzivo`). */
+  uzivo: number[];
+}
+
+/** Koliko dugo CDN drži HTML rasporeda (`revalidate` stranica). */
+export const TRAJANJE_HTMLA_MS = 86_400_000;
+
+/** Kraj prozora uživo nakon početka, kao u `liveFetchPlan` (produžeci, kasni kraj). */
+const PROZOR_NAKON_MS = 3 * 60 * 60 * 1000;
+
+/**
+ * Utakmice koje mogu biti uživo dok je ovaj HTML na CDN-u (ADR 0003: stranica
+ * ostaje statična). Samo njihovi redci postaju otoci s `useLiveMatch`, koji
+ * rutu zove tek kad se prozor stvarno otvori. Bez satnice nema prozora.
+ */
+export function moguceUzivo(utakmice: Match[], nowMs: number, trajanjeMs = TRAJANJE_HTMLA_MS): number[] {
+  return utakmice.flatMap((m) => {
+    const ms = m.kickoffAtUtcMs;
+
+    if (m.id == null || ms == null || !imaSatnicu(ms) || isFinished(m) || isCalledOff(m)) return [];
+
+    const otvara = ms - LIVE_WINDOW_BEFORE_MS;
+    const zatvara = ms + PROZOR_NAKON_MS;
+
+    return otvara <= nowMs + trajanjeMs && zatvara >= nowMs ? [m.id] : [];
+  });
 }
 
 /** "2026-12" po zagrebačkom vremenu. */
@@ -165,6 +194,13 @@ export function rasporedStranice(
   const odigrane =
     kategorija == null ? odigraneSezone.filter((m) => m.kickoffAtUtcMs != null && kljucMjeseca(m.kickoffAtUtcMs) >= odMjeseca) : odigraneSezone;
   const nadolazece = redom.filter((m) => !jeOdigrana(m, danas));
+  // prva dva mjeseca s utakmicama, i preko zimske stanke
+  const mjeseci = [...new Set(nadolazece.flatMap((m) => (m.kickoffAtUtcMs == null ? [] : [kljucMjeseca(m.kickoffAtUtcMs)])))];
+  const doMjeseca = mjeseci[1] ?? mjeseci[0];
+  const prikazane =
+    kategorija == null && doMjeseca
+      ? nadolazece.filter((m) => m.kickoffAtUtcMs == null || kljucMjeseca(m.kickoffAtUtcMs) <= doMjeseca)
+      : nadolazece;
   const sljedece = kategorije.flatMap((k) => {
     const prva = nadolazece.find((m) => !isCalledOff(m) && m.kickoffAtUtcMs != null && kategorijaUtakmice(m)?.slug === k.slug);
 
@@ -174,11 +210,13 @@ export function rasporedStranice(
   return {
     kategorije,
     sljedece,
-    nadolazece: poMjesecima(nadolazece),
+    nadolazece: poMjesecima(prikazane),
     odigrane: poMjesecima(odigrane),
     brojOdigranih: odigrane.length,
     skraceneOdigrane: odigrane.length < odigraneSezone.length,
+    skraceneNadolazece: prikazane.length < nadolazece.length,
     sezona: pocetak == null ? null : oznakaSezone(pocetak),
+    uzivo: moguceUzivo(nadolazece, nowMs),
   };
 }
 
@@ -248,10 +286,11 @@ export function rasporedJsonLd({
 }
 
 /**
- * Liga kategorije za blok "Na tablici": natjecanje s tablicom, bez kupa. Kad
- * kategorija igra dvije lige (kadeti), ona u kojoj imamo više utakmica.
+ * Lige kategorije za blok "Na tablici": natjecanja s tablicom, bez kupa. Kad
+ * kategorija ima dvije ekipe u dvije lige (pioniri), obje, prvo ona u kojoj
+ * imamo više utakmica.
  */
-export function ligaKategorije(utakmice: Match[], kategorija: string): (Competition & { id: number }) | null {
+export function ligeKategorije(utakmice: Match[], kategorija: string): (Competition & { id: number })[] {
   const broj = new Map<number, { liga: Competition & { id: number }; n: number }>();
 
   for (const m of utakmice) {
@@ -265,7 +304,12 @@ export function ligaKategorije(utakmice: Match[], kategorija: string): (Competit
     broj.set(c.id, zapis);
   }
 
-  return [...broj.values()].sort((a, b) => b.n - a.n)[0]?.liga ?? null;
+  return [...broj.values()].sort((a, b) => b.n - a.n).map((z) => z.liga);
+}
+
+/** Glavna liga kategorije: ona u kojoj imamo najviše utakmica. */
+export function ligaKategorije(utakmice: Match[], kategorija: string): (Competition & { id: number }) | null {
+  return ligeKategorije(utakmice, kategorija)[0] ?? null;
 }
 
 /**

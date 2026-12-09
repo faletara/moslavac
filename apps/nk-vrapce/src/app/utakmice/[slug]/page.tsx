@@ -202,6 +202,7 @@ export default async function UtakmicaPage({ params }: Props) {
             }
             prethodna={prethodna}
             sljedeca={sljedeca}
+            kategorija={kategorijaUtakmice(m)}
             ourTeamId={ourTeamId}
           />
         }

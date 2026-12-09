@@ -125,6 +125,28 @@ describe("rasporedStranice", () => {
     expect(juniori.skraceneOdigrane).toBe(false);
   });
 
+  it("sve kategorije: raspored prva dva mjeseca s utakmicama; kategorija ima cijelu sezonu", () => {
+    const veljaca = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 1, 20, 14, 0), liveStatus: "SCHEDULED" });
+    const sSijecnjom = [...sezona, veljaca];
+    const sve = rasporedStranice(sSijecnjom, { kategorija: null, nowMs: SADA });
+    const seniori = rasporedStranice(sSijecnjom, { kategorija: "seniori", nowMs: SADA });
+
+    expect(sve.nadolazece.flatMap((g) => g.utakmice).map((m) => m.id)).not.toContain(veljaca.id);
+    expect(sve.skraceneNadolazece).toBe(true);
+    expect(seniori.nadolazece.flatMap((g) => g.utakmice).map((m) => m.id)).toContain(veljaca.id);
+    expect(seniori.skraceneNadolazece).toBe(false);
+  });
+
+  it("sve kategorije: zimska stanka ne prazni raspored", () => {
+    const ozujak = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 2, 13, 14, 0), liveStatus: "SCHEDULED" });
+    const travanj = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 3, 10, 14, 0), liveStatus: "SCHEDULED" });
+    const svibanj = utakmica(SENIORI, { kickoffAtUtcMs: Date.UTC(2027, 4, 8, 14, 0), liveStatus: "SCHEDULED" });
+    const sve = rasporedStranice([ozujak, travanj, svibanj], { kategorija: null, nowMs: SADA });
+
+    expect(sve.nadolazece.flatMap((g) => g.utakmice).map((m) => m.id)).toEqual([ozujak.id, travanj.id]);
+    expect(sve.skraceneNadolazece).toBe(true);
+  });
+
   it("granica mjeseca je po zagrebačkom vremenu, i preko nove godine", () => {
     // 1. 1. 2027. u 00:30 po Zagrebu je još 31. 12. po UTC-u.
     const sijecanj = Date.UTC(2026, 11, 31, 23, 30);
@@ -237,6 +259,38 @@ describe("ligaKategorije", () => {
 
     expect(ligaKategorije([utakmica(JUNIORI, { competition: bezTablice })] as Match[], "juniori")).toBeNull();
     expect(ligaKategorije([], "juniori")).toBeNull();
+  });
+});
+
+describe("redci uživo: prozor dok je HTML na CDN-u", () => {
+  const sad = Date.UTC(2026, 11, 6, 9, 0);
+  const sat = 60 * 60 * 1000;
+  const zakazana = (kickoffAtUtcMs: number, polja: Partial<Match> = {}) =>
+    utakmica(SENIORI, {
+      kickoffAtUtcMs,
+      liveStatus: "SCHEDULED",
+      score: { home: { current: null }, away: { current: null } },
+      ...polja,
+    } as Partial<Match>);
+
+  it("utakmica koja počinje dok HTML vrijedi i ona u tijeku dohvaćaju rutu uživo", () => {
+    const danas = zakazana(sad + 4 * sat);
+    const sutra = zakazana(sad + 24 * sat);
+    const uTijeku = zakazana(sad - sat, { liveStatus: "RUNNING" });
+    const model = rasporedStranice([danas, sutra, uTijeku], { kategorija: null, nowMs: sad });
+
+    expect([...model.uzivo].sort()).toEqual([danas.id, sutra.id, uTijeku.id].sort());
+  });
+
+  it("daleka, odigrana, otkazana i utakmica bez satnice ostaju statične", () => {
+    const daleka = zakazana(sad + 3 * 24 * sat);
+    const odigrana = utakmica(SENIORI, { kickoffAtUtcMs: sad - sat });
+    const otkazana = zakazana(sad + 2 * sat, { liveStatus: "CANCELED" } as Partial<Match>);
+    // HNS za utakmicu bez satnice upiše ponoć po zagrebačkom vremenu
+    const bezSatnice = zakazana(Date.UTC(2026, 11, 6, 23, 0));
+    const model = rasporedStranice([daleka, odigrana, otkazana, bezSatnice], { kategorija: null, nowMs: sad });
+
+    expect(model.uzivo).toEqual([]);
   });
 });
 

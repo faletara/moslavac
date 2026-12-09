@@ -21,7 +21,7 @@ export default async function StranicaRasporeda({ kategorija }: { kategorija: Ka
   const [model, teamId, naTablici] = await Promise.all([
     raspored(kategorija?.slug ?? null),
     getHnsTeamId(),
-    kategorija ? naTabliciKategorije(kategorija.slug) : null,
+    kategorija ? naTabliciKategorije(kategorija.slug) : [],
   ]);
   const utakmice = [...model.nadolazece, ...model.odigrane].flatMap((g) => g.utakmice);
   const jsonLd = rasporedJsonLd({ kategorija, utakmice, baseUrl: BASE_URL });

@@ -1,8 +1,10 @@
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
+import { Forma, LegendaForme } from "@/components/zajednicko/Forma";
 import {
   ISHOD,
   competitionLabel,
+  dodatakRezultata,
   formatDatum,
   shortTeamName,
 } from "@/lib/format";
@@ -15,8 +17,11 @@ import {
   uputeDoIgralista,
 } from "@/lib/utakmica";
 import type { HeadToHead, Match, TeamRanking } from "@/types/hns";
+
+export { LegendaForme };
 import { Kalendar, Pribadaca } from "./Ikone";
 import { Otkaz } from "./ZiviPaneli";
+import Dodatak from "@/components/zajednicko/Dodatak";
 
 export { Panel, Postave, Tijek, Zapisnik } from "./ZiviPaneli";
 
@@ -107,50 +112,6 @@ export function Tablica({
   );
 }
 
-/* ---------------- Forma ---------------- */
-
-/** Ključ slova forme; I je u monospaceu, pa se ne čita kao 1. */
-export function LegendaForme({ className = "" }: { className?: string }) {
-  return (
-    <dl
-      className={`legenda ${className}`}
-      aria-label="Forma, zadnjih pet utakmica"
-    >
-      {(["W", "D", "L"] as const).map((k) => (
-        <div key={k}>
-          <dt className={`mforma__k forma__k--${ISHOD[k].slovo}`}>
-            {ISHOD[k].slovo}
-          </dt>
-          <dd>{ISHOD[k].rijec}</dd>
-        </div>
-      ))}
-    </dl>
-  );
-}
-
-function Forma({ forma }: { forma: TeamRanking["form"] }) {
-  if (forma.length === 0) return null;
-
-  return (
-    <span className="mforma">
-      <span className="sr">Forma, zadnjih {forma.length}: </span>
-      {forma.map((f, i) => (
-        <span
-          key={i}
-          className={`mforma__k forma__k--${ISHOD[f].slovo}`}
-          title={ISHOD[f].rijec}
-        >
-          <span aria-hidden>{ISHOD[f].slovo}</span>
-          <span className="sr">
-            {ISHOD[f].rijec}
-            {i < forma.length - 1 ? ", " : ""}
-          </span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /* ---------------- Najava ---------------- */
 
 function MedusobniRed({ m, ourTeamId }: { m: Match; ourTeamId: number }) {
@@ -171,6 +132,9 @@ function MedusobniRed({ m, ourTeamId }: { m: Match; ourTeamId: number }) {
         </span>
         <span className="susret__rez">
           {m.score.home.current}:{m.score.away.current}
+          {dodatakRezultata(m.score) && (
+            <small className="susret__dodatak"><Dodatak tekst={dodatakRezultata(m.score) ?? ""} /></small>
+          )}
         </span>
         <span
           className={`susret__klub${m.awayTeam?.id === ourTeamId ? " mi" : ""}`}
@@ -347,7 +311,9 @@ export function Najava({
             Na tablici
           </h3>
           <ul className="usporedba">
-            {redovi.map(({ team, red }) => (
+            {[...redovi]
+              .sort((a, b) => (a.red?.position ?? Infinity) - (b.red?.position ?? Infinity))
+              .map(({ team, red }) => (
               <li
                 key={team?.id ?? team?.name}
                 className={`usporedba__red${team?.id === ourTeamId ? " mi" : ""}`}

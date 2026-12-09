@@ -2,6 +2,8 @@
 
 import Crest from "@/components/home/Crest";
 import Meta from "@/components/home/Meta";
+import Mrvice from "@/components/zajednicko/Mrvice";
+import { kategorijaUtakmice, putanjaRasporeda } from "@/lib/raspored";
 import {
   competitionLabel,
   formatDatum,
@@ -10,6 +12,7 @@ import {
   formatRound,
   imaSatnicu,
   shortTeamName,
+  zagrebDate,
 } from "@/lib/format";
 import {
   natpisStanja,
@@ -76,6 +79,7 @@ function trenuci(dogadaji: MatchEvent[], strana: MatchSide): Trenutak[] {
 }
 
 /** `.dvoboj__grb` je `clamp(56px, 7.4vw, 104px)`: na mobitelu dosta je grb od 128 px. */
+const DANI = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
 const GRB_SIZES = "(max-width: 757px) 56px, (max-width: 1405px) 7.4vw, 104px";
 
 function Tim({
@@ -136,11 +140,7 @@ export function VrhDvoboja({ m }: { m: Match }) {
 
   return (
     <div className="dvoboj__vrh">
-      <span
-        className={`oznaka oznaka--${label.uzrast.toLocaleLowerCase("hr").replace(/\s+/g, "-")}`}
-      >
-        {label.category}
-      </span>
+      <span className="oznaka oznaka--uzrast">{label.category}</span>
       <Meta
         className="dvoboj__natjecanje"
         stavke={[label.competition, formatRound(m.round)]}
@@ -205,12 +205,10 @@ export function Semafor({
               {stanje === "otkazana" && (
                 <span className="sr">Prvotni termin: </span>
               )}
-              <span className="dvoboj__termin-dan">
-                {formatMatchDay(ms).split(",")[0]}{" "}
-                {formatDatum(ms).split(" ").pop()}
-              </span>
+              <span className="dvoboj__termin-dan">{DANI[zagrebDate(ms).weekday]}</span>
               <span className="dvoboj__termin-datum">
-                {formatMatchDay(ms).split(", ")[1]}
+                {zagrebDate(ms).day}. {zagrebDate(ms).month}.
+                <span className="dvoboj__termin-god"> {zagrebDate(ms).year}.</span>
               </span>
               {pocetak ? (
                 <span className="dvoboj__termin-sat">{pocetak}</span>
@@ -269,6 +267,22 @@ export function Semafor({
   );
 }
 
+function MrviceUtakmice({ m, domacin, gost }: { m: Match; domacin: string; gost: string }) {
+  const kategorija = kategorijaUtakmice(m);
+
+  return (
+    <Mrvice
+      className="dvoboj__mrvice"
+      stavke={[
+        { naziv: "Početna", href: "/" },
+        { naziv: "Utakmice", href: "/utakmice" },
+        ...(kategorija ? [{ naziv: kategorija.naziv, href: putanjaRasporeda(kategorija) }] : []),
+        { naziv: `${domacin} - ${gost}` },
+      ]}
+    />
+  );
+}
+
 /**
  * Heroj utakmice: noćna plava dubina kao na početnoj, grbovi i rezultat na
  * pločicama semafora. Prije utakmice mjesto pločica zauzme termin (dan,
@@ -305,6 +319,7 @@ export default function Heroj(props: {
       aria-labelledby="dvoboj-naslov"
     >
       <div className="omot dvoboj__omot">
+        <MrviceUtakmice m={m} domacin={domacin} gost={gost} />
         <VrhDvoboja m={m} />
 
         <h1 className="sr" id="dvoboj-naslov">

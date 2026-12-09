@@ -613,7 +613,7 @@ export function Zapisnik(props: {
   return (
     <section className="zapisnik" aria-labelledby="zapisnik-naslov">
       <h2 className="zapisnik__naslov" id="zapisnik-naslov">
-        Zapisnik
+        {prije ? "Podaci" : "Zapisnik"}
       </h2>
       <dl className="zapisnik__popis">
         {zuti.length > 0 && <Red naziv="Žuti kartoni">{popis(zuti)}</Red>}
@@ -664,7 +664,11 @@ export function Zapisnik(props: {
         {ms != null && (
           <Red naziv="Početak">
             {formatDatum(ms)}
-            {imaSatnicu(ms) ? `, ${formatKickoff(ms)}` : ""}
+            {imaSatnicu(ms)
+              ? `, ${formatKickoff(ms)}`
+              : prije
+                ? ", satnica nije objavljena"
+                : ""}
           </Red>
         )}
       </dl>
