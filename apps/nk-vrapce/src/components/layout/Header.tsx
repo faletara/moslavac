@@ -1,12 +1,12 @@
 "use client";
 
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Sekcija } from "@/lib/home";
-import MobileMenu from "./MobileMenu";
+import Crte from "./Crte";
 import { glavnaNavigacija } from "./nav";
+
+type Izbornik = (typeof import("./MobileMenu"))["default"];
 
 /**
  * Zalijepljeno zaglavlje: grb s imenom i navigacija po sekcijama. Na vrhu
@@ -20,26 +20,49 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
   const [skrolano, setSkrolano] = useState(false);
   const [skriveno, setSkriveno] = useState(false);
   const [aktivno, setAktivno] = useState<string | null>(null);
+  const [izbornik, setIzbornik] = useState<{ Drawer: Izbornik; otvoren: boolean } | null>(null);
+  const kliknuto = useRef(false);
+
+  // Drawer (UI SDK) stiže poslije hidratacije, ne u bundleu prije prvog crtanja.
+  // Do tada isti gumb; klik u tom trenutku otvori izbornik čim stigne.
+  useEffect(() => {
+    import("./MobileMenu").then(({ default: Drawer }) =>
+      setIzbornik({ Drawer, otvoren: kliknuto.current }),
+    );
+  }, []);
 
   useEffect(() => {
-    gsap.registerPlugin(ScrollTrigger);
+    let gotovo = false;
+    let skrol: { kill: () => void } | undefined;
 
-    const tiho = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const skrol = ScrollTrigger.create({
-      start: 0,
-      end: "max",
-      onUpdate: (st) => {
-        const y = st.scroll();
+    // GSAP se učita poslije hidratacije, da ne čeka prvo crtanje svake stranice.
+    Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(
+      ([{ default: gsap }, { ScrollTrigger }]) => {
+        if (gotovo) return;
+        gsap.registerPlugin(ScrollTrigger);
 
-        setSkrolano(y > 8);
-        if (!tiho && y > 600 && st.direction === 1) setSkriveno(true);
-        if (st.direction === -1) setSkriveno(false);
+        const tiho = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        skrol = ScrollTrigger.create({
+          start: 0,
+          end: "max",
+          onUpdate: (st) => {
+            const y = st.scroll();
+
+            setSkrolano(y > 8);
+            if (!tiho && y > 600 && st.direction === 1) setSkriveno(true);
+            if (st.direction === -1) setSkriveno(false);
+          },
+          // Stranica otvorena usred skrola (povratak, sidro): rub zaglavlja odmah.
+          onRefresh: (st) => setSkrolano(st.scroll() > 8),
+        });
       },
-      // Stranica otvorena usred skrola (povratak, sidro): rub zaglavlja odmah.
-      onRefresh: (st) => setSkrolano(st.scroll() > 8),
-    });
+    );
 
-    return () => skrol.kill();
+    return () => {
+      gotovo = true;
+      skrol?.kill();
+    };
   }, []);
 
   useEffect(() => {
@@ -82,7 +105,20 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
           ))}
         </ul>
       </nav>
-      <MobileMenu sekcije={sekcije} />
+      {izbornik ? (
+        <izbornik.Drawer sekcije={sekcije} otvoren={izbornik.otvoren} />
+      ) : (
+        <button
+          type="button"
+          className="zaglavlje__izbornik"
+          aria-label="Otvori izbornik"
+          onClick={() => {
+            kliknuto.current = true;
+          }}
+        >
+          <Crte />
+        </button>
+      )}
     </header>
   );
 }
