@@ -86,6 +86,32 @@ export default function Centar({
     return () => promatrac.disconnect();
   }, []);
 
+  // Desni stupac je ljepljiv samo kad cijeli stane ispod trake; viši bi
+  // ostao odrezan, pa se onda pomiče sa stranicom.
+  useEffect(() => {
+    const strana = tijeloRef.current?.querySelector<HTMLElement>(".strana");
+
+    if (!strana) return;
+
+    const provjeri = () => {
+      const css = getComputedStyle(document.documentElement);
+      const px = (ime: string) => parseFloat(css.getPropertyValue(ime)) || 0;
+      const slobodno =
+        window.innerHeight - px("--mini") - px("--tabovi-h") - 48;
+
+      strana.toggleAttribute("data-stane", strana.offsetHeight <= slobodno);
+    };
+    const promatrac = new ResizeObserver(provjeri);
+
+    promatrac.observe(strana);
+    window.addEventListener("resize", provjeri);
+
+    return () => {
+      promatrac.disconnect();
+      window.removeEventListener("resize", provjeri);
+    };
+  }, []);
+
   const promijeni = useCallback((novi: string) => {
     setTab(novi as TabUtakmice);
     window.history.replaceState(null, "", `#${novi}`);

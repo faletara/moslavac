@@ -1,7 +1,7 @@
 import { slugify } from "@/lib/helpers/slug";
 import { getCometImageUrl } from "@/lib/hns/imageUrl";
 import { calledOffLabel, isCalledOff, isFinished, isLive, liveMinute } from "@/lib/hns/matchStatus";
-import type { Facility, Match, MatchEvent, MatchSide } from "@/types/hns";
+import type { Facility, HeadToHead, HeadToHeadSummary, Match, MatchEvent, MatchSide } from "@/types/hns";
 import type { BreadcrumbListJsonLd, PostalAddressJsonLd, SportsEventJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
 import { competitionLabel, formatDatum, shortTeamName, zagrebDayKey } from "./format";
 
@@ -351,4 +351,45 @@ export function adresaIgralista(f: Facility): string {
     .filter(Boolean);
 
   return [...new Map(dijelovi.map((d) => [d.toLocaleLowerCase("hr"), d])).values()].join(", ");
+}
+
+/**
+ * Međusobni susreti samo iz kategorije ove utakmice (kadeti s kadetima), odigrani
+ * i bez nje same, najnoviji prvi. Zbroj se računa iz tog popisa, ne iz HNS-ova,
+ * pa susreti i P/N/I uvijek govore o istim utakmicama.
+ */
+export function medusobniIsteKategorije(matches: Match[], match: Match, ourTeamId: number): HeadToHead {
+  const kategorija = competitionLabel(match.competition?.name ?? "").category;
+  const susreti = matches
+    .filter(
+      (u) =>
+        u.id !== match.id &&
+        isFinished(u) &&
+        u.score.home.current != null &&
+        u.score.away.current != null &&
+        competitionLabel(u.competition?.name ?? "").category === kategorija,
+    )
+    .sort((a, b) => (b.kickoffAtUtcMs ?? 0) - (a.kickoffAtUtcMs ?? 0));
+
+  const summary: HeadToHeadSummary = { played: 0, wins: 0, draws: 0, losses: 0, goalsFor: 0, goalsAgainst: 0 };
+  const oznaceni = susreti.flatMap((u) => {
+    const strana: MatchSide | null =
+      u.homeTeam?.id === ourTeamId ? "home" : u.awayTeam?.id === ourTeamId ? "away" : null;
+    if (!strana) return [];
+
+    const za = strana === "home" ? u.score.home.current! : u.score.away.current!;
+    const protiv = strana === "home" ? u.score.away.current! : u.score.home.current!;
+    const ishod = za > protiv ? "W" : za < protiv ? "L" : "D";
+
+    summary.played++;
+    summary.goalsFor += za;
+    summary.goalsAgainst += protiv;
+    if (ishod === "W") summary.wins++;
+    else if (ishod === "D") summary.draws++;
+    else summary.losses++;
+
+    return [{ ...u, teamSide: strana, teamResult: ishod } as Match];
+  });
+
+  return { matches: oznaceni, summary };
 }

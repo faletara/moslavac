@@ -199,7 +199,8 @@ export default function Heroj({
               {ms != null ? (
                 <>
                   <span className="dvoboj__termin-dan">
-                    {formatMatchDay(ms).split(",")[0]}
+                    {formatMatchDay(ms).split(",")[0]}{" "}
+                    {formatDatum(ms).split(" ").pop()}
                   </span>
                   <span className="dvoboj__termin-datum">
                     {formatMatchDay(ms).split(", ")[1]}
@@ -255,7 +256,7 @@ export default function Heroj({
           stavke={
             igrano
               ? [ms != null ? formatDatum(ms) : null, pocetak, igraliste]
-              : [ms != null ? formatDatum(ms) : null, igraliste]
+              : [igraliste]
           }
         />
       </div>

@@ -769,10 +769,10 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .dvoboj__natjecanje { color: var(--na-plavoj); font-weight: 600; font-size: .95rem; justify-content: center; }
 .dvoboj__natjecanje > span + span { border-left-color: rgba(244, 243, 238, .35); }
 
-/* Semafor: tablet ima trenutke ispod grbova; desktop ih stavlja u bočne
-   stupce (prazni prostor heroja), mobitel ih dijeli po sredini kao FotMob. */
+/* Semafor: strijelci i crveni kartoni stoje ispod grba svoje momčadi;
+   mobitel ih dijeli po sredini kao FotMob. */
 .dvoboj__semafor {
-  width: 100%; max-width: 1240px;
+  width: 100%; max-width: 1080px;
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   grid-template-areas: "d rez g" "sd . sg";
   align-items: center; column-gap: clamp(10px, 4vw, 64px); row-gap: clamp(14px, 2vw, 22px);
@@ -793,7 +793,7 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .dvoboj .semafor__dv i { width: clamp(6px, .8vw, 12px); }
 .dvoboj .semafor__dv i + i { margin-top: clamp(10px, 2vw, 26px); }
 
-.dvoboj__trenuci { display: grid; gap: 7px; align-content: start; font-size: .95rem; color: var(--na-plavoj); min-width: 0; }
+.dvoboj__trenuci { display: grid; gap: 7px; align-content: start; align-self: start; font-size: .95rem; color: var(--na-plavoj); min-width: 0; }
 .dvoboj__trenuci:empty { display: none; }
 .dvoboj__trenuci--d { grid-area: sd; justify-items: center; }
 .dvoboj__trenuci--g { grid-area: sg; justify-items: center; }
@@ -828,16 +828,6 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .dvoboj__meta { justify-content: center; margin-top: clamp(14px, 2vw, 22px); color: var(--na-plavoj); }
 .dvoboj__meta > span + span { border-left-color: rgba(244, 243, 238, .35); }
 
-@media (min-width: 1024px) {
-  .dvoboj__semafor {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 230px) auto minmax(0, 230px) minmax(0, 1fr);
-    grid-template-areas: "sd d rez g sg"; column-gap: clamp(24px, 3vw, 48px);
-  }
-  .dvoboj__trenuci { align-self: center; }
-  .dvoboj__trenuci--d { justify-items: end; text-align: right; padding-right: clamp(16px, 2vw, 28px); box-shadow: inset -1px 0 0 var(--crta-t); }
-  .dvoboj__trenuci--d .dvoboj__trenutak { flex-direction: row-reverse; }
-  .dvoboj__trenuci--g { justify-items: start; padding-left: clamp(16px, 2vw, 28px); box-shadow: inset 1px 0 0 var(--crta-t); }
-}
 @media (max-width: 640px) {
   .dvoboj { padding-bottom: calc(var(--mini) + 24px); }
   .dvoboj__semafor {
@@ -918,28 +908,22 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   .centar .tabovi__tab { flex: 1 1 0; padding-inline: 4px; letter-spacing: .1em; }
 }
 
-/* ---------- Mreža: isti stupac za tabove i panele ----------
-   Do 1360px: paneli + desni stupac. Šire: tri stupca, a tabovi i paneli idu
-   u srednji, poravnato sa središtem heroja (grbovi + rezultat). */
+/* ---------- Mreža: glavni stupac + zapisnik desno ----------
+   Tabovi su u istom glavnom stupcu kao paneli, od lijevog ruba sadržaja. */
 .mreza { display: grid; }
 .traka__tabovi .mreza > .tabovi { min-width: 0; }
 @media (min-width: 1024px) {
-  .mreza { grid-template-columns: minmax(0, 1fr) 300px; column-gap: clamp(32px, 4vw, 56px); }
-  .traka__tabovi .mreza > .tabovi { grid-column: 1; }
-}
-@media (min-width: 1360px) {
-  .mreza { grid-template-columns: minmax(280px, 1fr) minmax(0, 720px) minmax(280px, 1fr); column-gap: 48px; }
-  .traka__tabovi .mreza > .tabovi, .centar__paneli { grid-column: 2; }
-  .centar__tijelo > .strana { grid-column: 3; }
+  .mreza { grid-template-columns: minmax(0, 1fr) 320px; column-gap: clamp(40px, 4.4vw, 72px); }
+  .traka__tabovi .mreza > .tabovi { grid-column: 1; justify-content: flex-start; }
 }
 
 /* ---------- Tijelo ---------- */
 .centar__tijelo { gap: clamp(40px, 5vw, 56px); padding-block: clamp(28px, 4.4vw, 60px) var(--zrak); align-items: start; }
 @media (min-width: 1024px) {
   .centar__tijelo { row-gap: 0; }
-  .strana {
-    position: sticky; top: calc(var(--mini) + var(--tabovi-h) + 24px); align-self: start;
-  }
+  .strana { align-self: start; }
+  /* ljepljiv samo kad stane u prozor ispod trake (Centar postavlja data-stane) */
+  .strana[data-stane] { position: sticky; top: calc(var(--mini) + var(--tabovi-h) + 24px); }
 }
 .centar__paneli { min-width: 0; }
 .panel { scroll-margin-top: calc(var(--mini) + var(--tabovi-h) + 16px); }
@@ -973,6 +957,7 @@ body:has(.dvoboj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 
 /* ---------- Tijek ---------- */
 .tijek { max-width: 780px; margin-inline: auto; }
+@media (min-width: 1024px) { .tijek { max-width: none; } }
 .tijek__glava {
   display: flex; justify-content: space-between; gap: 16px; padding-bottom: 14px; border-bottom: 2px solid var(--tinta);
   font: 700 .74rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--siva);
@@ -1137,7 +1122,6 @@ a.susret:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 @media (min-width: 640px) and (max-width: 1023px) { .zapisnik__red { grid-template-columns: 150px minmax(0, 1fr); gap: 20px; align-items: baseline; } }
 .zapisnik__red dt { font: 700 .72rem/1.6 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--siva); }
 .zapisnik__red dd { font-size: .95rem; line-height: 1.5; }
-.zapisnik__gol b { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--kralj); }
 .zapisnik__suci { display: grid; gap: 6px; }
 .zapisnik__suci li { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
 .zapisnik__uloga { font-variant-caps: all-small-caps; letter-spacing: .04em; color: var(--siva); }

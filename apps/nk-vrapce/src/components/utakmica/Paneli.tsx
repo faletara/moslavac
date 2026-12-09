@@ -605,24 +605,8 @@ function MedusobniRed({ m, ourTeamId }: { m: Match; ourTeamId: number }) {
 }
 
 /** Međusobni susreti u kategoriji ove utakmice: zbroj i zadnjih pet. */
-function Medusobno({
-  h2h,
-  m,
-  ourTeamId,
-}: {
-  h2h: HeadToHead;
-  m: Match;
-  ourTeamId: number;
-}) {
-  const odigrane = h2h.matches
-    .filter(
-      (u) =>
-        u.id !== m.id &&
-        isFinished(u) &&
-        u.score.home.current != null &&
-        u.score.away.current != null,
-    )
-    .sort((a, b) => (b.kickoffAtUtcMs ?? 0) - (a.kickoffAtUtcMs ?? 0));
+function Medusobno({ h2h, ourTeamId }: { h2h: HeadToHead; ourTeamId: number }) {
+  const odigrane = h2h.matches;
   const { played, wins, draws, losses, goalsFor, goalsAgainst } = h2h.summary;
 
   return (
@@ -787,7 +771,7 @@ export function Najava({
         </section>
       )}
 
-      {h2h && <Medusobno h2h={h2h} m={m} ourTeamId={ourTeamId} />}
+      {h2h && <Medusobno h2h={h2h} ourTeamId={ourTeamId} />}
 
       <p className="uoci__napomena">
         <span className="uoci__lbl">Postave</span>
@@ -816,8 +800,8 @@ function Red({
 
 /**
  * Činjenični blok kao kod St. Paulija: svaki red je jedna vrsta podatka, a
- * red bez podatka se ne prikazuje. Golovi i kartoni idu u retku, kao u
- * zapisniku, jer ih tijek već pokazuje po minutama.
+ * red bez podatka se ne prikazuje. Golova nema: njih već pokazuju heroj i
+ * tijek. Kartoni idu u retku, kao u zapisniku.
  */
 export function Zapisnik({
   m,
@@ -830,12 +814,6 @@ export function Zapisnik({
   suci: MatchOfficial[];
   novost: News | null;
 }) {
-  const stavke = stavkeTijeka(dogadaji, m);
-  const golovi = stavke.flatMap((s) =>
-    s.vrsta === "dogadaj" && stranaGola(s.dogadaj)
-      ? [{ d: s.dogadaj, rezultat: s.rezultat }]
-      : [],
-  );
   const kartoni = (kind: "yellow" | "red") =>
     prikazaniDogadaji(dogadaji).filter((d) => d.kind === kind);
   const prezime = (d: MatchEvent) =>
@@ -860,22 +838,6 @@ export function Zapisnik({
         Zapisnik
       </h2>
       <dl className="zapisnik__popis">
-        {golovi.length > 0 && (
-          <Red naziv="Golovi">
-            {golovi.map(({ d, rezultat }, i) => (
-              <span key={d.id ?? i} className="zapisnik__gol">
-                {rezultat && <b>{rez(rezultat)}</b>} {prezime(d)} (
-                {minuta(d).replace("'", ".")})
-                {d.kind === "own-goal"
-                  ? ", autogol"
-                  : d.type.code?.startsWith("PENALTY")
-                    ? ", 11 m"
-                    : ""}
-                {i < golovi.length - 1 ? ", " : ""}
-              </span>
-            ))}
-          </Red>
-        )}
         {zuti.length > 0 && <Red naziv="Žuti kartoni">{popis(zuti)}</Red>}
         {crveni.length > 0 && <Red naziv="Crveni kartoni">{popis(crveni)}</Red>}
         {suci.length > 0 && (
