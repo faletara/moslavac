@@ -20,7 +20,7 @@ export default function ImeIgraca({
   if (personId == null || personId <= 0 || !ime.trim()) return <span className={className}>{children ?? ime}</span>;
 
   return (
-    <Link href={putanjaIgraca({ personId, ime: ime.trim() })} className={`ime-igraca ${className ?? ""}`} prefetch={false}>
+    <Link href={putanjaIgraca({ personId, ime: ime.trim() })} className={className ? `ime-igraca ${className}` : "ime-igraca"} prefetch={false}>
       {children ?? ime}
     </Link>
   );
