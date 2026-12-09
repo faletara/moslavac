@@ -1,8 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import type { TabUtakmice } from "@/lib/utakmica";
+import { tabNakonOsvjezenja, type TabUtakmice } from "@/lib/utakmica";
+import { useUzivo } from "./Uzivo";
 
 const NAZIV_TABA: Record<TabUtakmice, string> = {
   najava: "Najava",
@@ -16,11 +23,16 @@ const NAZIV_TABA: Record<TabUtakmice, string> = {
  * paneli. Paneli dolaze sa servera i svi su u HTML-u (`forceMount`); CSS
  * skriva neaktivne. Aktivni tab je u hashu. Kad semafor heroja izađe ispod
  * trake, traka pokaže grbove i rezultat.
+ *
+ * Unutar `Uzivo` tabovi prate rutu uživo: novi tab se pojavi, a zadani tab
+ * novog stanja otvori se samo na prvi odgovor nakon učitavanja, dok navijač
+ * sam nije izabrao tab. Svaki tab pamti svoju poziciju, pa se s Postava na
+ * Tijek i natrag vraća tamo gdje je navijač stao.
  */
 export default function Centar({
-  tabovi,
-  zadani,
-  traka,
+  tabovi: taboviServera,
+  zadani: zadaniServera,
+  traka: trakaServera,
   mini,
   strana,
   children,
@@ -32,16 +44,40 @@ export default function Centar({
   strana: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const uzivo = useUzivo();
+  const tabovi = uzivo?.tabovi.tabovi ?? taboviServera;
+  const zadani = uzivo?.tabovi.zadani ?? zadaniServera;
+  const traka = uzivo?.tabovi.traka ?? trakaServera;
   const [tab, setTab] = useState<TabUtakmice>(zadani);
+  const [izabran, setIzabran] = useState(false);
+  const [vidjeniOdgovor, setVidjeniOdgovor] = useState(uzivo?.live);
   const [sazeto, setSazeto] = useState(false);
   const trakaRef = useRef<HTMLDivElement>(null);
   const tijeloRef = useRef<HTMLDivElement>(null);
+  const pozicije = useRef(new Map<TabUtakmice, number>());
+  const povratak = useRef<number | null>(null);
+
+  // Novi odgovor rute uživo: tab se mijenja samo prema `tabNakonOsvjezenja`.
+  if (uzivo && uzivo.live !== vidjeniOdgovor) {
+    setVidjeniOdgovor(uzivo.live);
+    setTab(
+      tabNakonOsvjezenja({
+        tab,
+        zadani,
+        izabran,
+        prviOdgovor: vidjeniOdgovor === uzivo.pocetno,
+      }),
+    );
+  }
 
   useEffect(() => {
     const izHasha = () => {
       const h = window.location.hash.slice(1) as TabUtakmice;
 
-      if (tabovi.includes(h)) setTab(h);
+      if (tabovi.includes(h)) {
+        setTab(h);
+        setIzabran(true);
+      }
     };
 
     izHasha();
@@ -93,11 +129,30 @@ export default function Centar({
     };
   }, []);
 
-  const promijeni = useCallback((novi: string) => {
-    setTab(novi as TabUtakmice);
-    window.history.replaceState(null, "", `#${novi}`);
+  const promijeni = useCallback(
+    (novi: string) => {
+      pozicije.current.set(tab, window.scrollY);
+      povratak.current = pozicije.current.get(novi as TabUtakmice) ?? null;
+      setTab(novi as TabUtakmice);
+      setIzabran(true);
+      window.history.replaceState(null, "", `#${novi}`);
+    },
+    [tab],
+  );
 
-    // Usred dugog panela novi tab počinje ispod trake, ne na istoj visini.
+  // Nakon promjene taba (kad je novi panel vidljiv) vrati njegovu poziciju.
+  // Tab koji još nije otvaran usred dugog panela počinje ispod trake.
+  useLayoutEffect(() => {
+    const cilj = povratak.current;
+
+    povratak.current = null;
+
+    if (cilj != null) {
+      window.scrollTo({ top: cilj });
+
+      return;
+    }
+
     const tijelo = tijeloRef.current;
     const visina = trakaRef.current?.offsetHeight ?? 0;
 
@@ -106,7 +161,7 @@ export default function Centar({
     const vrh = tijelo.getBoundingClientRect().top + window.scrollY - visina;
 
     if (window.scrollY > vrh) window.scrollTo({ top: vrh });
-  }, []);
+  }, [tab]);
 
   return (
     <Tabs

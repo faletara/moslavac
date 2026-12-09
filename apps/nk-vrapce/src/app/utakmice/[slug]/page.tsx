@@ -12,7 +12,9 @@ import {
   Zapisnik,
 } from "@/components/utakmica/Paneli";
 import Strana from "@/components/utakmica/Strana";
+import Uzivo from "@/components/utakmica/Uzivo";
 import { getHnsTeamId } from "@/lib/hns/client";
+import { toLiveMatch } from "@/lib/hns/matches";
 import { getTenant } from "@/lib/payload/getTenant";
 import { formatDatum, shortTeamName } from "@/lib/format";
 import { kategorijaZaSlug } from "@/lib/raspored";
@@ -148,13 +150,14 @@ export default async function UtakmicaPage({ params }: Props) {
   const { dogadaji, postave, info, tablica, prethodna, sljedeca, novost, h2h } =
     podaci;
   const stanje = stanjeUtakmice(m);
-  const { tabovi, zadani, traka } = taboviUtakmice({
+  const taboviServera = taboviUtakmice({
     stanje,
     imaPostave: Boolean(
       postave?.home?.players.length || postave?.away?.players.length,
     ),
     imaTablicu: tablica.length > 0,
   });
+  const { tabovi, zadani, traka } = taboviServera;
   const jsonLd = [
     sportsEventJsonLd(m, { baseUrl: BASE_URL, klub: tenant.displayName }),
     breadcrumbJsonLd(m, BASE_URL),
@@ -162,7 +165,16 @@ export default async function UtakmicaPage({ params }: Props) {
   const suci = info?.officials ?? [];
 
   return (
-    <article className="utakmica" data-stanje={stanje}>
+    <Uzivo
+      m={m}
+      pocetno={toLiveMatch({
+        matchId: m.id,
+        match: m,
+        events: dogadaji,
+        lineups: postave,
+      })}
+      tabovi={taboviServera}
+    >
       {jsonLd.map(
         (node, i) =>
           node && (
@@ -197,27 +209,24 @@ export default async function UtakmicaPage({ params }: Props) {
             <Najava m={m} tablica={tablica} h2h={h2h} ourTeamId={ourTeamId} />
           </Panel>
         )}
-        {tabovi.includes("tijek") && (
-          <Panel tab="tijek" traka={traka}>
-            <Tijek m={m} dogadaji={dogadaji} />
-          </Panel>
-        )}
-        {tabovi.includes("postave") && postave && (
-          <Panel tab="postave" traka={traka}>
-            <Postave
-              m={m}
-              postave={postave}
-              dogadaji={dogadaji}
-              ourTeamId={ourTeamId}
-            />
-          </Panel>
-        )}
+        {/* Tijek i Postave mogu stići uživo; Panel sam zna postoji li tab. */}
+        <Panel tab="tijek" traka={traka}>
+          <Tijek m={m} dogadaji={dogadaji} />
+        </Panel>
+        <Panel tab="postave" traka={traka}>
+          <Postave
+            m={m}
+            postave={postave}
+            dogadaji={dogadaji}
+            ourTeamId={ourTeamId}
+          />
+        </Panel>
         {tabovi.includes("tablica") && (
           <Panel tab="tablica" traka={traka}>
             <Tablica m={m} tablica={tablica} ourTeamId={ourTeamId} />
           </Panel>
         )}
       </Centar>
-    </article>
+    </Uzivo>
   );
 }
