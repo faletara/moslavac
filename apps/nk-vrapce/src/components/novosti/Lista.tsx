@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Mrvice from "@/components/zajednicko/Mrvice";
 import { breadcrumbListe, putanjaStranice, stavkePaginacije } from "@/lib/novosti";
 import { BASE_URL } from "@/lib/siteUrl";
 import type { News } from "@/types/news";
@@ -22,9 +22,7 @@ export default function Lista({ novosti, broj, ukupno }: { novosti: News[]; broj
       />
       <header className="nov-heroj">
         <div className="omot nov-heroj__omot">
-          <p className="nov-heroj__put">
-            <Link href="/">Početna</Link>
-          </p>
+          <Mrvice stavke={[{ naziv: "Početna", href: "/" }, { naziv: "Novosti" }]} />
           <h1 className="nov-heroj__naslov">Novosti</h1>
           {ukupno > 1 && (
             <p className="nov-heroj__stranica mono">
@@ -36,7 +34,7 @@ export default function Lista({ novosti, broj, ukupno }: { novosti: News[]; broj
 
       <div className="omot nov__tijelo">
         {prva ? (
-          <div className="nov-mreza">
+          <div className="nov-mreza" data-ostatak={novosti.length % 4}>
             <Kartica n={prva} istaknuta priority />
             {ostale.map((n) => (
               <Kartica key={n.id} n={n} />

@@ -1,8 +1,16 @@
-import Link from "next/link";
 import { Fragment } from "react";
+import { LegendaForme, Forma } from "@/components/zajednicko/Forma";
+import Mrvice from "@/components/zajednicko/Mrvice";
+import { dodatakRezultata } from "@/lib/format";
 import { pluralForm } from "@/lib/helpers/plural";
+import { isFinished } from "@/lib/hns/matchStatus";
+import { kategorijaZaSlug, putanjaRasporeda } from "@/lib/raspored";
+import { slugify } from "@/lib/helpers/slug";
+import { competitionLabel } from "@/lib/format";
 import {
   breadcrumbNatjecanja,
+  jeKup,
+  nasIshod,
   nasPolozaj,
   nazivNatjecanja,
   punNaziv,
@@ -12,8 +20,8 @@ import {
 import { oznakaSezone, sezonaIzNaziva } from "@/lib/sezona";
 import { BASE_URL } from "@/lib/siteUrl";
 import type { PodaciNatjecanja } from "@/lib/stranicaNatjecanja";
-import type { Competition } from "@/types/hns";
-import { Kartoni, NaseUtakmice, Pilula, Strijelci, Tablica } from "./Sekcije";
+import type { Competition, Match } from "@/types/hns";
+import { Kartoni, koloKupa, NaseUtakmice, Pilula, Strijelci, Tablica } from "./Sekcije";
 import TrakaSidara from "./TrakaSidara";
 import "./natjecanje.css";
 
@@ -58,14 +66,48 @@ function Polozaj({ polozaj }: { polozaj: NasPolozaj }) {
         <div className="natj-polozaj__forma">
           <dt>Forma</dt>
           <dd>
-            {polozaj.forma.map((ishod, i) => (
-              <Pilula key={i} ishod={ishod} />
-            ))}
+            <Forma forma={polozaj.forma} className="natj-polozaj__niz" />
+            <LegendaForme className="natj-polozaj__legenda" />
           </dd>
         </div>
       )}
     </dl>
   );
+}
+
+/** Kup nema tablicu: u heroju stoji zadnje odigrano kolo i naš ishod u njemu. */
+function KupPolozaj({ zadnja, ourTeamId }: { zadnja: Match; ourTeamId: number }) {
+  const kolo = koloKupa(zadnja.round);
+  const ishod = nasIshod(zadnja, ourTeamId);
+  const { home, away } = zadnja.score;
+  const dodatak = dodatakRezultata(zadnja.score);
+
+  return (
+    <dl className="natj-polozaj natj-polozaj--kup" aria-label="Vrapče u kupu">
+      <div className="natj-polozaj__stavka">
+        <dt>Zadnje kolo</dt>
+        <dd className="natj-polozaj__rez">
+          <span className="natj-polozaj__kolo">{kolo.glavno}</span>
+          {kolo.pod !== "kolo" && <small>{kolo.pod}</small>}
+        </dd>
+      </div>
+      <div className="natj-polozaj__stavka">
+        <dt>Rezultat</dt>
+        <dd className="natj-polozaj__rez">
+          <span>
+            {home.current}:{away.current}
+          </span>
+          {dodatak && <small className="mono">{dodatak}</small>}
+          {ishod && <Pilula ishod={ishod} />}
+        </dd>
+      </div>
+    </dl>
+  );
+}
+
+/** Stranica rasporeda kategorije natjecanja, za mrvice. */
+function kategorijaNatjecanja(natjecanje: Competition) {
+  return kategorijaZaSlug(slugify(competitionLabel(natjecanje.name).uzrast));
 }
 
 export default function Natjecanje({ natjecanje, podaci }: { natjecanje: Competition; podaci: PodaciNatjecanja }) {
@@ -75,6 +117,8 @@ export default function Natjecanje({ natjecanje, podaci }: { natjecanje: Competi
   const sezona = pocetak == null ? null : oznakaSezone(pocetak);
   const sidra = sidraNatjecanja({ imaTablicu: tablica.vrsta !== "nema" });
   const polozaj = nasPolozaj(tablica, ourTeamId);
+  const kategorijaRasporeda = kategorijaNatjecanja(natjecanje);
+  const zadnjaUKupu = jeKup(natjecanje) ? ([...utakmice].reverse().find(isFinished) ?? null) : null;
 
   return (
     <article className="natj">
@@ -86,12 +130,19 @@ export default function Natjecanje({ natjecanje, podaci }: { natjecanje: Competi
       <header className="natj-heroj">
         <div className="omot natj-heroj__omot">
           <div className="natj-heroj__glavno">
+            <Mrvice
+              stavke={[
+                { naziv: "Početna", href: "/" },
+                { naziv: "Utakmice", href: "/utakmice" },
+                ...(kategorijaRasporeda
+                  ? [{ naziv: kategorijaRasporeda.naziv, href: putanjaRasporeda(kategorijaRasporeda) }]
+                  : []),
+                { naziv },
+              ]}
+            />
             <p className="natj-heroj__vrh">
-              <Link href="/" className="natj-heroj__put">
-                Početna
-              </Link>
-              <span className="oznaka natj-heroj__kategorija">{kategorija}</span>
-              {sezona && <span className="natj-heroj__sezona">{sezona}</span>}
+              <span className="oznaka oznaka--uzrast">{kategorija}</span>
+              {sezona && <span className="natj-heroj__sezona mono">{sezona}</span>}
             </p>
             <h1 className="natj-heroj__naslov">
               {/* riječ se ne lomi na crtici ("ZNS-a") */}
@@ -103,7 +154,11 @@ export default function Natjecanje({ natjecanje, podaci }: { natjecanje: Competi
               ))}
             </h1>
           </div>
-          {polozaj && <Polozaj polozaj={polozaj} />}
+          {polozaj ? (
+            <Polozaj polozaj={polozaj} />
+          ) : (
+            zadnjaUKupu && <KupPolozaj zadnja={zadnjaUKupu} ourTeamId={ourTeamId} />
+          )}
         </div>
       </header>
 

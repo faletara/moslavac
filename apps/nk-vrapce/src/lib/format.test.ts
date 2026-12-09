@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { competitionLabel, naslovVijesti, shortTeamName } from "./format";
+import { competitionLabel, dodatakRezultata, formatRound, naslovVijesti, shortTeamName } from "./format";
 
 describe("naslovVijesti", () => {
   it("skupi razmaknuta slova i verzal pretvori u rečenicu", () => {
@@ -31,5 +31,31 @@ describe("competitionLabel s punim godinama sezone", () => {
     expect(competitionLabel("PRVA NL CENTAR KADETI 2025/2026")).toMatchObject({ category: "Kadeti", godiste: null });
     expect(competitionLabel("TREĆA NL CENTAR 2025/2026")).toMatchObject({ category: "Seniori", competition: "Treća NL Centar" });
     expect(competitionLabel('2."B2" ZNL  LIMAČI 26/27 - 2017')).toMatchObject({ category: "Limači 2017." });
+  });
+});
+
+describe("dodatakRezultata", () => {
+  const strana = (extra: number | null, penalties: number | null) => ({ extra, penalties });
+
+  it("jedanaesterci, domaćin prvi", () => {
+    expect(dodatakRezultata({ home: strana(2, 4), away: strana(2, 5) })).toBe("jd. 4:5");
+  });
+
+  it("produžeci bez jedanaesteraca", () => {
+    expect(dodatakRezultata({ home: strana(3, null), away: strana(2, null) })).toBe("pr.");
+  });
+
+  it("redovno vrijeme nema dodatka", () => {
+    expect(dodatakRezultata({ home: strana(null, null), away: strana(null, null) })).toBeNull();
+  });
+});
+
+describe("formatRound", () => {
+  it("ligaško kolo i kolo kupa čitljivo", () => {
+    expect(formatRound("13")).toBe("13. kolo");
+    expect(formatRound("1/8F")).toBe("1/8 finala");
+    expect(formatRound("PF")).toBe("Polufinale");
+    expect(formatRound("F")).toBe("Finale");
+    expect(formatRound(null)).toBeNull();
   });
 });

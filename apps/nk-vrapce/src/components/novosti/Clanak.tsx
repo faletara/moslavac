@@ -12,6 +12,7 @@ import type { News } from "@/types/news";
 import Dijeli from "./Dijeli";
 import Galerija from "./Galerija";
 import Kartica from "./Kartica";
+import Mrvice from "@/components/zajednicko/Mrvice";
 import KarticaUtakmice from "./KarticaUtakmice";
 import TaboviClanka from "./TaboviClanka";
 import "./novosti.css";
@@ -34,10 +35,10 @@ function Heroj({ n, podaci }: { n: News; podaci: PodaciClanka }) {
   return (
     <header className={`dvoboj clanak-heroj${u ? " clanak-heroj--utakmica" : ""}`}>
       <div className="omot clanak-heroj__omot">
-        <nav className="clanak-heroj__put" aria-label="Putanja">
-          <Link href="/">Početna</Link>
-          <Link href="/novosti">Novosti</Link>
-        </nav>
+        <Mrvice
+          className="clanak-heroj__put"
+          stavke={[{ naziv: "Početna", href: "/" }, { naziv: "Novosti", href: "/novosti" }, { naziv: naslovVijesti(n.title) }]}
+        />
         {u && (
           <div className="clanak-heroj__utakmica">
             <VrhDvoboja m={u.utakmica} />

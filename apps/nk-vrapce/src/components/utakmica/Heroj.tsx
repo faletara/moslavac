@@ -2,6 +2,8 @@
 
 import Crest from "@/components/home/Crest";
 import Meta from "@/components/home/Meta";
+import Mrvice from "@/components/zajednicko/Mrvice";
+import { kategorijaUtakmice, putanjaRasporeda } from "@/lib/raspored";
 import {
   competitionLabel,
   formatDatum,
@@ -136,11 +138,7 @@ export function VrhDvoboja({ m }: { m: Match }) {
 
   return (
     <div className="dvoboj__vrh">
-      <span
-        className={`oznaka oznaka--${label.uzrast.toLocaleLowerCase("hr").replace(/\s+/g, "-")}`}
-      >
-        {label.category}
-      </span>
+      <span className="oznaka oznaka--uzrast">{label.category}</span>
       <Meta
         className="dvoboj__natjecanje"
         stavke={[label.competition, formatRound(m.round)]}
@@ -269,6 +267,22 @@ export function Semafor({
   );
 }
 
+function MrviceUtakmice({ m, domacin, gost }: { m: Match; domacin: string; gost: string }) {
+  const kategorija = kategorijaUtakmice(m);
+
+  return (
+    <Mrvice
+      className="dvoboj__mrvice"
+      stavke={[
+        { naziv: "Početna", href: "/" },
+        { naziv: "Utakmice", href: "/utakmice" },
+        ...(kategorija ? [{ naziv: kategorija.naziv, href: putanjaRasporeda(kategorija) }] : []),
+        { naziv: `${domacin} - ${gost}` },
+      ]}
+    />
+  );
+}
+
 /**
  * Heroj utakmice: noćna plava dubina kao na početnoj, grbovi i rezultat na
  * pločicama semafora. Prije utakmice mjesto pločica zauzme termin (dan,
@@ -305,6 +319,7 @@ export default function Heroj(props: {
       aria-labelledby="dvoboj-naslov"
     >
       <div className="omot dvoboj__omot">
+        <MrviceUtakmice m={m} domacin={domacin} gost={gost} />
         <VrhDvoboja m={m} />
 
         <h1 className="sr" id="dvoboj-naslov">

@@ -17,7 +17,7 @@ import { getHnsTeamId } from "@/lib/hns/client";
 import { toLiveMatch } from "@/lib/hns/matches";
 import { getTenant } from "@/lib/payload/getTenant";
 import { formatDatum, shortTeamName } from "@/lib/format";
-import { kategorijaZaSlug } from "@/lib/raspored";
+import { kategorijaUtakmice, kategorijaZaSlug } from "@/lib/raspored";
 import { BASE_URL } from "@/lib/siteUrl";
 import {
   podaciUtakmice,
@@ -200,6 +200,7 @@ export default async function UtakmicaPage({ params }: Props) {
             }
             prethodna={prethodna}
             sljedeca={sljedeca}
+            kategorija={kategorijaUtakmice(m)}
             ourTeamId={ourTeamId}
           />
         }

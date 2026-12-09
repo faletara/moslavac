@@ -5,7 +5,9 @@ import TrakaSidara from "@/components/natjecanje/TrakaSidara";
 import { Pilula } from "@/components/natjecanje/Sekcije";
 import "@/components/natjecanje/natjecanje.css";
 import { Karton, Lopta } from "@/components/utakmica/Ikone";
-import { formatDatum, shortTeamName } from "@/lib/format";
+import { LegendaForme } from "@/components/zajednicko/Forma";
+import Mrvice from "@/components/zajednicko/Mrvice";
+import { dodatakRezultata, formatDatum, shortTeamName } from "@/lib/format";
 import { pluralForm } from "@/lib/helpers/plural";
 import type { BlokNatjecanja, BrojkeNatjecanja, NastupIgraca, OsobaIgraca } from "@/lib/igrac";
 import { razdvojiIme } from "@/lib/momcad";
@@ -109,7 +111,8 @@ function Okvir({ ime, fotka, broj }: { ime: string; fotka: string | null; broj: 
   );
 }
 
-function Blok({ b, otvoren }: { b: BlokNatjecanja; otvoren: boolean }) {
+/** Prvi blok je natjecanje iz heroja: njegove brojke već stoje gore, pa ih ne ponavlja. */
+function Blok({ b, otvoren, brojke }: { b: BlokNatjecanja; otvoren: boolean; brojke: boolean }) {
   return (
     <section id={`natjecanje-${b.natjecanje.id}`} className="prf-blok" aria-labelledby={`naslov-${b.natjecanje.id}`}>
       <header className="prf-traka-naslova">
@@ -125,7 +128,7 @@ function Blok({ b, otvoren }: { b: BlokNatjecanja; otvoren: boolean }) {
         </div>
       </header>
       <div className="omot prf-blok__tijelo">
-        <Brojke brojke={b.brojke} varijanta="blok" />
+        {brojke && <Brojke brojke={b.brojke} varijanta="blok" />}
         <Nastupi otvoren={otvoren} broj={b.nastupi.length}>
           <NizNastupa nastupi={b.nastupi} />
         </Nastupi>
@@ -151,19 +154,20 @@ function Protivnik({ n }: { n: NastupIgraca }) {
   );
 }
 
+/** Rezultat kao svugdje na stranici: domaćin prvi; naš ishod nosi pločica P/N/I. */
 function Rezultat({ n }: { n: NastupIgraca }) {
   const { home, away } = n.utakmica.score;
 
   if (home.current == null || away.current == null) return <span className="prf-nastup__rez prf-nastup__rez--nema">–:–</span>;
 
-  // rezultat iz kuta igračeve momčadi: naš broj prvi
-  const [za, protiv] = n.utakmica.teamSide === "away" ? [away.current, home.current] : [home.current, away.current];
+  const dodatak = dodatakRezultata(n.utakmica.score);
 
   return (
     <span className="prf-nastup__rez">
-      {za}
+      {home.current}
       <i>:</i>
-      {protiv}
+      {away.current}
+      {dodatak && <small className="prf-nastup__dodatak">{dodatak}</small>}
     </span>
   );
 }
@@ -174,6 +178,14 @@ function NizNastupa({ nastupi }: { nastupi: NastupIgraca[] }) {
   }
 
   return (
+    <>
+    <LegendaForme
+      className="prf-nastupi__legenda"
+      dodatno={[
+        { znak: "D", opis: "doma" },
+        { znak: "G", opis: "u gostima" },
+      ]}
+    />
     <ol className="prf-nastupi">
       {nastupi.map((n, i) => {
         const ms = n.utakmica.kickoffAtUtcMs;
@@ -237,6 +249,7 @@ function NizNastupa({ nastupi }: { nastupi: NastupIgraca[] }) {
         );
       })}
     </ol>
+    </>
   );
 }
 
@@ -311,15 +324,15 @@ export default function Igrac({ igrac, podaci, jsonLd }: { igrac: OsobaIgraca; p
       <header className={`natj-heroj prf-heroj${fotka ? " prf-heroj--foto" : ""}`}>
         <div className="omot prf-heroj__omot">
           <div className="prf-heroj__glavno">
-            <p className="natj-heroj__vrh">
-              <Link href="/" className="natj-heroj__put" prefetch={false}>
-                Početna
-              </Link>
-              <Link href={kadar.putanja} className="natj-heroj__put prf-heroj__kadar" prefetch={false}>
-                Momčad
-              </Link>
-              <span className="oznaka natj-heroj__kategorija">{kadar.naziv}</span>
-            </p>
+            <Mrvice
+              className="prf-heroj__mrvice"
+              stavke={[
+                { naziv: "Početna", href: "/" },
+                { naziv: "Momčad", href: "/momcad" },
+                { naziv: kadar.naziv, href: kadar.putanja },
+                { naziv: `${ime} ${prezime}` },
+              ]}
+            />
             <h1 className="prf-ime">
               <span className="prf-ime__ime">{ime}</span> <span className="prf-ime__prezime">{prezime}</span>
             </h1>
@@ -358,7 +371,7 @@ export default function Igrac({ igrac, podaci, jsonLd }: { igrac: OsobaIgraca; p
 
       <div className="prf-blokovi">
         {profil.blokovi.map((b, i) => (
-          <Blok key={b.natjecanje.id} b={b} otvoren={i === 0} />
+          <Blok key={b.natjecanje.id} b={b} otvoren={i === 0} brojke={i > 0} />
         ))}
       </div>
 

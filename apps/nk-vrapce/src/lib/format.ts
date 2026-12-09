@@ -151,11 +151,18 @@ export function competitionLabel(name: string): CompetitionLabel {
   };
 }
 
-/** HNS kolo "13" → "13. kolo"; kup ("1/8F") ostaje kako jest. */
+/** HNS kolo "13" → "13. kolo"; kup "1/8F" → "1/8 finala", "PF" → "Polufinale", "F" → "Finale". */
 export function formatRound(round: string | null): string | null {
-  if (!round) return null;
+  const r = round?.trim();
+  if (!r) return null;
+  if (/^\d+$/.test(r)) return `${r}. kolo`;
 
-  return /^\d+$/.test(round) ? `${round}. kolo` : round;
+  const dio = r.match(/^(\d+\/\d+)\s*F$/iu);
+  if (dio) return `${dio[1]} finala`;
+  if (/^(PF|SF)$/iu.test(r)) return "Polufinale";
+  if (/^F$/iu.test(r)) return "Finale";
+
+  return r;
 }
 
 /** "7. 12. 2026." */
@@ -171,6 +178,22 @@ export const ISHOD = {
   D: { slovo: "N", rijec: "neriješeno" },
   L: { slovo: "I", rijec: "poraz" },
 } as const;
+
+/**
+ * Dodatak rezultatu kad utakmicu nije odlučilo 90 minuta: "jd. 4:5" nakon
+ * jedanaesteraca (domaćin prvi, kao i rezultat), "pr." nakon produžetaka.
+ */
+export function dodatakRezultata(score: {
+  home: { extra: number | null; penalties: number | null };
+  away: { extra: number | null; penalties: number | null };
+}): string | null {
+  const { home, away } = score;
+
+  if (home.penalties != null && away.penalties != null) return `jd. ${home.penalties}:${away.penalties}`;
+  if (home.extra != null && away.extra != null) return "pr.";
+
+  return null;
+}
 
 /** "Sub 5. 12." (bez zareza, za ploču polazaka) */
 export function formatDanKratko(ms: number): string {

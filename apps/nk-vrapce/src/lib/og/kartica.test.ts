@@ -60,11 +60,11 @@ describe("vrhUtakmice", () => {
     expect(vrhUtakmice(utakmica())).toEqual({ kategorija: "Seniori", stavke: ["Treća NL Centar", "15. kolo"] });
   });
 
-  it("mlađa kategorija s godištem, kup bez broja kola", () => {
+  it("mlađa kategorija s godištem, kolo kupa čitljivo", () => {
     // SAFETY: oznaka natjecanja čita samo naziv.
     const m = utakmica({ competition: { name: '2."B2" ZNL  LIMAČI 26/27 - 2017' } as Match["competition"], round: "1/8F" });
 
-    expect(vrhUtakmice(m)).toEqual({ kategorija: "Limači 2017.", stavke: ["2. B2 ZNL", "1/8F"] });
+    expect(vrhUtakmice(m)).toEqual({ kategorija: "Limači 2017.", stavke: ["2. B2 ZNL", "1/8 finala"] });
   });
 });
 

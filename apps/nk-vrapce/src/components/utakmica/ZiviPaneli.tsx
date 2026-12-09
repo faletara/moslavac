@@ -13,6 +13,7 @@ import {
   shortTeamName,
 } from "@/lib/format";
 import { calledOffLabel, isFinished, isLive } from "@/lib/hns/matchStatus";
+import { nazivNatjecanja } from "@/lib/natjecanje";
 import { putanjaNovosti } from "@/lib/novosti";
 import {
   prikazaniDogadaji,
@@ -596,7 +597,7 @@ export function Zapisnik(props: {
   return (
     <section className="zapisnik" aria-labelledby="zapisnik-naslov">
       <h2 className="zapisnik__naslov" id="zapisnik-naslov">
-        Zapisnik
+        {prije ? "Podaci" : "Zapisnik"}
       </h2>
       <dl className="zapisnik__popis">
         {zuti.length > 0 && <Red naziv="Žuti kartoni">{popis(zuti)}</Red>}
@@ -639,7 +640,7 @@ export function Zapisnik(props: {
         )}
         {m.competition && (
           <Red naziv="Natjecanje">
-            {[m.competition.name.trim(), formatRound(m.round)]
+            {[nazivNatjecanja(m.competition).naziv, formatRound(m.round)]
               .filter(Boolean)
               .join(", ")}
           </Red>
@@ -647,7 +648,11 @@ export function Zapisnik(props: {
         {ms != null && (
           <Red naziv="Početak">
             {formatDatum(ms)}
-            {imaSatnicu(ms) ? `, ${formatKickoff(ms)}` : ""}
+            {imaSatnicu(ms)
+              ? `, ${formatKickoff(ms)}`
+              : prije
+                ? ", satnica nije objavljena"
+                : ""}
           </Red>
         )}
       </dl>

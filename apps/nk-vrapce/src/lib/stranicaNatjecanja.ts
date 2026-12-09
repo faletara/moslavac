@@ -20,7 +20,7 @@ import {
   type NasPolozaj,
   type PrikazTablice,
 } from "./natjecanje";
-import { ligaKategorije } from "./raspored";
+import { ligeKategorije } from "./raspored";
 import { aktivnaSezona } from "./sezona";
 import { utakmiceSezone } from "./stranicaUtakmice";
 
@@ -105,28 +105,30 @@ export async function podaciNatjecanja(n: SId): Promise<PodaciNatjecanja> {
 }
 
 /**
- * Naše mjesto u ligi kategorije, za blok "Na tablici" na stranici kategorije.
- * `null` za kategoriju bez lige s tablicom ili dok nova sezona nema odigrano kolo.
+ * Naše mjesto u svakoj ligi kategorije, za blok "Na tablici" na stranici
+ * kategorije. Prazno za kategoriju bez lige s tablicom ili dok nova sezona
+ * nema odigrano kolo.
  */
 export async function naTabliciKategorije(
   kategorija: string,
-): Promise<{ natjecanje: SId; polozaj: NasPolozaj } | null> {
+): Promise<{ natjecanje: SId; polozaj: NasPolozaj }[]> {
   const sezona = await utakmiceSezone();
-  const liga = ligaKategorije(sezona, kategorija);
+  const lige = ligeKategorije(sezona, kategorija);
+  const teamId = Number(await getHnsTeamId());
+  const redovi = await Promise.all(
+    lige.map(async (liga) => {
+      const tablica = await fetchTeamStandings({ competitionId: liga.id, revalidate: PAGE_TTL });
+      const prikaz = prikazTablice({
+        natjecanje: liga,
+        tablica,
+        utakmice: poKolima(sezona.filter((m) => m.competition?.id === liga.id)),
+        prethodno: null,
+      });
+      const polozaj = nasPolozaj(prikaz, teamId);
 
-  if (!liga) return null;
+      return polozaj ? [{ natjecanje: liga, polozaj }] : [];
+    }),
+  );
 
-  const [teamId, tablica] = await Promise.all([
-    getHnsTeamId(),
-    fetchTeamStandings({ competitionId: liga.id, revalidate: PAGE_TTL }),
-  ]);
-  const prikaz = prikazTablice({
-    natjecanje: liga,
-    tablica,
-    utakmice: poKolima(sezona.filter((m) => m.competition?.id === liga.id)),
-    prethodno: null,
-  });
-  const polozaj = nasPolozaj(prikaz, Number(teamId));
-
-  return polozaj ? { natjecanje: liga, polozaj } : null;
+  return redovi.flat();
 }
