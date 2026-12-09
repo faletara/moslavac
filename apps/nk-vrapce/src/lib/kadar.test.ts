@@ -87,16 +87,27 @@ describe("kategorije kadra", () => {
 });
 
 describe("brojkeKategorije", () => {
-  it("nastupi i golovi kategorije iz zapisa njezinih natjecanja; minute samo kad ih imaju sva", () => {
-    const kadeti = new Set([4, 5]);
+  const kadeti = [KADETI_2, KADETI_1, c(9, "KUP ZNS-a - KADETI 26/27")];
 
-    expect(brojkeKategorije([zapis(4), zapis(5, { matchesPlayed: 1, goals: 0, minutesPlayed: 80 }), zapis(1)], kadeti)).toEqual({
-      nastupi: 3,
+  it("samo liga kategorije, s nazivom lige; bez zbroja lige i kupa", () => {
+    expect(brojkeKategorije([zapis(4), zapis(9, { matchesPlayed: 3, goals: 2 }), zapis(1)], kadeti)).toEqual({
+      liga: "Prva NL Centar",
+      nastupi: 2,
       golovi: 1,
-      minute: 230,
+      minute: 150,
+      uKadru: true,
     });
-    expect(brojkeKategorije([zapis(4), zapis(5, { minutesPlayed: null })], kadeti)?.minute).toBeNull();
-    expect(brojkeKategorije([zapis(1)], kadeti)).toEqual({ nastupi: 0, golovi: 0, minute: null });
+  });
+
+  it("igrač u dvije lige kategorije: liga s više nastupa; minute ostaju nepoznate, ne 0", () => {
+    const b = brojkeKategorije([zapis(4, { matchesPlayed: 1 }), zapis(5, { matchesPlayed: 6, minutesPlayed: null })], kadeti);
+
+    expect(b).toMatchObject({ liga: "1. A ZNL", nastupi: 6, minute: null });
+  });
+
+  it("samo kup: u kadru je, ali bez brojki lige; bez nastupa nije u kadru", () => {
+    expect(brojkeKategorije([zapis(9)], kadeti)).toEqual({ liga: null, nastupi: 0, golovi: 0, minute: null, uKadru: true });
+    expect(brojkeKategorije([zapis(4, { matchesPlayed: 0 }), zapis(1)], kadeti)).toMatchObject({ uKadru: false });
   });
 });
 
@@ -105,8 +116,8 @@ describe("spojiKadar", () => {
     const grupe = spojiKadar({
       postave: [postava(10, "Luka Marić", { broj: 7 }), postava(11, "Ivan Horvat", { broj: 1, vratar: true }), postava(11, "Ivan Horvat", { broj: 1 })],
       brojke: new Map([
-        [10, { nastupi: 9, golovi: 4, minute: 700 }],
-        [11, { nastupi: 12, golovi: 0, minute: 1080 }],
+        [10, { liga: "Treća NL Centar", nastupi: 9, golovi: 4, minute: 700, uKadru: true }],
+        [11, { liga: "Treća NL Centar", nastupi: 12, golovi: 0, minute: 1080, uKadru: true }],
       ]),
       roster: [roster(10, "MARIĆ Luka", { position: "napadac", jerseyNumber: 9, captain: true, photo: { cardUrl: "/m/luka.webp" } as RosterEntry["photo"] })],
       osobe: {},
@@ -120,7 +131,7 @@ describe("spojiKadar", () => {
       broj: 9,
       kapetan: true,
       fotka: "/m/luka.webp",
-      brojke: { nastupi: 9, golovi: 4, minute: 700 },
+      brojke: { liga: "Treća NL Centar", nastupi: 9, golovi: 4, minute: 700, uKadru: true },
       putanja: "/igraci/luka-maric-10",
       samoCms: false,
     });
@@ -142,12 +153,12 @@ describe("spojiKadar", () => {
     ]);
   });
 
-  it("igrač samo s klupe (0 nastupa) nije u kadru; HNS fotka ima prednost", () => {
+  it("igrač samo s klupe nije u kadru, igrač samo iz kupa jest; HNS fotka ima prednost", () => {
     const grupe = spojiKadar({
       postave: [postava(30, "Marko Novak"), postava(31, "Klupa Samo")],
       brojke: new Map([
-        [30, { nastupi: 2, golovi: 0, minute: null }],
-        [31, { nastupi: 0, golovi: 0, minute: null }],
+        [30, { liga: null, nastupi: 0, golovi: 0, minute: null, uKadru: true }],
+        [31, { liga: null, nastupi: 0, golovi: 0, minute: null, uKadru: false }],
       ]),
       roster: [],
       osobe: { 30: { ime: "Marko Novak", fotka: "/api/images/x" } },
@@ -182,8 +193,8 @@ describe("spojiKadar", () => {
     const grupe = spojiKadar({
       postave: [postava(1, "Ante Zec"), postava(2, "Bruno Abram"), postava(3, "Cvjetko Babić")],
       brojke: new Map([
-        [1, { nastupi: 3, golovi: 0, minute: 10 }],
-        [2, { nastupi: 3, golovi: 0, minute: 10 }],
+        [1, { liga: "x", nastupi: 3, golovi: 0, minute: 10, uKadru: true }],
+        [2, { liga: "x", nastupi: 3, golovi: 0, minute: 10, uKadru: true }],
       ]),
       roster: [],
       osobe: {},

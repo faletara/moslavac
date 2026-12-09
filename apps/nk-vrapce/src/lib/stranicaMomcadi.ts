@@ -108,7 +108,7 @@ export const kadarKategorije = cache(async (kategorija: KategorijaKadra): Promis
   const podaci = await uSerijama(personIds, async (personId) => {
     const [zapisi, osoba] = await Promise.all([zapisiIgraca(personId), osobaHns(personId)]);
 
-    return { personId, brojke: zapisi.ok ? brojkeKategorije(zapisi.records, ids) : null, osoba };
+    return { personId, brojke: zapisi.ok ? brojkeKategorije(zapisi.records, kategorija.natjecanja) : null, osoba };
   });
   const brojke = new Map<number, BrojkeKadra>();
   const osobe: Record<number, { ime: string; fotka: string | null }> = {};

@@ -51,11 +51,15 @@ function Brojka({ naziv, vrijednost }: { naziv: string; vrijednost: number | nul
   );
 }
 
-/** Kartica St. Paulija: ime gore lijevo, broj gore desno, fotka ili inicijali, tri brojke i "Profil". */
-function Kartica({ c, prva }: { c: ClanKadra; prva: boolean }) {
+/**
+ * Kartica St. Paulija: ime gore lijevo, broj gore desno, fotka ili inicijali,
+ * tri brojke lige i "Profil". Kad je liga igrača drukčija od lige kategorije
+ * (druga liga godišta, samo kup), kartica je imenuje.
+ */
+function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
   const inicijali = `${c.ime.charAt(0)}${c.prezime.charAt(0)}`.toLocaleUpperCase("hr");
-  const nastupi = c.brojke?.nastupi ?? (c.samoCms ? 0 : null);
-  const golovi = c.brojke?.golovi ?? (c.samoCms ? 0 : null);
+  const b = c.brojke?.liga ? c.brojke : null;
+  const svoja = c.brojke && c.brojke.liga !== liga ? (c.brojke.liga ?? "Samo kup") : null;
   const sadrzaj = (
     <>
       <div className="kdr-kartica__vrh">
@@ -76,7 +80,8 @@ function Kartica({ c, prva }: { c: ClanKadra; prva: boolean }) {
       </div>
       <div className={`kdr-kartica__foto${c.fotka ? "" : " kdr-kartica__foto--bez"}`}>
         {c.fotka ? (
-          <Image src={c.fotka} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 760px) 30vw, 46vw" preload={prva} />
+          // fotke nisu LCP (to je heroj); bez niskog prioriteta Lighthouse ih broji u LCP
+          <Image src={c.fotka} alt="" fill sizes="(min-width: 1440px) 300px, (min-width: 1024px) 22vw, (min-width: 760px) 30vw, 46vw" fetchPriority="low" />
         ) : (
           <>
             <Image src="/grb-336.webp" alt="" width={336} height={340} className="kdr-kartica__grb" />
@@ -87,10 +92,11 @@ function Kartica({ c, prva }: { c: ClanKadra; prva: boolean }) {
         )}
         {c.kapetan && <span className="naljepnica naljepnica--zlato kdr-kartica__kap">Kapetan</span>}
       </div>
+      {svoja && <p className="kdr-kartica__liga">{svoja}</p>}
       <dl className="kdr-kartica__brojke">
-        <Brojka naziv="Nastupi" vrijednost={nastupi} />
-        <Brojka naziv="Golovi" vrijednost={golovi} />
-        <Brojka naziv="Minute" vrijednost={c.brojke?.minute ?? null} />
+        <Brojka naziv="Nastupi" vrijednost={b?.nastupi ?? null} />
+        <Brojka naziv="Golovi" vrijednost={b?.golovi ?? null} />
+        <Brojka naziv="Minute" vrijednost={b?.minute ?? null} />
       </dl>
       {c.putanja && (
         <span className="kdr-kartica__profil" aria-hidden>
@@ -111,6 +117,15 @@ function Kartica({ c, prva }: { c: ClanKadra; prva: boolean }) {
       )}
     </li>
   );
+}
+
+/** Liga po kojoj kartice broje: ona koju ima najviše igrača kategorije. */
+function najcescaLiga(clanovi: ClanKadra[]): string | null {
+  const broj = new Map<string, number>();
+
+  for (const c of clanovi) if (c.brojke?.liga) broj.set(c.brojke.liga, (broj.get(c.brojke.liga) ?? 0) + 1);
+
+  return [...broj].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
 function Prazno({ znak, children }: { znak: string; children: React.ReactNode }) {
@@ -168,7 +183,7 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
   const broj = grupe.reduce((s, g) => s + g.clanovi.length, 0);
   const oznakaS = sezona != null ? oznakaSezone(sezona) : null;
   const liga = kategorija.natjecanja.find((n) => !jeKup(n)) ?? null;
-  const prvi = grupe[0]?.clanovi[0]?.kljuc;
+  const ligaKadra = najcescaLiga(grupe.flatMap((g) => g.clanovi));
 
   return (
     <article className="kdr">
@@ -176,7 +191,7 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
         <div className="omot natj-heroj__omot">
           <div className="natj-heroj__glavno">
             <p className="natj-heroj__vrh">
-              <Link href="/" className="natj-heroj__put">
+              <Link href="/" className="natj-heroj__put" prefetch={false}>
                 Početna
               </Link>
               <span className="oznaka natj-heroj__kategorija">Momčad</span>
@@ -212,18 +227,26 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
               )}
             </Prazno>
           ) : (
-            grupe.map((g) => (
+            <>
+            {ligaKadra && (
+              <p className="kdr-kadar__liga">
+                Nastupi, golovi i minute: <b>{ligaKadra}</b>
+                {oznakaS && <span>{oznakaS}</span>}
+              </p>
+            )}
+            {grupe.map((g) => (
               <section key={g.naziv} className="kdr-grupa" aria-labelledby={`grupa-${g.naziv}`}>
                 <h2 id={`grupa-${g.naziv}`} className="kdr-grupa__naslov">
                   {g.naziv}
                 </h2>
                 <ol className="kdr-mreza">
                   {g.clanovi.map((c) => (
-                    <Kartica key={c.kljuc} c={c} prva={c.kljuc === prvi} />
+                    <Kartica key={c.kljuc} c={c} liga={ligaKadra} />
                   ))}
                 </ol>
               </section>
-            ))
+            ))}
+            </>
           )}
         </div>
       </section>

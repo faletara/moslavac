@@ -22,7 +22,9 @@
 }
 .prf-ime__ime { color: var(--na-plavoj); font-size: .62em; letter-spacing: -.03em; line-height: .95; }
 @media (prefers-reduced-motion: no-preference) {
-  .prf-ime__ime, .prf-ime__prezime { animation: prf-uvod .7s cubic-bezier(.2,.8,.2,1) both; }
+  /* ime je LCP: samo pomak, bez prozirnosti, da se iscrta odmah */
+  .prf-ime__ime, .prf-ime__prezime { animation: prf-pomak .7s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes prf-pomak { from { transform: translateY(14px); } }
   .prf-ime__prezime { animation-delay: .06s; }
   .prf-heroj__brojke .prf-brojka { animation: prf-uvod .6s cubic-bezier(.2,.8,.2,1) both; }
   .prf-heroj__brojke .prf-brojka:nth-child(2) { animation-delay: .1s; }
@@ -36,7 +38,6 @@
   display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: .1em .3em 0;
   background: var(--zlato) var(--tekstura); color: var(--tinta); font: 700 1.6rem/1 var(--disp); letter-spacing: -.02em; border-radius: 3px;
 }
-.prf-heroj--foto .prf-heroj__broj { display: none; }
 @media (min-width: 1024px) { .prf-heroj__broj { display: none; } }
 
 .prf-heroj__brojke { display: grid; gap: 12px; padding-top: clamp(14px, 2vw, 22px); border-top: 1px solid var(--crta-n); max-width: 720px; }
@@ -52,7 +53,7 @@
 }
 .prf-okvir__foto { object-fit: cover; object-position: 50% 12%; z-index: 1; }
 .prf-okvir__broj {
-  position: absolute; z-index: 2; left: 18px; bottom: 6px;
+  position: absolute; z-index: 3; left: 18px; bottom: 6px;
   font: 700 clamp(5rem, 9vw, 8rem)/.8 var(--disp); letter-spacing: -.05em; color: var(--zlato);
   text-shadow: 0 10px 30px rgba(11, 24, 70, .6);
 }
@@ -63,9 +64,32 @@
   -webkit-text-stroke: 2px rgba(244, 243, 238, .7);
 }
 @media (max-width: 1023px) {
-  .prf-okvir { justify-self: stretch; max-width: none; aspect-ratio: 5 / 4; }
   .prf-okvir--bez { display: none; }
-  .prf-heroj--foto .prf-okvir { order: 2; }
+  .prf-okvir__broj { display: none; }
+  /* mobitel: mala fotka uz ime, brojke ostaju na prvom ekranu */
+  .prf-heroj--foto .prf-heroj__omot {
+    grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; row-gap: clamp(14px, 2vw, 24px);
+    grid-template-areas: "vrh vrh" "ime foto" "uloga foto" "brojke brojke";
+  }
+  .prf-heroj--foto .prf-heroj__glavno { display: contents; }
+  .prf-heroj--foto .natj-heroj__vrh { grid-area: vrh; }
+  .prf-heroj--foto .prf-ime { grid-area: ime; align-self: end; font-size: clamp(2.4rem, 11vw, 5.6rem); }
+  .prf-heroj--foto .prf-heroj__uloga { grid-area: uloga; }
+  .prf-heroj--foto .prf-heroj__brojke, .prf-heroj--foto .prf-heroj__bez { grid-area: brojke; }
+  .prf-heroj--foto .prf-okvir { grid-area: foto; align-self: end; width: clamp(88px, 26vw, 140px); max-width: none; }
+}
+/* desktop: fotka u plavom duotonu (siva slika množena na svijetloplavoj, tamne sjene u noćnoj plavoj) */
+@media (min-width: 1024px) {
+  .prf-heroj--foto .prf-okvir { background: #A9BFFF; }
+  .prf-heroj--foto .prf-okvir__foto { filter: grayscale(1) contrast(1.15) brightness(1.06); mix-blend-mode: multiply; }
+  .prf-heroj--foto .prf-okvir::after {
+    content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: var(--plava-2); mix-blend-mode: lighten;
+  }
+  .prf-heroj--foto .prf-okvir::before {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    background: linear-gradient(160deg, transparent 58%, var(--zlato) 58.2%, var(--zlato) 59.4%, transparent 59.6%);
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .prf-okvir { animation: prf-okvir .8s cubic-bezier(.2,.8,.2,1) both; }
@@ -73,7 +97,7 @@
 }
 
 /* ---------- Brojke ---------- */
-.prf-brojke { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.prf-brojke { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
 .prf-brojka { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; min-width: 0; }
 .prf-brojke--heroj .prf-brojka { justify-content: space-between; }
 .prf-brojka dt { font: 700 .7rem/1.2 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--na-plavoj); }
@@ -81,12 +105,9 @@
 .prf-brojka__v { font: 700 clamp(2.3rem, 4.6vw, 3.8rem)/.9 var(--disp); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .prf-brojka__pod { font: 600 .7rem/1.2 var(--tekst); color: var(--na-plavoj); }
 .prf-brojka--nema .prf-brojka__v { color: rgba(244, 243, 238, .45); }
-.prf-kartoni { gap: 4px clamp(14px, 1.6vw, 22px); }
-.prf-karton { display: inline-flex; align-items: center; gap: 7px; }
-.prf-karton .karton { width: 13px; height: 19px; transform: rotate(8deg) translateY(-.1em); }
-.prf-brojke--blok .prf-karton .karton { width: 17px; height: 24px; }
-.prf-karton--nula { opacity: .45; }
-.prf-karton[hidden] { display: none; }
+.prf-brojka--karton dd { align-items: center; flex-wrap: nowrap; }
+.prf-brojka--karton .karton { flex: none; width: 13px; height: 19px; transform: rotate(8deg) translateY(-.1em); }
+.prf-brojke--blok .prf-brojka--karton .karton { width: 18px; height: 26px; }
 
 .prf-brojke--heroj { gap: 0; }
 .prf-brojke--heroj .prf-brojka { padding: 2px 14px 0; border-left: 1px solid var(--crta-n); }
@@ -97,8 +118,7 @@
   .prf-brojke--heroj .prf-brojka { padding-inline: 10px; }
   .prf-brojke--heroj .prf-brojka__v { font-size: 2rem; }
   .prf-brojke--heroj .prf-brojka dt { font-size: .62rem; letter-spacing: .1em; }
-  .prf-brojke--heroj .prf-karton .karton { font-size: 1.1rem; }
-  .prf-brojke--heroj .prf-kartoni { gap: 2px 8px; }
+  .prf-brojke--heroj .prf-brojka--karton .karton { width: 10px; height: 15px; }
 }
 
 /* pločice u bloku: kao rezultat na utakmici, nastupi u zlatu */
@@ -111,7 +131,8 @@
 .prf-brojke--blok .prf-brojka:first-child dt { color: var(--tinta); }
 .prf-brojke--blok .prf-brojka__v { font-size: clamp(2.6rem, 5vw, 4.2rem); }
 @media (max-width: 760px) {
-  .prf-brojke--blok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prf-brojke--blok { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prf-brojke--blok.prf-brojke--pet .prf-brojka:first-child { grid-column: 1 / -1; min-height: 96px; }
   .prf-brojke--blok .prf-brojka { min-height: 108px; padding: 14px; }
 }
 
@@ -148,20 +169,24 @@
 }
 .prf-blok__tijelo { display: grid; gap: clamp(20px, 3vw, 32px); padding-top: clamp(20px, 3vw, 32px); }
 
-/* ---------- Preklopni popis (shadcn Accordion) ---------- */
-.prf-preklop { border-top: 2px solid var(--papir); }
-.prf-preklop .prf-preklop__stavka { border-bottom: 1px solid var(--crta-n); }
-.prf-preklop .prf-preklop__okidac {
-  align-items: center; min-height: 60px; padding: 12px 0; border-radius: 0; color: var(--papir);
-  font: 700 .88rem/1.2 var(--tekst); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+/* ---------- Preklopni popis (<details>: sadržaj je u HTML-u i sklopljen) ---------- */
+.prf-preklop { border-top: 2px solid var(--papir); border-bottom: 1px solid var(--crta-n); }
+.prf-preklop__okidac {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 12px 0;
+  color: var(--papir); font: 700 .88rem/1.2 var(--tekst); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; list-style: none;
 }
-.prf-preklop .prf-preklop__okidac:hover { text-decoration: none; }
-.prf-preklop .prf-preklop__okidac:hover .prf-preklop__naslov { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 6px; text-decoration-thickness: 2px; }
-.prf-preklop .prf-preklop__okidac:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; box-shadow: none; }
-.prf-preklop .prf-preklop__okidac svg { width: 22px; height: 22px; color: var(--zlato); translate: 0; }
+.prf-preklop__okidac::-webkit-details-marker { display: none; }
+.prf-preklop__okidac:hover .prf-preklop__naslov { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.prf-preklop__okidac:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; }
+.prf-preklop__strelica { flex: none; width: 22px; height: 22px; color: var(--zlato); transition: transform .25s cubic-bezier(.2,.8,.2,1); }
+.prf-preklop[open] .prf-preklop__strelica { transform: rotate(180deg); }
 .prf-preklop__naslov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .prf-preklop__broj { font: 500 .78rem/1 var(--mono); letter-spacing: .04em; text-transform: none; color: var(--na-plavoj); }
-.prf-preklop .prf-preklop__sadrzaj { padding-bottom: 8px; font-size: 1rem; }
+.prf-preklop__sadrzaj { padding-bottom: 8px; font-size: 1rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .prf-preklop[open] .prf-preklop__sadrzaj { animation: prf-otvori .3s cubic-bezier(.2,.8,.2,1); }
+  @keyframes prf-otvori { from { opacity: 0; transform: translateY(-6px); } }
+}
 
 /* ---------- Nastupi ---------- */
 .prf-nastupi li + li { border-top: 1px solid var(--crta-n); }

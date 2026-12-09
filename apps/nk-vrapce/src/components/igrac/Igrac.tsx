@@ -16,18 +16,20 @@ import "./igrac.css";
 const NASTUP = { one: "nastup", few: "nastupa", many: "nastupa" };
 const GOL = { one: "gol", few: "gola", many: "golova" };
 const MINUTA = { one: "minuta", few: "minute", many: "minuta" };
+const ZUTI = { one: "žuti karton", few: "žuta kartona", many: "žutih kartona" };
+const CRVENI = { one: "crveni karton", few: "crvena kartona", many: "crvenih kartona" };
 
 /** "Treća NL Centar" uz kategoriju kad nije seniorska ("Prva NL Centar · Juniori"). */
 function NazivBloka({ b }: { b: BlokNatjecanja }) {
   return b.seniori ? <>{b.naziv}</> : <>{`${b.naziv} · ${b.kategorija}`}</>;
 }
 
-/** Četiri brojke natjecanja: kao rezultat na utakmici, bez zbroja kroz natjecanja. */
+/** Brojke natjecanja kao pločice, bez zbroja kroz natjecanja; crveni samo kad ih ima. */
 function Brojke({ brojke, varijanta }: { brojke: BrojkeNatjecanja; varijanta: "heroj" | "blok" }) {
   const { nastupi, minute, golovi, zuti, crveni } = brojke;
 
   return (
-    <dl className={`prf-brojke prf-brojke--${varijanta}`}>
+    <dl className={`prf-brojke prf-brojke--${varijanta}${crveni > 0 ? " prf-brojke--pet" : ""}`}>
       <div className="prf-brojka">
         <dt>Nastupi</dt>
         <dd>
@@ -65,21 +67,24 @@ function Brojke({ brojke, varijanta }: { brojke: BrojkeNatjecanja; varijanta: "h
           <span className="sr"> {pluralForm(golovi, GOL)}</span>
         </dd>
       </div>
-      <div className="prf-brojka">
-        <dt>Kartoni</dt>
-        <dd className="prf-kartoni">
-          <span className="prf-karton">
-            <span className="prf-brojka__v">{zuti}</span>
-            <Karton boja="zuti" />
-            <span className="sr"> žutih,</span>
-          </span>
-          <span className={`prf-karton${crveni === 0 ? " prf-karton--nula" : ""}`} hidden={varijanta === "heroj" && crveni === 0}>
-            <span className="prf-brojka__v">{crveni}</span>
-            <Karton boja="crveni" />
-            <span className="sr"> crvenih</span>
-          </span>
+      <div className="prf-brojka prf-brojka--karton">
+        <dt>Žuti kartoni</dt>
+        <dd>
+          <span className="prf-brojka__v">{zuti}</span>
+          <Karton boja="zuti" />
+          <span className="sr"> {pluralForm(zuti, ZUTI)}</span>
         </dd>
       </div>
+      {crveni > 0 && (
+        <div className="prf-brojka prf-brojka--karton">
+          <dt>Crveni kartoni</dt>
+          <dd>
+            <span className="prf-brojka__v">{crveni}</span>
+            <Karton boja="crveni" />
+            <span className="sr"> {pluralForm(crveni, CRVENI)}</span>
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
@@ -93,7 +98,7 @@ function Okvir({ ime, fotka, broj }: { ime: string; fotka: string | null; broj: 
     <figure className={`prf-okvir${fotka ? "" : " prf-okvir--bez"}`} aria-hidden>
       {broj != null && <span className="prf-okvir__broj">{broj}</span>}
       {fotka ? (
-        <Image src={fotka} alt="" fill sizes="(min-width: 1024px) 420px, 70vw" className="prf-okvir__foto" preload />
+        <Image src={fotka} alt="" fill sizes="(min-width: 1024px) 400px, 112px" className="prf-okvir__foto" loading="eager" />
       ) : (
         <>
           <Image src="/grb-336.webp" alt="" width={336} height={340} className="prf-okvir__grb" />
@@ -121,7 +126,7 @@ function Blok({ b, otvoren }: { b: BlokNatjecanja; otvoren: boolean }) {
       </header>
       <div className="omot prf-blok__tijelo">
         <Brojke brojke={b.brojke} varijanta="blok" />
-        <Nastupi id={`nastupi-${b.natjecanje.id}`} otvoren={otvoren} broj={b.nastupi.length}>
+        <Nastupi otvoren={otvoren} broj={b.nastupi.length}>
           <NizNastupa nastupi={b.nastupi} />
         </Nastupi>
       </div>
@@ -239,7 +244,7 @@ function Ranije({ blokovi }: { blokovi: BlokNatjecanja[] }) {
   return (
     <section className="prf-ranije" aria-labelledby="ranije-naslov">
       <div className="omot">
-        <Nastupi id="ranije" otvoren={false} broj={blokovi.length} naslov={<span id="ranije-naslov">Ranije sezone</span>} vrsta="natjecanja">
+        <Nastupi otvoren={false} broj={blokovi.length} naslov={<span id="ranije-naslov">Ranije sezone</span>} vrsta="natjecanja">
           <table className="prf-ranije__tablica">
             <caption className="sr">Nastupi u ranijim sezonama, po natjecanju</caption>
             <thead>
@@ -307,10 +312,10 @@ export default function Igrac({ igrac, podaci, jsonLd }: { igrac: OsobaIgraca; p
         <div className="omot prf-heroj__omot">
           <div className="prf-heroj__glavno">
             <p className="natj-heroj__vrh">
-              <Link href="/" className="natj-heroj__put">
+              <Link href="/" className="natj-heroj__put" prefetch={false}>
                 Početna
               </Link>
-              <Link href={kadar.putanja} className="natj-heroj__put prf-heroj__kadar">
+              <Link href={kadar.putanja} className="natj-heroj__put prf-heroj__kadar" prefetch={false}>
                 Momčad
               </Link>
               <span className="oznaka natj-heroj__kategorija">{kadar.naziv}</span>

@@ -4,6 +4,7 @@ import type { Competition, Match, PlayerCompetitionRecord } from "@/types/hns";
 import type { RosterEntry, RosterPosition } from "@/types/roster";
 import { competitionLabel } from "./format";
 import { putanjaIgraca, rangKategorije } from "./igrac";
+import { jeKup, nazivNatjecanja } from "./natjecanje";
 import { kategorijaZaSlug } from "./raspored";
 import { razdvojiIme } from "./momcad";
 import type { OdlukaSluga } from "./utakmica";
@@ -62,21 +63,36 @@ export function odlukaKategorije(slug: string, kategorije: KategorijaKadra[]): O
 }
 
 export interface BrojkeKadra {
+  /** Liga iz koje su brojke ("Treća NL Centar"); `null` kad je igrač igrao samo kup. */
+  liga: string | null;
   nastupi: number;
   golovi: number;
-  /** `null` kad ih neko natjecanje kategorije ne vodi; nikad 0 umjesto nepoznatog. */
+  /** `null` kad ih liga ne vodi; nikad 0 umjesto nepoznatog. */
   minute: number | null;
+  /** Nastupio je u bilo kojem natjecanju kategorije (i kupu), pa je u kadru. */
+  uKadru: boolean;
 }
 
-/** Brojke igrača u kategoriji: zapisi njezinih natjecanja (liga i kup su ista momčad). */
-export function brojkeKategorije(zapisi: PlayerCompetitionRecord[], natjecanja: Set<number>): BrojkeKadra {
-  const svoji = zapisi.filter((z) => z.competition?.id != null && natjecanja.has(z.competition.id) && z.matchesPlayed > 0);
-  const minute = svoji.length > 0 && svoji.every((z) => z.minutesPlayed != null);
+/**
+ * Brojke igrača u kategoriji iz jedne lige, bez zbroja lige i kupa. Kad je
+ * igrao u dvije lige kategorije (godišta), vrijedi ona s više nastupa.
+ */
+export function brojkeKategorije(zapisi: PlayerCompetitionRecord[], natjecanja: Competition[]): BrojkeKadra {
+  const svoji = zapisi.filter((z) => z.matchesPlayed > 0 && natjecanja.some((n) => n.id === z.competition?.id));
+  const liga = svoji
+    .flatMap((z) => {
+      const n = natjecanja.find((d) => d.id === z.competition?.id);
+
+      return n && !jeKup(n) ? [{ z, n }] : [];
+    })
+    .sort((a, b) => b.z.matchesPlayed - a.z.matchesPlayed)[0];
 
   return {
-    nastupi: svoji.reduce((s, z) => s + z.matchesPlayed, 0),
-    golovi: svoji.reduce((s, z) => s + z.goals, 0),
-    minute: minute ? svoji.reduce((s, z) => s + (z.minutesPlayed ?? 0), 0) : null,
+    liga: liga ? nazivNatjecanja(liga.n).naziv : null,
+    nastupi: liga?.z.matchesPlayed ?? 0,
+    golovi: liga?.z.goals ?? 0,
+    minute: liga?.z.minutesPlayed ?? null,
+    uKadru: svoji.length > 0,
   };
 }
 
@@ -183,7 +199,7 @@ export function spojiKadar(p: {
   for (const [personId, n] of zadnja) {
     const brojke = p.brojke.get(personId) ?? null;
 
-    if (brojke && brojke.nastupi === 0) continue;
+    if (brojke && !brojke.uKadru) continue;
 
     const r = cms.get(personId);
     const ime = p.osobe[personId]?.ime || n.ime;

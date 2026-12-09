@@ -1593,7 +1593,9 @@ a.red:focus-visible { outline-offset: -3px; }
 }
 
 /* Ime našeg igrača u postavi, tijeku, strijelcima i kartonima vodi na profil */
+/* najmanje 24 px visine (WCAG 2.5.8) i kad je ime sitno, kao na terenu postave */
 .ime-igraca {
+  display: inline-flex; align-items: center; min-height: 24px; max-width: 100%;
   color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
   transition: text-decoration-color .2s;
