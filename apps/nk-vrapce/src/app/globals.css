@@ -1257,11 +1257,42 @@ body:has(.raspored) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .tvoja__veza:hover { color: var(--zlato); }
 .tvoja__lbl { font-weight: 500; color: var(--na-plavoj); }
 @keyframes tvoja-ulaz { from { opacity: 0; transform: translateY(6px); } }
+.rvrh__akcije { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; }
+.rvrh__akcije:empty { display: none; }
+.rvrh__akcije .tvoja { margin-block: 0; }
 @media (min-width: 900px) {
   .rvrh__glava { grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
   .rvrh__naslov, .rvrh__pod { grid-column: 1; }
-  .tvoja { grid-column: 2; grid-row: 1 / 3; align-self: end; }
+  .rvrh__akcije { grid-column: 2; grid-row: 1 / 3; align-self: end; flex-direction: column; align-items: flex-end; }
 }
+
+/* ---------- Pretplata na kalendar ---------- */
+.pretplata .ikona { color: currentColor; }
+.pretplata .pretplata__znak { width: 16px; height: 16px; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.pretplata[data-state="open"] { background: var(--papir); }
+.pretplata[data-state="open"] .pretplata__znak { transform: rotate(180deg); }
+.pretplata__izbornik {
+  width: min(340px, calc(100vw - 32px)); padding: 0; border: 2px solid var(--tinta); border-radius: 0;
+  background: var(--papir); color: var(--tinta); font-family: var(--tekst);
+  box-shadow: 0 24px 40px -20px rgba(11, 24, 70, .6);
+}
+.pretplata__naslov {
+  display: grid; gap: 4px; padding: 16px 18px 12px;
+  font: 700 .74rem/1.2 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--kralj);
+}
+.pretplata__naslov span { font: 500 .88rem/1.35 var(--tekst); letter-spacing: 0; text-transform: none; color: var(--siva); }
+.pretplata__stavka {
+  display: grid; gap: 2px; min-height: 52px; padding: 10px 18px; border-radius: 0;
+  font: 700 1rem/1.2 var(--tekst); color: var(--tinta); text-decoration: none; cursor: pointer;
+  border-top: 1px solid var(--rub);
+}
+.pretplata__stavka small { font: 500 .8rem/1.3 var(--tekst); color: var(--siva); }
+/* Fokus stavke je zlatna podloga (Radix ga vodi strelicama); prsten bi prelazio na susjedne stavke. */
+.pretplata__stavka:focus, .pretplata__stavka[data-highlighted] { background: var(--zlato); color: var(--tinta); outline: none; }
+.pretplata__stavka:focus small, .pretplata__stavka[data-highlighted] small { color: var(--tinta); }
+.pretplata__crta { height: 2px; margin: 0; background: var(--tinta); }
+.pretplata__crta + .pretplata__stavka { border-top: 0; }
+.pretplata__stavka .pretplata__url { font: 500 .72rem/1.4 var(--mono); overflow-wrap: anywhere; }
 
 /* ---------- Sljedeća ---------- */
 .slj { display: grid; gap: 14px; }

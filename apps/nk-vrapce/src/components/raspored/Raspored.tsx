@@ -12,11 +12,14 @@ import {
   shortTeamName,
   zagrebDate,
 } from "@/lib/format";
+import { pretplataNaKalendar } from "@/lib/kalendar";
 import { nasIshod, nazivNatjecanja, putanjaNatjecanja, type NasPolozaj } from "@/lib/natjecanje";
 import { putanjaRasporeda, type Kategorija, type Mjesec, type RasporedStranice } from "@/lib/raspored";
+import { BASE_URL } from "@/lib/siteUrl";
 import { putanjaUtakmice, stanjeUtakmice } from "@/lib/utakmica";
 import type { Competition, Match, Team } from "@/types/hns";
 import Chipovi from "./Chipovi";
+import Pretplata from "./Pretplata";
 import { TvojaKategorija, ZapamtiKategoriju } from "./Zapamti";
 
 export interface NaTablici {
@@ -86,11 +89,19 @@ export default function Raspored({
               <span className="sr"> — raspored i rezultati</span>
             </h1>
             <Meta className="rvrh__pod mono" stavke={["Raspored i rezultati", sezona]} />
-            {kategorija ? (
-              <ZapamtiKategoriju slug={kategorija.slug} />
-            ) : (
-              <TvojaKategorija kategorije={kategorije} />
-            )}
+            <div className="rvrh__akcije">
+              {kategorija ? (
+                <ZapamtiKategoriju slug={kategorija.slug} />
+              ) : (
+                <TvojaKategorija kategorije={kategorije} />
+              )}
+              {!prazno && (
+                <Pretplata
+                  naziv={kategorija ? `Utakmice: ${kategorija.naziv}` : "Utakmice svih kategorija"}
+                  poveznice={pretplataNaKalendar(kategorija, BASE_URL)}
+                />
+              )}
+            </div>
           </div>
 
           <Sljedece

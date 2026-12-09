@@ -14,7 +14,7 @@ import {
   uputeDoIgralista,
 } from "@/lib/utakmica";
 import type { HeadToHead, Match, TeamRanking } from "@/types/hns";
-import { Pribadaca } from "./Ikone";
+import { Kalendar, Pribadaca } from "./Ikone";
 import { Otkaz } from "./ZiviPaneli";
 
 export { Panel, Postave, Tijek, Zapisnik } from "./ZiviPaneli";
@@ -385,24 +385,3 @@ export function Najava({
   );
 }
 
-function Kalendar() {
-  return (
-    <svg className="ikona" viewBox="0 0 20 20" aria-hidden focusable="false">
-      <rect
-        x="2.5"
-        y="4"
-        width="15"
-        height="13.5"
-        rx="1.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-      <path
-        d="M2.5 8.5h15M6.5 2v4M13.5 2v4"
-        stroke="currentColor"
-        strokeWidth="1.6"
-      />
-    </svg>
-  );
-}
