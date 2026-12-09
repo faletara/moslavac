@@ -4,7 +4,7 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import Pokret from "@/components/pokret/Pokret";
 import Uvod from "@/components/pokret/Uvod";
-import { getHomeData, sekcije as dostupneSekcije } from "@/lib/home";
+import { getNavSekcije } from "@/lib/home";
 import ClubRootShell from "@/lib/app-shell/shell/ClubRootShell";
 import { clubMetadataRoute } from "@/lib/app-shell/shell/clubRoutes";
 import { BASE_URL } from "@/lib/siteUrl";
@@ -55,8 +55,8 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Navigacija nudi samo sekcije koje početna prikazuje; podaci su isti zahtjev kao i stranica.
-  const sekcije = [...dostupneSekcije(await getHomeData())];
+  // Navigacija nudi samo sekcije koje početna prikazuje, iz podataka s dnevnim TTL-om (ADR 0003).
+  const sekcije = await getNavSekcije();
 
   return (
     <ClubRootShell

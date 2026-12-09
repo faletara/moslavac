@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { ONE_DAY_TTL } from "@/lib/helpers/cacheTtl";
 import { computeSeasonStats, type SeasonStats } from "@/lib/helpers/seasonStats";
 import { getHnsTeamId, getSeniorCompetitionFilter } from "@/lib/hns/client";
 import { fetchAllCompetitions, fetchCompetitionMatches } from "@/lib/hns/competitions";
@@ -12,6 +13,7 @@ import type { Competition, Facility, Match, TeamRanking } from "@/types/hns";
 import type { News } from "@/types/news";
 import { competitionLabel } from "./format";
 import { igraci, type Igrac } from "./momcad";
+import { sekcije, type Sekcija } from "./sekcije";
 import { kandidatiSezona, odaberiSezonu, oznakaSezone, polozaj, type Polozaj } from "./sezona";
 import { fetchShop, type Shop } from "./shop";
 import { uzrasti, type Uzrast } from "./skola";
@@ -59,8 +61,7 @@ export interface HomeData {
   shop: Shop | null;
 }
 
-/** Sekcije početne koje postoje samo s podacima; navigacija nudi samo one koje se prikazuju. */
-export type Sekcija = "sezona" | "raspored" | "momcad" | "novosti" | "shop";
+export { sekcije, type Sekcija };
 
 async function bezGreske<T>(opis: string, obecanje: Promise<T>, zamjena: T): Promise<T> {
   try {
@@ -117,6 +118,7 @@ async function prikazSezone(
   natjecanja: Competition[],
   filter: string | null,
   ourTeamId: number,
+  revalidate?: number,
 ): Promise<PrikazSezone | null> {
   // Dvije najnovije sezone: nova se prikazuje od prvog odigranog kola, do tada prošla.
   const kandidati = await Promise.all(
@@ -124,7 +126,7 @@ async function prikazSezone(
       .slice(0, 2)
       .map(async (k) => {
         const stats = computeSeasonStats(
-          await fetchCompetitionMatches({ competitionId: k.natjecanje.id }),
+          await fetchCompetitionMatches({ competitionId: k.natjecanje.id, revalidate }),
           ourTeamId,
         );
 
@@ -135,7 +137,7 @@ async function prikazSezone(
 
   if (!odabrana) return null;
 
-  const tablica = await fetchTeamStandings({ competitionId: odabrana.natjecanje.id });
+  const tablica = await fetchTeamStandings({ competitionId: odabrana.natjecanje.id, revalidate });
 
   return {
     liga: competitionLabel(odabrana.natjecanje.name).competition,
@@ -147,30 +149,43 @@ async function prikazSezone(
   };
 }
 
-async function ucitaj(): Promise<HomeData> {
-  const nowMs = Date.now();
+/**
+ * Podaci zajednički početnoj i navigaciji. `revalidate` nadjačava zadane TTL-ove
+ * fetchera; bez njega vrijede zadani (utakmice 60 s, tablica 180 s).
+ */
+async function ucitajOsnovu(revalidate?: number) {
   const teamId = await bezGreske("HNS id kluba", getHnsTeamId(), "");
   const ourTeamId = Number(teamId);
 
   const [sveUtakmice, svaNatjecanja, filter, news, shop, roster] = await Promise.all([
-    teamId ? fetchAllMatches() : Promise.resolve([]),
-    teamId ? fetchAllCompetitions() : Promise.resolve([]),
+    teamId ? fetchAllMatches({ revalidate }) : Promise.resolve([]),
+    teamId ? fetchAllCompetitions({ revalidate }) : Promise.resolve([]),
     bezGreske("Filtar lige seniora", getSeniorCompetitionFilter(), null),
     bezGreske("Novosti", fetchNewsPaginated({ page: 1, size: NEWS_SHOWN }).then((n) => n.content), []),
-    fetchShop(),
+    fetchShop(revalidate),
     bezGreske("Momčad iz CMS-a", fetchRoster(), []),
   ]);
 
-  const utakmice = await osvjeziPocetu(dedupe(sveUtakmice), nowMs);
+  return { teamId, ourTeamId, sveUtakmice: dedupe(sveUtakmice), svaNatjecanja, filter, news, shop, roster };
+}
+
+/** Popis svih natjecanja nosi i prošlu sezonu; ona iz utakmica su rezerva ako popis zakaže. */
+function svaNatjecanjaS(svaNatjecanja: Competition[], utakmice: Match[]): Competition[] {
+  return [...svaNatjecanja, ...utakmice.flatMap((m) => (m.competition ? [m.competition] : []))];
+}
+
+async function ucitaj(): Promise<HomeData> {
+  const nowMs = Date.now();
+  const { teamId, ourTeamId, sveUtakmice, svaNatjecanja, filter, news, shop, roster } = await ucitajOsnovu();
+
+  const utakmice = await osvjeziPocetu(sveUtakmice, nowMs);
   const heroj = stanjeHeroja({
     zadnja: zadnjaSeniora(utakmice),
     sljedeca: sljedecaSeniora(utakmice, nowMs),
     nowMs,
   });
   const najava = heroj.vrsta === "sljedeca" ? heroj.utakmica : null;
-
-  // Popis svih natjecanja nosi i prošlu sezonu; ona iz utakmica su rezerva ako popis zakaže.
-  const natjecanja = [...svaNatjecanja, ...utakmice.flatMap((m) => (m.competition ? [m.competition] : []))];
+  const natjecanja = svaNatjecanjaS(svaNatjecanja, utakmice);
 
   const [herojIgraliste, sezona, hnsFotke] = await Promise.all([
     najava ? fetchVenue(najava, IGRALISTE_TTL) : Promise.resolve(null),
@@ -191,17 +206,24 @@ async function ucitaj(): Promise<HomeData> {
   };
 }
 
-/** Podaci početne, jednom po zahtjevu (koriste ih i stranica i navigacija u layoutu). */
+/** Podaci početne, jednom po zahtjevu (metapodaci i stranica). */
 export const getHomeData = cache(ucitaj);
 
-export function sekcije(data: HomeData): Set<Sekcija> {
-  const s = new Set<Sekcija>();
+/**
+ * Sekcije za navigaciju u root layoutu. Layout dijeli rok renderiranja sa svim
+ * rutama, a Next uzima najkraći rok na ruti, pa ovdje svi pozivi traju dan:
+ * kratki TTL početne vratio bi statične stranice (utakmice) na renderiranje
+ * svakih 30–60 s (ADR 0003). Navigacija zato kasni za početnom do jednog dana.
+ */
+export const getNavSekcije = cache(async (): Promise<Sekcija[]> => {
+  const nowMs = Date.now();
+  const { teamId, ourTeamId, sveUtakmice, svaNatjecanja, filter, news, shop, roster } = await ucitajOsnovu(ONE_DAY_TTL);
 
-  if (data.sezona && (data.sezona.stats.played > 0 || data.sezona.tablica.length > 0)) s.add("sezona");
-  if (data.raspored) s.add("raspored");
-  if (data.igraci.length > 0) s.add("momcad");
-  if (data.news.length > 0) s.add("novosti");
-  if (data.shop) s.add("shop");
+  const sezona = teamId
+    ? await prikazSezone(svaNatjecanjaS(svaNatjecanja, sveUtakmice), filter, ourTeamId, ONE_DAY_TTL)
+    : null;
 
-  return s;
-}
+  return [
+    ...sekcije({ sezona, raspored: odaberiRaspored(sveUtakmice, nowMs), igraci: igraci(roster), news, shop }),
+  ];
+});
