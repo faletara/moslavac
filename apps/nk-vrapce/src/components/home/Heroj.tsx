@@ -23,7 +23,8 @@ const OSVJEZI_UZIVO_MS = 60_000;
 /**
  * Prvi ekran, kompozicija B: plava ploha, golemo VRAPČE s fotkom igrališta u
  * slovima u pozadini, a u prvom planu utakmica seniora koja je sada važna:
- * uživo, najava (danas, sutra ili sljedeća) ili rezultat.
+ * uživo, najava ili rezultat. Najava nosi datum, bez vremenskih riječi
+ * ("danas", "sutra").
  */
 export default function Heroj({ stanje, igraliste, ourTeamId, sekcije }: HerojProps) {
   return (
@@ -49,7 +50,7 @@ export default function Heroj({ stanje, igraliste, ourTeamId, sekcije }: HerojPr
             </Semafor>
           )}
           {stanje.vrsta === "sljedeca" && (
-            <Najava match={stanje.utakmica} dan={stanje.dan} venue={igraliste} ourTeamId={ourTeamId}>
+            <Najava match={stanje.utakmica} venue={igraliste} ourTeamId={ourTeamId}>
               {stanje.uz && <MalaZadnja match={stanje.uz} ourTeamId={ourTeamId} />}
             </Najava>
           )}
@@ -172,18 +173,14 @@ function Detalji({ match }: { match: Match }) {
   );
 }
 
-const DAN = { danas: "Danas", sutra: "Sutra" } as const;
-
 /** Najava utakmice seniora: semafor nosi satnicu umjesto rezultata. */
 function Najava({
   match,
-  dan,
   venue,
   ourTeamId,
   children,
 }: {
   match: Match;
-  dan: "danas" | "sutra" | null;
   venue: Facility | null;
   ourTeamId: number;
   children: React.ReactNode;
@@ -196,7 +193,7 @@ function Najava({
   return (
     <article className="ploha ploha--najava" aria-labelledby="rez-naslov" data-p="h-ploha">
       <h2 className="sr" id="rez-naslov">
-        {dan ? `${DAN[dan]}, ` : datum ? `${datum}, ` : ""}
+        {datum ? `${datum}, ` : ""}
         {sat ? `u ${sat}, ` : ""}
         {domacin} - {gost}
         {venue ? `, ${venue.name}` : ""}
@@ -221,10 +218,10 @@ function Najava({
       <Detalji match={match} />
       <div className="ploha__dno">
         <div className="najava">
-          <p className="najava__dan">{dan ? DAN[dan] : datum}</p>
+          <p className="najava__dan">{datum}</p>
           <Meta
             className="najava__gdje mono"
-            stavke={[dan ? datum : null, sat ? null : "Satnica nije objavljena", venue?.name]}
+            stavke={[sat ? null : "Satnica nije objavljena", venue?.name]}
           />
         </div>
         {children}
