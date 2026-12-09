@@ -1,12 +1,14 @@
+import type { Viewport } from "next";
 import { Anton, Caveat_Brush, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
+import DonjaTraka from "@/components/layout/DonjaTraka";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import Pokret from "@/components/pokret/Pokret";
 import Uvod from "@/components/pokret/Uvod";
-import { getNavSekcije } from "@/lib/home";
 import ClubRootShell from "@/lib/app-shell/shell/ClubRootShell";
 import { clubMetadataRoute } from "@/lib/app-shell/shell/clubRoutes";
+import { navigacijaKluba } from "@/lib/navigacijaKluba";
 import { BASE_URL } from "@/lib/siteUrl";
 
 /*
@@ -51,6 +53,13 @@ const jetbrains = JetBrains_Mono({
 
 export const generateMetadata = clubMetadataRoute(BASE_URL);
 
+/** `viewport-fit=cover`: donja traka sjeda iznad home indikatora preko `safe-area-inset-bottom`. */
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
+
 /**
  * Prije prvog crtanja, ako pokret nije smanjen, skripta ubaci u <head> stil
  * `#pokret-stil` koji drži elemente s `data-p` prozirnima dok ih Pokret ne
@@ -67,8 +76,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Navigacija nudi samo sekcije koje početna prikazuje, iz podataka s dnevnim TTL-om (ADR 0003).
-  const sekcije = await getNavSekcije();
+  const nav = await navigacijaKluba();
 
   return (
     <ClubRootShell
@@ -81,9 +89,10 @@ export default async function RootLayout({
       <a className="preskoci" href="#sadrzaj">
         Preskoči na sadržaj
       </a>
-      <Header sekcije={sekcije} />
+      <Header poveznice={nav.sve} />
       <main id="sadrzaj">{children}</main>
-      <Footer sekcije={sekcije} />
+      <Footer poveznice={nav.sve} />
+      <DonjaTraka nav={nav} />
       <Pokret />
     </ClubRootShell>
   );

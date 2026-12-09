@@ -1,13 +1,13 @@
 import Image from "next/image";
+import Link from "next/link";
 import { KLUB } from "@/lib/club";
-import type { Sekcija } from "@/lib/home";
-import { hrefSidra, izbornik } from "./nav";
+import type { Poveznica } from "@/lib/navigacija";
 
 /**
  * Tamnoplavo podnožje, nastavak plakata "Dođi na utakmicu" (adresa je tamo, pa
- * je ovdje nema): grb s imenom, sekcije stranice, kontakti i traka s izvorom podataka.
+ * je ovdje nema): grb s imenom, iste destinacije kao navigacija, kontakti i traka s izvorom podataka.
  */
-export default function Footer({ sekcije }: { sekcije: Sekcija[] }) {
+export default function Footer({ poveznice }: { poveznice: Poveznica[] }) {
   return (
     <footer className="podnozje">
       <div className="omot">
@@ -25,11 +25,15 @@ export default function Footer({ sekcije }: { sekcije: Sekcija[] }) {
               Stranica
             </h2>
             <ul>
-              {izbornik(sekcije).map((l) => (
-                <li key={l.href}>
-                  <a href={hrefSidra(l.href, false)}>{l.label}</a>
-                </li>
-              ))}
+              {poveznice
+                .filter((p) => !p.vanjska)
+                .map((p) => (
+                  <li key={p.href}>
+                    <Link href={p.href} prefetch={false}>
+                      {p.label}
+                    </Link>
+                  </li>
+                ))}
             </ul>
           </nav>
 
