@@ -12,11 +12,17 @@ import {
   shortTeamName,
   zagrebDate,
 } from "@/lib/format";
-import { ishodUtakmice, type Kategorija, type Mjesec, type RasporedStranice } from "@/lib/raspored";
+import { nasIshod, nazivNatjecanja, putanjaNatjecanja, type NasPolozaj } from "@/lib/natjecanje";
+import type { Kategorija, Mjesec, RasporedStranice } from "@/lib/raspored";
 import { putanjaUtakmice, stanjeUtakmice } from "@/lib/utakmica";
-import type { Match, Team } from "@/types/hns";
+import type { Competition, Match, Team } from "@/types/hns";
 import Chipovi from "./Chipovi";
 import { TvojaKategorija, ZapamtiKategoriju } from "./Zapamti";
+
+export interface NaTablici {
+  natjecanje: Competition;
+  polozaj: NasPolozaj;
+}
 
 function ime(team: Team | null): string {
   return team ? shortTeamName(team.name) : "?";
@@ -45,10 +51,12 @@ export default function Raspored({
   model,
   kategorija,
   ourTeamId,
+  naTablici = null,
 }: {
   model: RasporedStranice;
   kategorija: Kategorija | null;
   ourTeamId: number;
+  naTablici?: NaTablici | null;
 }) {
   const { kategorije, sljedece, nadolazece, odigrane, brojOdigranih, sezona } = model;
   const prazno = nadolazece.length === 0 && odigrane.length === 0;
@@ -91,6 +99,7 @@ export default function Raspored({
             svi={!kategorija}
             ourTeamId={ourTeamId}
             prazno={prazno}
+            naTablici={naTablici}
           />
         </div>
       </section>
@@ -119,9 +128,7 @@ export default function Raspored({
               <div className="rpauza">
                 <p className="rpauza__lbl mono">Raspored</p>
                 <p className="rpauza__naslov">Nema zakazanih utakmica</p>
-                <p className="rpauza__tekst">
-                  Novi termini pojavljuju se ovdje čim ih HNS objavi.
-                </p>
+                <p className="rpauza__tekst">Novi termini pojavljuju se ovdje čim ih HNS objavi.</p>
               </div>
             )}
 
@@ -154,71 +161,104 @@ function Sljedece({
   svi,
   ourTeamId,
   prazno,
+  naTablici,
 }: {
   utakmice: Match[];
   zadnja: Match | null;
   svi: boolean;
   ourTeamId: number;
   prazno: boolean;
+  naTablici: NaTablici | null;
 }) {
+  if (svi) {
+    if (utakmice.length === 0) return <SljedecaPrazna prazno={prazno} />;
+
+    return (
+      <div className="slj">
+        <p className="slj__lbl">Sljedeća po kategoriji</p>
+        <ul className="slj__niz">
+          {utakmice.map((m, i) => (
+            <li key={m.id} style={{ "--i": i } as React.CSSProperties}>
+              <Kartica m={m} ourTeamId={ourTeamId} />
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   // Kategorija bez zakazane utakmice na vrhu drži zadnji rezultat, ne prazninu.
-  if (utakmice.length === 0 && !svi && zadnja) {
-    return (
-      <div className="slj">
-        <p className="slj__lbl">Zadnja utakmica</p>
-        <Kartica m={zadnja} ourTeamId={ourTeamId} velika />
-        <p className="slj__napomena mono">Sljedeći termin nije objavljen</p>
-      </div>
-    );
-  }
+  const m = utakmice[0] ?? zadnja;
 
-  if (utakmice.length === 0) {
-    return (
-      <div className="slj slj--prazno">
-        <p className="slj__lbl">Sljedeća</p>
-        <div className="slj__pauza">
-          <span className="slj__crtice mono" aria-hidden>
-            --:--
-          </span>
-          <p>
-            <b>{prazno ? "Raspored nije objavljen" : "Nema zakazane utakmice"}</b>
-            <span>Termin stiže s HNS-a čim bude objavljen.</span>
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!svi) {
-    return (
-      <div className="slj">
-        <p className="slj__lbl">Sljedeća</p>
-        <Kartica m={utakmice[0]} ourTeamId={ourTeamId} velika />
-      </div>
-    );
-  }
+  if (!m) return <SljedecaPrazna prazno={prazno} />;
 
   return (
     <div className="slj">
-      <p className="slj__lbl">Sljedeća po kategoriji</p>
-      <ul className="slj__niz">
-        {utakmice.map((m, i) => (
-          <li key={m.id} style={{ "--i": i } as React.CSSProperties}>
-            <Kartica m={m} ourTeamId={ourTeamId} />
-          </li>
-        ))}
-      </ul>
+      <p className="slj__lbl">{utakmice[0] ? "Sljedeća" : "Zadnja utakmica"}</p>
+      <div className={`slj__mreza${naTablici ? " slj__mreza--tablica" : ""}`}>
+        <Kartica m={m} ourTeamId={ourTeamId} velika />
+        {naTablici && <Tablica {...naTablici} />}
+      </div>
+      {!utakmice[0] && <p className="slj__napomena mono">Sljedeći termin nije objavljen</p>}
     </div>
   );
 }
 
-/** Semafor sljedeće utakmice: grb · satnica u zlatnoj kutiji · grb, ispod dan, igralište i kategorija. */
+function SljedecaPrazna({ prazno }: { prazno: boolean }) {
+  return (
+    <div className="slj slj--prazno">
+      <p className="slj__lbl">Sljedeća</p>
+      <div className="slj__pauza">
+        <span className="slj__crtice mono" aria-hidden>
+          –
+        </span>
+        <p>
+          <b>{prazno ? "Raspored nije objavljen" : "Nema zakazane utakmice"}</b>
+          <span>Termin stiže s HNS-a čim bude objavljen.</span>
+        </p>
+      </div>
+    </div>
+  );
+}
+
+/** Blok uz semafor kategorije: naše mjesto i bodovi, poveznica na ligu. */
+function Tablica({ natjecanje, polozaj }: NaTablici) {
+  const { naziv } = nazivNatjecanja(natjecanje);
+
+  return (
+    <Link className="ntab" href={putanjaNatjecanja(natjecanje)} prefetch={false}>
+      <span className="ntab__lbl">Na tablici</span>
+      <span className="ntab__brojke">
+        <span className="ntab__mjesto">{polozaj.mjesto}.</span>
+        <span className="ntab__bod">
+          {polozaj.bodovi} <small>bod.</small>
+        </span>
+      </span>
+      {polozaj.forma.length > 0 && (
+        <span className="mforma ntab__forma">
+          {polozaj.forma.map((f, i) => (
+            <span key={i} className={`mforma__k forma__k--${ISHOD[f].slovo}`} title={ISHOD[f].rijec}>
+              <span aria-hidden>{ISHOD[f].slovo}</span>
+              <span className="sr">{ISHOD[f].rijec}</span>
+            </span>
+          ))}
+        </span>
+      )}
+      <span className="ntab__liga">
+        {naziv} <span aria-hidden>→</span>
+        <span className="sr">, tablica</span>
+      </span>
+    </Link>
+  );
+}
+
+/** Semafor utakmice: grb · satnica u zlatnoj kutiji (ili rezultat) · grb, ispod dan, igralište i kategorija. */
 function Kartica({ m, ourTeamId, velika = false }: { m: Match; ourTeamId: number; velika?: boolean }) {
   const label = competitionLabel(m.competition?.name ?? "");
   const ms = m.kickoffAtUtcMs;
   const stanje = stanjeUtakmice(m);
   const uzivo = stanje === "uzivo";
-  const ishod = ishodUtakmice(m, ourTeamId);
+  const ishod = nasIshod(m, ourTeamId);
   const satnica = ms != null && imaSatnicu(ms) ? formatKickoff(ms) : null;
   const igraliste = m.facility ? [m.facility.name, velika ? m.facility.place : null].filter(Boolean).join(", ") : null;
   const sadrzaj = (
@@ -245,10 +285,7 @@ function Kartica({ m, ourTeamId, velika = false }: { m: Match; ourTeamId: number
           ) : satnica ? (
             <span className="kar__kutija">{satnica}</span>
           ) : (
-            <span className="kar__kutija kar__kutija--bez" title="Satnica nije objavljena">
-              <span aria-hidden>--:--</span>
-              <span className={velika ? "kar__bez" : "sr"}>Satnica nije objavljena</span>
-            </span>
+            <span className="kar__bez mono">Satnica nije objavljena</span>
           )}
           {ishod && (
             <span className={`kar__ishod forma__k--${ISHOD[ishod].slovo}`}>
@@ -312,33 +349,36 @@ function Mjeseci({ mjeseci, svi, ourTeamId }: { mjeseci: Mjesec[]; svi: boolean;
   ));
 }
 
+/**
+ * Red popisa. Na mobitelu jedan sitni red (datum, kategorija, liga, kolo,
+ * doma/gosti) pa grb · rezultat ili satnica · grb; na desktopu datum je
+ * veliki broj lijevo. Cijeli red je poveznica na utakmicu.
+ */
 function Red({ m, svi, ourTeamId }: { m: Match; svi: boolean; ourTeamId: number }) {
   const label = competitionLabel(m.competition?.name ?? "");
   const ms = m.kickoffAtUtcMs;
   const stanje = stanjeUtakmice(m);
   const otkazano = calledOffLabel(m);
-  const ishod = ishodUtakmice(m, ourTeamId);
+  const ishod = nasIshod(m, ourTeamId);
   const { home, away } = m.score;
   const igrano = (stanje === "pregled" || stanje === "uzivo") && home.current != null && away.current != null;
   const satnica = ms != null && imaSatnicu(ms) ? formatKickoff(ms) : null;
   const doma = m.homeTeam?.id === ourTeamId;
+  const dan = ms != null ? formatMatchDay(ms).split(",")[0] : null;
   const sadrzaj = (
     <>
-      <span className="red__datum">
-        {ms != null ? (
-          <>
-            <span className="red__broj">{datumBroj(ms)}</span>
-            <span className="red__dan mono">{formatMatchDay(ms).split(",")[0]}</span>
-          </>
-        ) : (
-          <span className="red__broj red__broj--bez">-</span>
-        )}
+      <span className="red__datum" aria-hidden>
+        <span className={`red__broj${ms == null ? " red__broj--bez" : ""}`}>{ms != null ? datumBroj(ms) : "–"}</span>
+        {dan && <span className="red__dan mono">{dan}</span>}
       </span>
       <span className="red__meta">
+        <span className="red__mdatum">
+          {ms != null ? `${dan} ${datumBroj(ms)}` : "Termin nije objavljen"}
+        </span>
         {svi && <span className={klasaUzrasta(m)}>{label.category}</span>}
         <Meta
           className="red__liga"
-          stavke={[label.competition, formatRound(m.round), doma ? "Doma" : "Gosti", m.facility?.name]}
+          stavke={[doma ? "Doma" : "Gosti", label.competition, formatRound(m.round), m.facility?.name]}
         />
       </span>
       <span className="red__par">
@@ -357,8 +397,8 @@ function Red({ m, svi, ourTeamId }: { m: Match; svi: boolean; ourTeamId: number 
         ) : satnica ? (
           <span className="red__sred red__sred--sat">{satnica}</span>
         ) : (
-          <span className="red__sred red__sred--bez" title="Satnica nije objavljena">
-            <span aria-hidden>--:--</span>
+          <span className="red__sred red__sred--bez">
+            <span aria-hidden>–</span>
             <span className="sr">Satnica nije objavljena</span>
           </span>
         )}
@@ -385,10 +425,11 @@ function Red({ m, svi, ourTeamId }: { m: Match; svi: boolean; ourTeamId: number 
   );
   const klasa = `red red--${stanje}`;
 
+  // Običan <a>, ne <Link>: stotine redova kao klijentske komponente koče hidrataciju na mobitelu.
   return m.allowDetail !== false && m.id != null ? (
-    <Link className={klasa} href={putanjaUtakmice(m)} prefetch={false}>
+    <a className={klasa} href={putanjaUtakmice(m)}>
       {sadrzaj}
-    </Link>
+    </a>
   ) : (
     <div className={klasa}>{sadrzaj}</div>
   );

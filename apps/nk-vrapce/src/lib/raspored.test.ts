@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { Match } from "@/types/hns";
+import type { Competition, Match } from "@/types/hns";
 import {
-  ishodUtakmice,
   jeKategorija,
   kategorijaUtakmice,
   kategorijeRasporeda,
+  ligaKategorije,
   metaRasporeda,
   rasporedJsonLd,
   rasporedStranice,
@@ -132,22 +132,6 @@ describe("rasporedStranice", () => {
   });
 });
 
-describe("ishodUtakmice", () => {
-  it("iz našeg kuta, doma i u gostima", () => {
-    expect(ishodUtakmice(utakmica(SENIORI), 1)).toBe("W");
-    expect(ishodUtakmice(utakmica(SENIORI), 2)).toBe("L");
-    expect(
-      ishodUtakmice(utakmica(SENIORI, { score: { home: { current: 1 }, away: { current: 1 } } } as Partial<Match>), 2),
-    ).toBe("D");
-  });
-
-  it("samo odigrana utakmica s rezultatom ima ishod", () => {
-    expect(ishodUtakmice(utakmica(SENIORI, { liveStatus: "RUNNING" }), 1)).toBeNull();
-    expect(ishodUtakmice(utakmica(SENIORI, { score: { home: {}, away: {} } } as Partial<Match>), 1)).toBeNull();
-    expect(ishodUtakmice(utakmica(SENIORI), 77)).toBeNull();
-  });
-});
-
 describe("naslov, opis i JSON-LD", () => {
   it("naslov i opis nose ključni pojam kategorije", () => {
     expect(metaRasporeda(null, "Sezona 2026./27.")).toEqual({
@@ -197,5 +181,32 @@ describe("naslov, opis i JSON-LD", () => {
     const [mrvice] = rasporedJsonLd({ kategorija: null, utakmice: [], baseUrl: "https://nk-vrapce.hr" });
 
     expect(mrvice.itemListElement.map((i) => i.name)).toEqual(["Početna", "Utakmice"]);
+  });
+});
+
+describe("ligaKategorije", () => {
+  it("liga kategorije s tablicom, bez kupa; od dviju lige ona s više naših utakmica", () => {
+    const liga = { id: 7, name: KADETI } as Competition;
+    const druga = { id: 8, name: "2. ZNL KADETI 26/27" } as Competition;
+    const kup = { id: 9, name: "KUP ZNS-a KADETI 26/27" } as Competition;
+    const sezona = [
+      utakmica(KADETI, { competition: liga }),
+      utakmica(KADETI, { competition: liga }),
+      utakmica(KADETI, { competition: druga }),
+      utakmica(KADETI, { competition: kup }),
+      utakmica(KADETI, { competition: kup }),
+      utakmica(KADETI, { competition: kup }),
+      utakmica(SENIORI, { competition: { id: 1, name: SENIORI } as Competition }),
+    ] as Match[];
+
+    expect(ligaKategorije(sezona, "kadeti")?.id).toBe(7);
+    expect(ligaKategorije(sezona, "seniori")?.id).toBe(1);
+  });
+
+  it("natjecanje bez tablice ili kategorija samo s kupom: nema lige", () => {
+    const bezTablice = { id: 3, name: JUNIORI, showStandings: false } as Competition;
+
+    expect(ligaKategorije([utakmica(JUNIORI, { competition: bezTablice })] as Match[], "juniori")).toBeNull();
+    expect(ligaKategorije([], "juniori")).toBeNull();
   });
 });

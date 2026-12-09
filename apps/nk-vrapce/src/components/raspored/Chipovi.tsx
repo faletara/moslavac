@@ -1,32 +1,54 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { putanjaRasporeda, type Kategorija } from "@/lib/raspored";
 
 /**
  * Sticky traka kategorija: poveznice na stranice kategorija, ne tabovi, jer
- * svaka kategorija ima svoj URL. Na mobitelu traka klizi vodoravno, pa se
- * aktivni chip pri učitavanju dovede u vidno polje (samo vodoravno, bez
- * pomicanja stranice).
+ * svaka kategorija ima svoj URL. Kad traka ne stane, rub koji skriva chipove
+ * blijedi, a desno stoji strelica kao naznaka da se traka kliže. Aktivni chip
+ * se pri učitavanju dovede u vidno polje (samo vodoravno, bez pomicanja
+ * stranice).
  */
 export default function Chipovi({ kategorije, aktivna }: { kategorije: Kategorija[]; aktivna: string | null }) {
   const niz = useRef<HTMLUListElement>(null);
+  const [rubovi, setRubovi] = useState({ lijevo: false, desno: false });
 
   useEffect(() => {
     const ul = niz.current;
-    const chip = ul?.querySelector<HTMLElement>('[aria-current="page"]');
 
-    if (!ul || !chip) return;
+    if (!ul) return;
 
-    const lijevo = chip.offsetLeft - (ul.clientWidth - chip.offsetWidth) / 2;
+    const chip = ul.querySelector<HTMLElement>('[aria-current="page"]');
 
-    ul.scrollLeft = Math.max(0, lijevo);
+    if (chip) ul.scrollLeft = Math.max(0, chip.offsetLeft - (ul.clientWidth - chip.offsetWidth) / 2);
+
+    const provjeri = () =>
+      setRubovi({
+        lijevo: ul.scrollLeft > 2,
+        desno: ul.scrollLeft + ul.clientWidth < ul.scrollWidth - 2,
+      });
+    const promatrac = new ResizeObserver(provjeri);
+
+    provjeri();
+    ul.addEventListener("scroll", provjeri, { passive: true });
+    promatrac.observe(ul);
+
+    return () => {
+      ul.removeEventListener("scroll", provjeri);
+      promatrac.disconnect();
+    };
   }, [aktivna]);
 
   return (
-    <nav className="chipovi" aria-label="Kategorije">
-      <div className="omot">
+    <nav
+      className="chipovi"
+      aria-label="Kategorije"
+      data-lijevo={rubovi.lijevo ? "" : undefined}
+      data-desno={rubovi.desno ? "" : undefined}
+    >
+      <div className="omot chipovi__omot">
         <ul className="chipovi__niz" ref={niz}>
           {[null, ...kategorije].map((k) => {
             const slug = k?.slug ?? null;
@@ -45,6 +67,7 @@ export default function Chipovi({ kategorije, aktivna }: { kategorije: Kategorij
             );
           })}
         </ul>
+        <span className="chipovi__naznaka" aria-hidden />
       </div>
     </nav>
   );

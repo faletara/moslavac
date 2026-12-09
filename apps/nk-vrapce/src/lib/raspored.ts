@@ -1,8 +1,9 @@
 import { slugify } from "@/lib/helpers/slug";
 import { isCalledOff, isFinished, isLive } from "@/lib/hns/matchStatus";
-import type { Match } from "@/types/hns";
+import type { Competition, Match } from "@/types/hns";
 import type { BreadcrumbListJsonLd } from "@/types/jsonld";
 import { competitionLabel, zagrebDate, zagrebDayKey } from "./format";
+import { jeKup } from "./natjecanje";
 import { aktivnaSezona, oznakaSezone, sezonaIzNaziva } from "./sezona";
 import { putanjaUtakmice } from "./utakmica";
 
@@ -156,22 +157,6 @@ export function rasporedStranice(
   };
 }
 
-/** Ishod odigrane utakmice iz našeg kuta; `null` prije kraja, bez rezultata ili kad nismo u paru. */
-export function ishodUtakmice(m: Match, ourTeamId: number): "W" | "D" | "L" | null {
-  const { home, away } = m.score;
-
-  if (!isFinished(m) || home.current == null || away.current == null) return null;
-
-  const strana = m.homeTeam?.id === ourTeamId ? "home" : m.awayTeam?.id === ourTeamId ? "away" : null;
-
-  if (!strana) return null;
-
-  const za = strana === "home" ? home.current : away.current;
-  const protiv = strana === "home" ? away.current : home.current;
-
-  return za > protiv ? "W" : za < protiv ? "L" : "D";
-}
-
 export function putanjaRasporeda(kategorija: Kategorija | null): string {
   return kategorija ? `/utakmice/${kategorija.slug}` : "/utakmice";
 }
@@ -242,4 +227,25 @@ export function rasporedJsonLd({
         .map((m, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}${putanjaUtakmice(m)}` })),
     },
   ];
+}
+
+/**
+ * Liga kategorije za blok "Na tablici": natjecanje s tablicom, bez kupa. Kad
+ * kategorija igra dvije lige (kadeti), ona u kojoj imamo više utakmica.
+ */
+export function ligaKategorije(utakmice: Match[], kategorija: string): (Competition & { id: number }) | null {
+  const broj = new Map<number, { liga: Competition & { id: number }; n: number }>();
+
+  for (const m of utakmice) {
+    const c = m.competition;
+
+    if (c?.id == null || jeKup(c) || kategorijaUtakmice(m)?.slug !== kategorija) continue;
+
+    const zapis = broj.get(c.id) ?? { liga: { ...c, id: c.id }, n: 0 };
+
+    zapis.n++;
+    broj.set(c.id, zapis);
+  }
+
+  return [...broj.values()].sort((a, b) => b.n - a.n)[0]?.liga ?? null;
 }

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getHnsTeamId } from "@/lib/hns/client";
 import { metaRasporeda, rasporedJsonLd, type Kategorija } from "@/lib/raspored";
 import { BASE_URL } from "@/lib/siteUrl";
+import { naTabliciKategorije } from "@/lib/stranicaNatjecanja";
 import { raspored } from "@/lib/stranicaUtakmice";
 import Raspored from "./Raspored";
 
@@ -21,7 +22,11 @@ export async function metadataRasporeda(kategorija: Kategorija | null): Promise<
 
 /** `/utakmice` (bez kategorije) i `/utakmice/<kategorija>`: podaci, JSON-LD i stranica. */
 export default async function StranicaRasporeda({ kategorija }: { kategorija: Kategorija | null }) {
-  const [model, teamId] = await Promise.all([raspored(kategorija?.slug ?? null), getHnsTeamId()]);
+  const [model, teamId, naTablici] = await Promise.all([
+    raspored(kategorija?.slug ?? null),
+    getHnsTeamId(),
+    kategorija ? naTabliciKategorije(kategorija.slug) : null,
+  ]);
   const utakmice = [...model.nadolazece, ...model.odigrane].flatMap((g) => g.utakmice);
   const jsonLd = rasporedJsonLd({ kategorija, utakmice, baseUrl: BASE_URL });
 
@@ -34,7 +39,7 @@ export default async function StranicaRasporeda({ kategorija }: { kategorija: Ka
           dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }}
         />
       ))}
-      <Raspored model={model} kategorija={kategorija} ourTeamId={Number(teamId)} />
+      <Raspored model={model} kategorija={kategorija} ourTeamId={Number(teamId)} naTablici={naTablici} />
     </>
   );
 }
