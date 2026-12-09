@@ -1,4 +1,4 @@
-import { Anton, Caveat_Brush, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Anton, Caveat_Brush, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -17,8 +17,8 @@ const anton = Anton({
   display: "swap",
 });
 
-const hanken = Hanken_Grotesk({
-  variable: "--font-hanken",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-tekst",
   subsets: ["latin", "latin-ext"],
   display: "swap",
 });
@@ -60,7 +60,7 @@ export default async function RootLayout({
 
   return (
     <ClubRootShell
-      fontVariables={`${anton.variable} ${hanken.variable} ${caveat.variable} ${jetbrains.variable}`}
+      fontVariables={`${anton.variable} ${spaceGrotesk.variable} ${caveat.variable} ${jetbrains.variable}`}
       baseUrl={BASE_URL}
       bodyClassName=""
     >

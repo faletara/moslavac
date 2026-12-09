@@ -8,7 +8,7 @@
 /*
  * NK Vrapče, smjer D ("tribina u bojama matchdaya"), heroj B: duboka
  * kraljevska plava u slojevima, topla žuta kao jedini akcent, hladni papir.
- * Naslovi Anton, tekst Hanken Grotesk, rukopis Caveat Brush, brojke
+ * Naslovi Anton, tekst Space Grotesk, rukopis Caveat Brush, brojke
  * JetBrains Mono (fontovi iz `next/font` u layoutu). Klase su BEM na
  * hrvatskom, prenesene iz odobrenog prototipa (`.scratch/nk-vrapce-v3/smjer/d`).
  * Pokret vodi `components/pokret/Pokret.tsx` (GSAP); bez JS-a ili uz
@@ -33,8 +33,8 @@
   --dubina: radial-gradient(120% 90% at 68% 0%, #2B4AAE 0%, #1F3790 28%, #142668 60%, #0B1846 100%);
   --dubina-dolje: radial-gradient(130% 100% at 30% 100%, #1F3790 0%, #142668 45%, #0B1846 100%);
 
-  --disp: var(--font-anton), "Anton", "Impact", "Arial Narrow", sans-serif;
-  --tekst: var(--font-hanken), "Hanken Grotesk", "Helvetica Neue", sans-serif;
+  --disp: var(--font-tekst), "Space Grotesk", "Helvetica Neue", sans-serif;
+  --tekst: var(--font-tekst), "Space Grotesk", "Helvetica Neue", sans-serif;
   --ruka: var(--font-caveat), "Caveat Brush", cursive;
   --mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
 
@@ -97,7 +97,7 @@ abbr { text-decoration: none; }
 
 .naljepnica {
   display: inline-block;
-  font: 400 1rem/1 var(--disp); letter-spacing: .03em; text-transform: uppercase;
+  font: 700 1rem/1 var(--disp); letter-spacing: .03em; text-transform: uppercase;
   padding: .55em .8em .5em;
   background: var(--zlato); color: var(--tinta);
   box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 8px 18px -8px rgba(11,18,48,.45);
@@ -139,7 +139,7 @@ abbr { text-decoration: none; }
 /* ---------- Glave sekcija ---------- */
 .glava { display: grid; gap: 14px; justify-items: start; margin-bottom: var(--naslov-razmak); }
 .glava__naslov {
-  font: 400 clamp(3rem, 8.4vw, 8.5rem)/.9 var(--disp);
+  font: 700 clamp(3rem, 8.4vw, 8.5rem)/.9 var(--disp);
   text-transform: uppercase; letter-spacing: -.005em;
   margin-top: 4px; text-wrap: balance;
 }
@@ -168,7 +168,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) {
 .zaglavlje__grb { display: flex; align-items: center; gap: 12px; text-decoration: none; flex: none; }
 .zaglavlje__grb img { width: 44px; height: 44px; transition: transform .5s cubic-bezier(.2,.8,.2,1); }
 .zaglavlje__grb:hover img { transform: rotate(-12deg) scale(1.06); }
-.zaglavlje__ime { font: 400 1.35rem/1 var(--disp); text-transform: uppercase; letter-spacing: .01em; display: grid; }
+.zaglavlje__ime { font: 700 1.35rem/1 var(--disp); text-transform: uppercase; letter-spacing: .01em; display: grid; }
 .zaglavlje__ime small { font: 700 .66rem/1.4 var(--tekst); letter-spacing: .12em; color: var(--kralj); }
 body:has(.uvod--b) .zaglavlje:not(.je-skrolano) .zaglavlje__ime small { color: var(--zlato); }
 .zaglavlje__nav { margin-left: auto; }
@@ -214,7 +214,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 .izbornik a { text-decoration: none; }
 .izbornik ol a {
   display: flex; align-items: baseline; gap: 14px; padding: 6px 0;
-  font: 400 clamp(2.1rem, 9vw, 3.6rem)/1 var(--disp); text-transform: uppercase;
+  font: 700 clamp(2.1rem, 9vw, 3.6rem)/1 var(--disp); text-transform: uppercase;
   border-bottom: 1px solid rgba(244,243,238,.12);
 }
 .izbornik ol a:hover { color: var(--zlato); }
@@ -223,13 +223,13 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 .izbornik__pozadina { background: rgba(11, 24, 70, .6); }
 
 /* ---------- 1. Uvod: VRAPČE iz B + semafor zadnje utakmice iz C ---------- */
-.uvod { --slova: clamp(5.8rem, 33.4vw, 33rem); padding-top: clamp(14px, 2vw, 24px); padding-bottom: clamp(56px, 7vw, 110px); position: relative; }
+.uvod { --slova: clamp(4rem, 26.5vw, 27rem); padding-top: clamp(14px, 2vw, 24px); padding-bottom: clamp(56px, 7vw, 110px); position: relative; }
 .uvod__scena { position: relative; }
 .uvod__rijec { margin: clamp(4px, 1vw, 12px) 0 0; text-align: center; line-height: 1; }
 .uvod__slova {
   display: block;
-  font: 400 var(--slova)/.86 var(--disp);
-  text-transform: uppercase; letter-spacing: -.012em;
+  font: 700 var(--slova)/.86 var(--disp);
+  text-transform: uppercase; letter-spacing: -.045em;
   padding-top: .13em; margin-top: -.1em;
   background: var(--kralj) url("/stadion.jpg") 50% 62% / cover no-repeat;
   -webkit-background-clip: text; background-clip: text;
@@ -271,7 +271,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 .semafor__tim--d { align-items: flex-end; text-align: right; }
 .semafor__tim--g { align-items: flex-start; }
 .semafor__tim img { width: clamp(52px, 5vw, 80px); height: auto; }
-.semafor__ime { font: 400 clamp(1.9rem, 3.6vw, 3.6rem)/.95 var(--disp); text-transform: uppercase; letter-spacing: .005em; }
+.semafor__ime { font: 700 clamp(1.9rem, 3.6vw, 3.6rem)/.95 var(--disp); text-transform: uppercase; letter-spacing: .005em; }
 .semafor__ime.mi { color: var(--zlato); }
 .semafor__rez { display: flex; align-items: center; gap: clamp(8px, 1.2vw, 20px); perspective: 900px; }
 .plocica {
@@ -286,7 +286,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 }
 .plocica::before { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - 1px); height: 2px; background: rgba(0,0,0,.55); z-index: 2; }
 .plocica::after { content: ""; position: absolute; left: -2px; right: -2px; top: calc(50% - 7px); height: 14px; background: linear-gradient(to right, var(--plava-2) 6px, transparent 6px, transparent calc(100% - 6px), var(--plava-2) calc(100% - 6px)); z-index: 3; }
-.plocica__z { font: 400 calc(var(--v) * .8)/1 var(--disp); color: var(--papir); display: block; transform-origin: 50% 50%; padding-top: .02em; }
+.plocica__z { font: 700 calc(var(--v) * .8)/1 var(--disp); color: var(--papir); display: block; transform-origin: 50% 50%; padding-top: .02em; }
 .plocica--mi .plocica__z { color: var(--zlato); }
 .semafor__dv { display: grid; }
 .semafor__dv i { width: clamp(10px, 1vw, 16px); aspect-ratio: 1; background: var(--papir); opacity: .9; display: block; }
@@ -339,14 +339,14 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 }
 /* --mjesto: veličina broja. Opis je centriran s točkom: središte točke (Anton) je .043em iznad dna broja, translateY(50%) poravna sredinu opisa na tu visinu za jedan ili dva retka. */
 .mjesto { --mjesto: clamp(8rem, 15vw, 14rem); display: grid; grid-template-columns: auto 1fr; align-items: end; column-gap: 20px; }
-.mjesto__broj { font: 400 var(--mjesto)/.78 var(--disp); letter-spacing: -.03em; margin-left: -.04em; color: var(--kralj); }
+.mjesto__broj { font: 700 var(--mjesto)/.78 var(--disp); letter-spacing: -.03em; margin-left: -.04em; color: var(--kralj); }
 .mjesto__broj span { color: var(--kralj); }
 .mjesto__opis { margin-bottom: calc(var(--mjesto) * .043); transform: translateY(50%); font-weight: 700; font-size: 1.15rem; line-height: 1.25; }
 .brojke { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: clamp(12px, 2.4vw, 32px); }
 .brojka { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; }
 .brojka dt { font-size: .85rem; font-weight: 600; color: var(--siva); line-height: 1.25; }
-.brojka__v { font: 400 clamp(2rem, 4.2vw, 3.6rem)/.9 var(--disp); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.sezona__h3 { font: 400 clamp(1.6rem, 2.6vw, 2.2rem)/1 var(--disp); text-transform: uppercase; }
+.brojka__v { font: 700 clamp(2rem, 4.2vw, 3.6rem)/.9 var(--disp); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sezona__h3 { font: 700 clamp(1.6rem, 2.6vw, 2.2rem)/1 var(--disp); text-transform: uppercase; }
 .sezona__tablica { display: grid; gap: 16px; min-width: 0; }
 .sezona__tablica-skrol { overflow-x: auto; }
 
@@ -354,7 +354,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 .forma { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
 .forma__naslov { font: 700 .85rem/1 var(--tekst); letter-spacing: .08em; text-transform: uppercase; color: var(--siva); }
 .forma__niz { display: flex; gap: 4px; flex: 1 1 320px; min-width: 0; }
-.forma__k { flex: 1 1 0; min-width: 0; max-width: 44px; aspect-ratio: 1; display: grid; place-items: center; font: 400 clamp(.95rem, 1.6vw, 1.3rem)/1 var(--disp); cursor: default; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.forma__k { flex: 1 1 0; min-width: 0; max-width: 44px; aspect-ratio: 1; display: grid; place-items: center; font: 700 clamp(.95rem, 1.6vw, 1.3rem)/1 var(--disp); cursor: default; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 .forma__k:hover { transform: translateY(-3px); }
 .forma__k--P { background: var(--zlato); color: var(--tinta); }
 .forma__k--N { background: var(--papir-3); color: var(--tinta); }
@@ -376,7 +376,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 }
 .ut__vrijeme { grid-area: vrijeme; display: flex; align-items: baseline; gap: 12px; }
 .ut__dan { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--siva); order: 2; }
-.ut__sat { font: 400 2.3rem/1 var(--disp); font-variant-numeric: tabular-nums; }
+.ut__sat { font: 700 2.3rem/1 var(--disp); font-variant-numeric: tabular-nums; }
 .ut__uzrast { grid-area: uzrast; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .ut__liga { font-size: .88rem; font-weight: 600; color: var(--siva); }
 /* domaćin | rezultat | gost: rezultati svih redova u istom stupcu */
@@ -385,7 +385,7 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 .ut__klub--doma { flex-direction: row-reverse; text-align: right; justify-self: end; }
 .ut__klub img { width: 36px; height: 36px; object-fit: contain; flex: none; }
 .ut__klub--mi { color: var(--kralj); }
-.ut__crta { font: 400 1.6rem/1 var(--disp); color: var(--zlato); text-align: center; }
+.ut__crta { font: 700 1.6rem/1 var(--disp); color: var(--zlato); text-align: center; }
 .ut__otkazano { font: 700 .68rem/1.2 var(--tekst); letter-spacing: .06em; text-transform: uppercase; text-align: center; }
 .ut__detalji {
   grid-area: detalji; justify-self: end;
@@ -411,7 +411,7 @@ tbody tr { transition: background-color .2s; }
 tbody tr:hover { background: rgba(11,18,48,.04); }
 tbody tr.mi { background: var(--zlato); }
 tbody tr.mi td, tbody tr.mi th { font-weight: 800; border-color: transparent; }
-tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppercase; letter-spacing: .02em; }
+tbody tr.mi .t-klub span { font: 700 1.35rem/1 var(--disp); text-transform: uppercase; letter-spacing: .02em; }
 @media (max-width: 560px) {
   .t-pni { display: none; }
   td, tbody th, thead th { padding: 10px 5px; }
@@ -464,12 +464,12 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 }
 .igrac__broj {
   grid-row: 1 / span 2;
-  font: 400 4.6rem/.8 var(--disp); letter-spacing: -.03em;
+  font: 700 4.6rem/.8 var(--disp); letter-spacing: -.03em;
   color: var(--zlato);
 }
 .igrac__poz { font: 700 .66rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--zlato); }
 .igrac__ime { font: 400 .95rem/1.2 var(--tekst); color: var(--na-plavoj); min-width: 0; }
-.igrac__ime b { display: block; font: 400 1.65rem/1.08 var(--disp); text-transform: uppercase; color: var(--papir); margin-top: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .06em; }
+.igrac__ime b { display: block; font: 700 1.35rem/1.08 var(--disp); letter-spacing: -.02em; text-transform: uppercase; color: var(--papir); margin-top: .12em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: .06em; }
 .igrac--kap .igrac__info { background: var(--tekstura), linear-gradient(160deg, #F8D63E, var(--zlato) 55%, var(--zlato-2)); color: var(--tinta); }
 .igrac--kap .igrac__broj { color: var(--tinta); -webkit-text-stroke: 0; }
 .igrac--kap .igrac__poz { color: var(--kralj); }
@@ -479,7 +479,7 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 /* galerija ima prazninu ispod kartica, pa je donji padding manji */
 .tribina { padding: var(--zrak) 0 max(24px, calc(var(--zrak) - 64px)); position: relative; background: var(--papir-2); overflow: hidden; }
 .tribina__uvod { display: grid; gap: 14px; justify-items: start; position: relative; z-index: 2; }
-.tribina__naslov { font: 400 clamp(3rem, 8.4vw, 8.5rem)/.9 var(--disp); text-transform: uppercase; letter-spacing: -.005em; }
+.tribina__naslov { font: 700 clamp(3rem, 8.4vw, 8.5rem)/.9 var(--disp); text-transform: uppercase; letter-spacing: -.005em; }
 .tribina__naslov span { display: block; font-size: .42em; color: var(--kralj); letter-spacing: 0; margin-top: .12em; }
 
 /* galerija (home/CircularGallery, WebGL): vuče se mišem ili prstom, klik otvori sliku */
@@ -504,7 +504,7 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 .vijest__slika--grb img { width: 30%; aspect-ratio: auto; }
 .vijest__veza:hover .vijest__slika img { transform: scale(1.05); }
 .vijest__datum { justify-self: start; font: 500 .75rem/1 var(--mono); letter-spacing: .06em; text-transform: uppercase; }
-.vijest__naslov { font: 400 1.35rem/1 var(--disp); text-transform: uppercase; text-wrap: balance; transition: color .2s; }
+.vijest__naslov { font: 700 1.35rem/1 var(--disp); text-transform: uppercase; text-wrap: balance; transition: color .2s; }
 
 /* glavna: plakat, naslov preko fotke */
 .vijest--glavna .vijest__veza { position: relative; display: block; overflow: hidden; }
@@ -561,7 +561,7 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 .skola .uzrast[data-state="active"] { background: var(--kralj); color: var(--papir); border-bottom-color: var(--kralj); box-shadow: none; }
 .skola .uzrast:focus-visible { outline: 3px solid var(--zlato); outline-offset: -3px; box-shadow: none; }
 .skola .uzrast::after { content: none; }
-.uzrast__ime { font: 400 1.5rem/1.1 var(--disp); text-transform: uppercase; padding-top: .06em; }
+.uzrast__ime { font: 700 1.5rem/1.1 var(--disp); text-transform: uppercase; padding-top: .06em; }
 .uzrast__god { font-weight: 600; font-size: .95rem; font-variant-numeric: tabular-nums; opacity: .8; }
 
 .odabrani { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -576,13 +576,13 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
   .povijest__glava { position: sticky; top: calc(var(--zaglavlje) + 32px); }
 }
 .povijest__glava { display: grid; gap: 18px; justify-items: start; }
-.povijest__naslov { font: 400 clamp(5rem, 13vw, 12rem)/.8 var(--disp); text-transform: uppercase; color: var(--zlato); }
+.povijest__naslov { font: 700 clamp(5rem, 13vw, 12rem)/.8 var(--disp); text-transform: uppercase; color: var(--zlato); }
 .povijest__naslov span { display: block; font-size: .4em; line-height: 1; color: var(--papir); margin-bottom: .05em; }
 .povijest__uvod { max-width: 36ch; font-size: 1.1rem; color: rgba(244,243,238,.82); }
 .prekretnica { display: grid; grid-template-columns: 1fr; gap: 6px 28px; padding: 28px 0; border-top: 1px solid rgba(244,243,238,.18); }
 @media (min-width: 700px) { .prekretnica { grid-template-columns: minmax(180px, 2fr) 3fr; align-items: start; } }
 .prekretnica__god {
-  font: 400 clamp(4.4rem, 8vw, 7.4rem)/.82 var(--disp);
+  font: 700 clamp(4.4rem, 8vw, 7.4rem)/.82 var(--disp);
   color: transparent; -webkit-text-stroke: 1.5px var(--zlato);
   background: linear-gradient(var(--zlato), var(--zlato)) no-repeat 0 100% / 100% var(--puni, 0%);
   -webkit-background-clip: text; background-clip: text;
@@ -591,10 +591,10 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 .prekretnica__god { --puni: 100%; }
 .prekretnica[data-puni="ceka"] .prekretnica__god { --puni: 0%; }
 .prekretnica__god { transition: background-size .9s cubic-bezier(.2,.8,.2,1); }
-.prekretnica__tekst h3 { font: 400 1.9rem/1 var(--disp); text-transform: uppercase; margin-bottom: 8px; padding-top: 6px; }
+.prekretnica__tekst h3 { font: 700 1.9rem/1 var(--disp); text-transform: uppercase; margin-bottom: 8px; padding-top: 6px; }
 .prekretnica__tekst p { color: rgba(244,243,238,.85); max-width: 46ch; }
 .citat { margin-top: clamp(56px, 7vw, 110px); border-top: 2px solid var(--zlato); padding-top: 28px; }
-.citat p { font: 400 clamp(2rem, 4.6vw, 4.4rem)/1 var(--disp); text-transform: uppercase; max-width: 22ch; }
+.citat p { font: 700 clamp(2rem, 4.6vw, 4.4rem)/1 var(--disp); text-transform: uppercase; max-width: 22ch; }
 .citat strong { font-weight: 400; color: var(--zlato); }
 
 /* ---------- 10. Shop ---------- */
@@ -607,7 +607,7 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 .artikl__oznaka { position: absolute; top: 14px; right: 12px; --rot: 5deg; font-size: .95rem; }
 .artikl__info { display: grid; align-content: space-between; gap: 14px; padding: 16px 16px 18px; background: var(--tekstura), var(--kralj); }
 .artikl__ime { font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
-.artikl__cijena { font: 400 1.9rem/1 var(--disp); color: var(--zlato); }
+.artikl__cijena { font: 700 1.9rem/1 var(--disp); color: var(--zlato); }
 .artikl:hover .artikl__info { background: var(--tekstura), var(--plava-2); }
 
 /* ---------- 11. Dođi ---------- */
@@ -618,7 +618,7 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 .dodi__slika::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(11,24,70,.96) 0%, rgba(11,24,70,.82) 38%, rgba(11,24,70,.35) 62%, rgba(11,24,70,0) 82%); }
 .dodi__omot { position: relative; display: grid; justify-items: start; gap: 12px; }
 .dodi__oznaka { font: 700 .78rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--zlato); }
-.dodi__naslov { font: 400 clamp(3rem, 8.4vw, 8.5rem)/.98 var(--disp); text-transform: uppercase; padding-top: .06em; text-wrap: balance; }
+.dodi__naslov { font: 700 clamp(3rem, 8.4vw, 8.5rem)/.98 var(--disp); text-transform: uppercase; padding-top: .06em; text-wrap: balance; }
 .dodi__gumb { margin-top: 20px; }
 
 /* ---------- 12. Podnožje ---------- */
@@ -627,7 +627,7 @@ tbody tr.mi .t-klub span { font: 400 1.35rem/1 var(--disp); text-transform: uppe
 .podnozje__klub { grid-column: 1 / -1; display: grid; grid-template-columns: auto 1fr; column-gap: 18px; row-gap: 20px; align-items: center; align-content: start; }
 @media (min-width: 900px) { .podnozje__mreza { grid-template-columns: 2fr 1fr 1fr; } .podnozje__klub { grid-column: auto; } }
 .podnozje__klub img { width: 72px; height: 72px; }
-.podnozje__ime { font: 400 2.2rem/1 var(--disp); text-transform: uppercase; display: grid; gap: 4px; padding-top: .06em; }
+.podnozje__ime { font: 700 2.2rem/1 var(--disp); text-transform: uppercase; display: grid; gap: 4px; padding-top: .06em; }
 .podnozje__ime small { font: 700 .72rem/1 var(--tekst); letter-spacing: .14em; color: var(--zlato); }
 .podnozje__h { font: 700 .72rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--na-plavoj); margin-bottom: 18px; }
 .podnozje ul { display: grid; gap: 4px; }
@@ -705,7 +705,7 @@ html { overflow-x: clip; }
 /* Skok na sidro: zaglavlje ne smije pokriti naslov sekcije. */
 [id] { scroll-margin-top: calc(var(--zaglavlje) + 16px); }
 .semafor__grb { display: block; }
-.ut__rez { font: 400 2rem/1 var(--disp); color: var(--zlato); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
+.ut__rez { font: 700 2rem/1 var(--disp); color: var(--zlato); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: center; }
 .ut__rez i { font-style: normal; opacity: .6; margin: 0 .1em; }
 .ut__sat--tbd { font-size: 1.6rem; }
 
@@ -716,7 +716,7 @@ html { overflow-x: clip; }
 .zavjesa-uvod__sadrzaj { display: grid; justify-items: center; gap: 24px; }
 .zavjesa-uvod__grb { width: clamp(120px, 14vw, 168px); height: auto; }
 .zavjesa-uvod__natpis { overflow: hidden; }
-.zavjesa-uvod__natpis > span { display: block; font: 400 clamp(2.6rem, 5vw, 3.6rem)/1.1 var(--disp); text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.zavjesa-uvod__natpis > span { display: block; font: 700 clamp(2.6rem, 5vw, 3.6rem)/1.1 var(--disp); text-transform: uppercase; font-variant-numeric: tabular-nums; }
 .zaglavlje:focus-within { transform: none; }
 .oznaka--zagići { background: var(--zlato); color: var(--tinta); }
 .oznaka--pioniri, .oznaka--mlađi-pioniri { background: var(--papir); color: var(--kralj); }
@@ -728,6 +728,6 @@ html { overflow-x: clip; }
 @keyframes uzivo-tocka { 50% { opacity: .35; } }
 @media (prefers-reduced-motion: reduce) { .ploha--uzivo .ploha__tocka { animation: none; } }
 .najava { display: grid; gap: 8px; align-content: center; }
-.najava__dan { font: 400 clamp(2.2rem, 4.4vw, 4rem)/.9 var(--disp); text-transform: uppercase; color: var(--zlato); }
+.najava__dan { font: 700 clamp(2.2rem, 4.4vw, 4rem)/.9 var(--disp); text-transform: uppercase; color: var(--zlato); }
 .najava__gdje { color: var(--na-plavoj); }
 .uvod__prazno { display: flex; justify-content: center; }
