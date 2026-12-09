@@ -1,7 +1,5 @@
-import type { Viewport } from "next";
 import { Anton, Caveat_Brush, JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import DonjaTraka from "@/components/layout/DonjaTraka";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import Pokret from "@/components/pokret/Pokret";
@@ -53,13 +51,6 @@ const jetbrains = JetBrains_Mono({
 
 export const generateMetadata = clubMetadataRoute(BASE_URL);
 
-/** `viewport-fit=cover`: donja traka sjeda iznad home indikatora preko `safe-area-inset-bottom`. */
-export const viewport: Viewport = {
-  width: "device-width",
-  initialScale: 1,
-  viewportFit: "cover",
-};
-
 /**
  * Prije prvog crtanja, ako pokret nije smanjen, skripta ubaci u <head> stil
  * `#pokret-stil` koji drži elemente s `data-p` prozirnima dok ih Pokret ne
@@ -76,7 +67,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const nav = await navigacijaKluba();
+  const poveznice = await navigacijaKluba();
 
   return (
     <ClubRootShell
@@ -89,10 +80,9 @@ export default async function RootLayout({
       <a className="preskoci" href="#sadrzaj">
         Preskoči na sadržaj
       </a>
-      <Header poveznice={nav.sve} />
+      <Header poveznice={poveznice} />
       <main id="sadrzaj">{children}</main>
-      <Footer poveznice={nav.sve} />
-      <DonjaTraka nav={nav} />
+      <Footer poveznice={poveznice} />
       <Pokret />
     </ClubRootShell>
   );

@@ -5,7 +5,8 @@ import type { Poveznica } from "@/lib/navigacija";
 
 /**
  * Tamnoplavo podnožje, nastavak plakata "Dođi na utakmicu" (adresa je tamo, pa
- * je ovdje nema): grb s imenom, iste destinacije kao navigacija, kontakti i traka s izvorom podataka.
+ * je ovdje nema): grb s imenom, iste destinacije kao navigacija (Shop jednom, u kontaktima),
+ * kontakti i traka s izvorom podataka.
  */
 export default function Footer({ poveznice }: { poveznice: Poveznica[] }) {
   return (
@@ -26,7 +27,7 @@ export default function Footer({ poveznice }: { poveznice: Poveznica[] }) {
             </h2>
             <ul>
               {poveznice
-                .filter((p) => !p.vanjska)
+                .filter((p) => p.vrsta !== "vanjska")
                 .map((p) => (
                   <li key={p.href}>
                     <Link href={p.href} prefetch={false}>

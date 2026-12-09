@@ -3,14 +3,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { jeTrenutna, type Poveznica } from "@/lib/navigacija";
+import Crte from "./Crte";
+
+type Izbornik = (typeof import("./MobileMenu"))["default"];
 
 /**
- * Zalijepljeno zaglavlje: grb s imenom (poveznica na početnu) i, od 1024 px,
- * iste destinacije kao donja traka i "Više". Na vrhu početne prozirno je i
- * leži na heroju, nakon skrola postaje svijetla traka. Ispod 1024 px ostaje
- * samo grb s imenom, jer navigaciju nosi donja traka.
+ * Zalijepljeno zaglavlje: grb s imenom (poveznica na početnu) i navigacija.
+ * Na vrhu početne prozirno je i leži na heroju, nakon skrola postaje svijetla
+ * traka. Ispod 1024 px ostaje grb s imenom i gumb mobilnog izbornika.
  * Nakon prvih 600 px skrije se dok se skrola prema dolje i vrati čim se
  * krene gore (osim uz smanjen pokret); skrol prati ScrollTrigger, ne vlastiti
  * `scroll` listener. Trenutna stranica ima `aria-current="page"`; na početnoj
@@ -22,6 +24,16 @@ export default function Header({ poveznice }: { poveznice: Poveznica[] }) {
   const [sekcija, setSekcija] = useState<string | null>(null);
   const putanja = usePathname();
   const naPocetnoj = putanja === "/";
+  const [izbornik, setIzbornik] = useState<{ Drawer: Izbornik; otvoren: boolean } | null>(null);
+  const kliknuto = useRef(false);
+
+  // Drawer (UI SDK) stiže poslije hidratacije, ne u bundleu prije prvog crtanja.
+  // Do tada isti gumb; klik u tom trenutku otvori izbornik čim stigne.
+  useEffect(() => {
+    import("./MobileMenu").then(({ default: Drawer }) =>
+      setIzbornik({ Drawer, otvoren: kliknuto.current }),
+    );
+  }, []);
 
   useEffect(() => {
     let gotovo = false;
@@ -104,7 +116,7 @@ export default function Header({ poveznice }: { poveznice: Poveznica[] }) {
 
             return (
               <li key={p.href}>
-                {p.vanjska ? (
+                {p.vrsta === "vanjska" ? (
                   <a href={p.href} target="_blank" rel="noopener" className="zaglavlje__vanjska">
                     {p.label}
                     <span aria-hidden> ↗</span>
@@ -125,6 +137,20 @@ export default function Header({ poveznice }: { poveznice: Poveznica[] }) {
           })}
         </ul>
       </nav>
+      {izbornik ? (
+        <izbornik.Drawer poveznice={poveznice} otvoren={izbornik.otvoren} />
+      ) : (
+        <button
+          type="button"
+          className="zaglavlje__izbornik"
+          aria-label="Otvori izbornik"
+          onClick={() => {
+            kliknuto.current = true;
+          }}
+        >
+          <Crte />
+        </button>
+      )}
     </header>
   );
 }
