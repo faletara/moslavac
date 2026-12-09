@@ -28,7 +28,6 @@ export interface PlayerStats {
   };
   appearances: number;
   goals: number;
-  assists: number;
   yellowCards: number;
   redCards: number;
   minutesPlayed: number;

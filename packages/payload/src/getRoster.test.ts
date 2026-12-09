@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { runWithPayloadContext } from "./context";
 import type { PayloadFetchOptions, PayloadTransport } from "./context";
 import { z } from "zod";
@@ -80,5 +80,17 @@ describe("fetchRoster", () => {
     expect(calls[0]!.opts?.authenticated).toBe(true);
     expect(calls[0]!.opts?.next?.revalidate).toBe(86_400);
     expect(calls[0]!.opts?.next?.tags).toEqual(["roster-moslavac"]);
+  });
+
+  it("neuspjeh CMS-a: zadano prazan popis, a uz throwOnError greška, da se ne prikaže kao prazan kadar", async () => {
+    const transport: PayloadTransport = async () => {
+      throw new Error("CMS 500");
+    };
+    const ctx = { transport, tenantSlug: "moslavac" };
+    const greska = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    await expect(runWithPayloadContext(ctx, () => fetchRoster())).resolves.toEqual([]);
+    await expect(runWithPayloadContext(ctx, () => fetchRoster({ throwOnError: true }))).rejects.toThrow("CMS 500");
+    greska.mockRestore();
   });
 });

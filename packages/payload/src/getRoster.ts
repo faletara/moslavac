@@ -32,8 +32,13 @@ export function adaptRoster(doc: PayloadRosterEntry): RosterEntry {
   };
 }
 
-export const fetchRoster = (): Promise<RosterEntry[]> =>
+/**
+ * Kadar iz CMS-a. Zadano otporno (prazan popis uz zapis u log); `throwOnError`
+ * propušta grešku pozivatelju koji ne smije neuspjeh prikazati kao prazan kadar.
+ */
+export const fetchRoster = ({ throwOnError = false }: { throwOnError?: boolean } = {}): Promise<RosterEntry[]> =>
   fetchList<PayloadRosterEntry, RosterEntry>({
+    throwOnError,
     collection: "roster",
     schema: rosterSchema,
     sort: "displayName",
