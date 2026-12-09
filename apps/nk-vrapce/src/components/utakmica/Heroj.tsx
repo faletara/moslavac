@@ -75,6 +75,9 @@ function trenuci(dogadaji: MatchEvent[], strana: MatchSide): Trenutak[] {
   ];
 }
 
+/** `.dvoboj__grb` je `clamp(56px, 7.4vw, 104px)`: na mobitelu dosta je grb od 128 px. */
+const GRB_SIZES = "(max-width: 757px) 56px, (max-width: 1405px) 7.4vw, 104px";
+
 function Tim({
   team,
   strana,
@@ -87,7 +90,13 @@ function Tim({
   return (
     <div className={`dvoboj__tim dvoboj__tim--${strana}`}>
       <span className="dvoboj__grb">
-        <Crest team={team} ourTeamId={ourTeamId} size={96} priority />
+        <Crest
+          team={team}
+          ourTeamId={ourTeamId}
+          size={96}
+          priority
+          sizes={GRB_SIZES}
+        />
       </span>
       <span className={`dvoboj__ime${team?.id === ourTeamId ? " mi" : ""}`}>
         {ime(team)}
