@@ -19,6 +19,10 @@ describe("sezonaIzNaziva i oznakaSezone", () => {
     expect(sezonaIzNaziva("Treća NL Centar 26/27")).toBe(2026);
     expect(sezonaIzNaziva("PRVA NL CENTAR JUNIORI 26./27.")).toBe(2026);
     expect(sezonaIzNaziva("1. liga skupina A")).toBeNull();
+    // statistika igrača piše sezonu punim godinama
+    expect(sezonaIzNaziva("PRVA NL CENTAR JUNIORI 2026./2027.")).toBe(2026);
+    expect(sezonaIzNaziva("TREĆA NL CENTAR 2025/2026")).toBe(2025);
+    expect(sezonaIzNaziva("2.\"B2\" ZNL LIMAČI 26/27 - 2017")).toBe(2026);
     expect(oznakaSezone(2026)).toBe("Sezona 2026./27.");
     expect(oznakaSezone(2099)).toBe("Sezona 2099./00.");
   });

@@ -158,7 +158,7 @@ export default async function UtakmicaPage({ params }: Props) {
         )}
         {tabovi.includes("tijek") && (
           <Panel tab="tijek" traka={traka}>
-            <Tijek m={m} dogadaji={dogadaji} />
+            <Tijek m={m} dogadaji={dogadaji} ourTeamId={ourTeamId} />
           </Panel>
         )}
         {tabovi.includes("postave") && postave && (

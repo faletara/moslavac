@@ -1,14 +1,27 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { SidroNatjecanja } from "@/lib/natjecanje";
+
+/** Sidro trake: id sekcije na stranici i natpis. */
+export interface Sidro {
+  id: string;
+  naziv: string;
+}
 
 /**
  * Sticky traka sidara u jeziku tabova match centra. Sidra su obične
  * poveznice (skok bez glatkog skrolanja); aktivno je ono čija je sekcija
  * zadnja prešla gornji rub ispod trake.
  */
-export default function TrakaSidara({ sidra }: { sidra: SidroNatjecanja[] }) {
+export default function TrakaSidara({
+  sidra,
+  oznaka = "Dijelovi stranice",
+  className = "",
+}: {
+  sidra: Sidro[];
+  oznaka?: string;
+  className?: string;
+}) {
   const [aktivno, setAktivno] = useState<string>(sidra[0]?.id ?? "");
   const traka = useRef<HTMLElement>(null);
 
@@ -47,7 +60,7 @@ export default function TrakaSidara({ sidra }: { sidra: SidroNatjecanja[] }) {
   }, [sidra]);
 
   return (
-    <nav className="natj-traka" aria-label="Dijelovi stranice" ref={traka}>
+    <nav className={`natj-traka ${className}`} aria-label={oznaka} ref={traka}>
       <ul className="omot natj-traka__popis">
         {sidra.map((s) => (
           <li key={s.id}>

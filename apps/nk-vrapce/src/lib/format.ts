@@ -121,9 +121,9 @@ function titleCaseWord(word: string): string {
 export function competitionLabel(name: string): CompetitionLabel {
   const upper = name.toUpperCase();
   const uzrast = UZRASTI.find((u) => upper.includes(u.kljuc));
-  const godiste = name.match(/(20\d{2})\s*$/)?.[1];
+  const godiste = name.match(/(?<![/\d])(20\d{2})\s*$/)?.[1];
 
-  let rest = name.replace(/\s+\d{2}\.?\/\d{2}\.?.*$/u, "");
+  let rest = name.replace(/\s+(?:20)?\d{2}\.?\/(?:20)?\d{2}\.?.*$/u, "");
 
   if (uzrast) {
     rest = rest.replace(new RegExp(uzrast.kljuc, "iu"), " ");

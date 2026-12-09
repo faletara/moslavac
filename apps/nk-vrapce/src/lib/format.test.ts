@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { naslovVijesti, shortTeamName } from "./format";
+import { competitionLabel, naslovVijesti, shortTeamName } from "./format";
 
 describe("naslovVijesti", () => {
   it("skupi razmaknuta slova i verzal pretvori u rečenicu", () => {
@@ -22,5 +22,14 @@ describe("shortTeamName", () => {
 
   it("hrvatski športski prefiks", () => {
     expect(shortTeamName("HNŠK Moslavina")).toBe("Moslavina");
+  });
+});
+
+describe("competitionLabel s punim godinama sezone", () => {
+  it("statistika igrača: \"2026./2027.\" i \"2025/2026\" su sezona, ne godište", () => {
+    expect(competitionLabel("PRVA NL CENTAR JUNIORI 2026./2027.")).toMatchObject({ category: "Juniori", competition: "Prva NL Centar" });
+    expect(competitionLabel("PRVA NL CENTAR KADETI 2025/2026")).toMatchObject({ category: "Kadeti", godiste: null });
+    expect(competitionLabel("TREĆA NL CENTAR 2025/2026")).toMatchObject({ category: "Seniori", competition: "Treća NL Centar" });
+    expect(competitionLabel('2."B2" ZNL  LIMAČI 26/27 - 2017')).toMatchObject({ category: "Limači 2017." });
   });
 });

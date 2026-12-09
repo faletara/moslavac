@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
+import ImeIgraca from "@/components/igrac/ImeIgraca";
 import { pluralForm } from "@/lib/helpers/plural";
 import { calledOffLabel } from "@/lib/hns/matchStatus";
 import { formatDanKratko, formatKickoff, imaSatnicu, ISHOD, shortTeamName } from "@/lib/format";
@@ -346,7 +347,7 @@ export function Strijelci({
             return (
               <li key={s.player?.personId ?? i} className={`st-red${mjesto === 1 ? " st-red--prvi" : ""}`}>
                 <span className="st-mjesto">{prviUSkupini ? `${mjesto}.` : ""}</span>
-                <span className="st-ime">{s.player?.name}</span>
+                <ImeIgraca personId={s.player?.personId} ime={s.player?.name ?? ""} className="st-ime" />
                 <span className="st-traka" aria-hidden>
                   <span style={{ width: `${(s.value / najvise) * 100}%` }} />
                 </span>
@@ -397,7 +398,7 @@ export function Kartoni({ kartoni, utakmice }: { kartoni: KartoniIgraca[]; utakm
             {kartoni.map((k) => (
               <tr key={k.personId ?? k.ime}>
                 <th scope="row" className="kt-ime">
-                  {k.ime}
+                  <ImeIgraca personId={k.personId} ime={k.ime} />
                 </th>
                 <td className={`kt-br${k.zuti === 0 ? " kt-nula" : ""}`}>{k.zuti}</td>
                 <td className={`kt-br${k.crveni === 0 ? " kt-nula" : ""}${k.crveni > 0 ? " kt-crveni" : ""}`}>{k.crveni}</td>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
+import ImeIgraca from "@/components/igrac/ImeIgraca";
 import { TabsContent } from "@/components/ui/tabs";
 import {
   ISHOD,
@@ -96,11 +97,19 @@ export function uputeDoIgralista(f: Facility): string | null {
 function OpisDogadaja({
   d,
   rezultat,
+  nas,
 }: {
   d: MatchEvent;
   rezultat: Rezultat | null;
+  /** Događaj našeg kluba: ime igrača vodi na profil. */
+  nas: boolean;
 }) {
-  const igrac = imeIgraca(d.player) || d.teamOfficial?.name || "";
+  const ime = imeIgraca(d.player);
+  const igrac = ime ? (
+    <ImeIgraca personId={nas ? d.player?.personId : null} ime={ime} />
+  ) : (
+    d.teamOfficial?.name || ""
+  );
 
   if (d.kind === "goal" || d.kind === "own-goal") {
     const vrsta =
@@ -149,7 +158,10 @@ function OpisDogadaja({
           {d.secondaryPlayer && (
             <span className="dog__izlaz">
               <span className="sr">izlazi </span>
-              {imeIgraca(d.secondaryPlayer)}
+              <ImeIgraca
+                personId={nas ? d.secondaryPlayer.personId : null}
+                ime={imeIgraca(d.secondaryPlayer)}
+              />
             </span>
           )}
         </span>
@@ -173,7 +185,15 @@ function OpisDogadaja({
 }
 
 /** Vremenska crta kao FotMob: domaćin lijevo, gost desno, minuta u kružiću na sredini. */
-export function Tijek({ m, dogadaji }: { m: Match; dogadaji: MatchEvent[] }) {
+export function Tijek({
+  m,
+  dogadaji,
+  ourTeamId,
+}: {
+  m: Match;
+  dogadaji: MatchEvent[];
+  ourTeamId: number;
+}) {
   const stavke = stavkeTijeka(dogadaji, m);
   const ime = (strana: "home" | "away") => {
     const t = strana === "home" ? m.homeTeam : m.awayTeam;
@@ -228,7 +248,14 @@ export function Tijek({ m, dogadaji }: { m: Match; dogadaji: MatchEvent[] }) {
             >
               <span className="dog__min">{minuta(d)}</span>
               <span className="dog__opis">
-                <OpisDogadaja d={d} rezultat={s.rezultat} />
+                <OpisDogadaja
+                  d={d}
+                  rezultat={s.rezultat}
+                  nas={
+                    (d.side === "home" ? m.homeTeam : d.side === "away" ? m.awayTeam : null)
+                      ?.id === ourTeamId
+                  }
+                />
                 {zaKoga && <span className="sr">, {ime(zaKoga)}</span>}
               </span>
             </li>
@@ -301,12 +328,20 @@ function ZnakDogadaja({ e }: { e: DogadajIgraca }) {
   );
 }
 
-function Igrac({ p, dogadaji }: { p: Player; dogadaji: DogadajIgraca[] }) {
+function Igrac({
+  p,
+  dogadaji,
+  nas,
+}: {
+  p: Player;
+  dogadaji: DogadajIgraca[];
+  nas: boolean;
+}) {
   return (
     <li className={`igr${p.captain ? " igr--kap" : ""}`}>
       <span className="igr__broj">{p.shirtNumber ?? ""}</span>
       <span className="igr__ime">
-        {p.name}
+        <ImeIgraca personId={nas ? p.personId : null} ime={p.name} />
         {p.captain && (
           <abbr className="igr__kap" title="Kapetan">
             K
@@ -330,10 +365,12 @@ function Teren({
   redovi,
   formacija,
   dogadaji,
+  nas,
 }: {
   redovi: Player[][];
   formacija: string;
   dogadaji: Map<number, DogadajIgraca[]>;
+  nas: boolean;
 }) {
   return (
     <figure className="teren">
@@ -349,7 +386,9 @@ function Teren({
                   <li key={p.personId ?? p.name} className="teren__igr">
                     <span className="teren__broj">{p.shirtNumber ?? ""}</span>
                     <span className="teren__ime">
-                      {p.formationShortName || p.shortName || p.name}
+                      <ImeIgraca personId={nas ? p.personId : null} ime={p.name}>
+                        {p.formationShortName || p.shortName || p.name}
+                      </ImeIgraca>
                       {p.captain && (
                         <abbr className="igr__kap" title="Kapetan">
                           K
@@ -392,11 +431,13 @@ function Postava({
   const klupa = igraci.filter((p) => !p.starting);
   const redovi = redoviFormacije(postava);
   const ime = team ? shortTeamName(team.name) : "";
+  const nas = team?.id === ourTeamId;
   const red = (p: Player) => (
     <Igrac
       key={p.personId ?? p.name}
       p={p}
       dogadaji={dogadaji.get(p.personId ?? -1) ?? []}
+      nas={nas}
     />
   );
 
@@ -418,6 +459,7 @@ function Postava({
               redovi={redovi}
               formacija={postava.formation}
               dogadaji={dogadaji}
+              nas={nas}
             />
           ) : (
             <>

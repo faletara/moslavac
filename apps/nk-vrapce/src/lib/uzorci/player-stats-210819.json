@@ -1,0 +1,183 @@
+{
+  "_endpoint": "GET /api/live/player/210819/stats/592",
+  "stats": [
+    {
+      "minutesPlayed": 675,
+      "matchesPlayed": 10,
+      "fullMatchesPlayed": 4,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 1,
+      "captain": 0,
+      "competition": {
+        "id": 114608014,
+        "name": "Treća nogometna liga Centar 26/27",
+        "picture": "7cb82776-950f-4315-9a70-9e7489201b29",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 114,
+      "matchesPlayed": 2,
+      "fullMatchesPlayed": 0,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 117231216,
+        "name": "KUP ZNS-a - SENIORI 26/27",
+        "picture": "78a18169-432e-4d83-a30a-1db40f717517",
+        "showStandings": false,
+        "showGoalDifference": false,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 2388,
+      "matchesPlayed": 28,
+      "fullMatchesPlayed": 19,
+      "goals": 1,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 4,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 100580402,
+        "name": "TREĆA NL CENTAR 2025/2026",
+        "picture": "b1110053-63d6-429e-a70d-39f508fab1bb",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 121,
+      "matchesPlayed": 2,
+      "fullMatchesPlayed": 1,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 102977288,
+        "name": "KUP ZNS-a - SENIORI 25/26",
+        "picture": "f2555297-f0ea-4d1f-80b9-26ed228b570c",
+        "showStandings": false,
+        "showGoalDifference": false,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 1629,
+      "matchesPlayed": 24,
+      "fullMatchesPlayed": 12,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 3,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 89040210,
+        "name": "Treća nogometna liga Centar 24/25",
+        "picture": "398cb388-6769-4513-bbbe-9fc3b3ed9583",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 135,
+      "matchesPlayed": 2,
+      "fullMatchesPlayed": 1,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 90472539,
+        "name": "KUP ZNS-a - SENIORI 24/25",
+        "picture": "2b6ba198-70df-4e44-983f-7ca76fd095b9",
+        "showStandings": false,
+        "showGoalDifference": false,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 90,
+      "matchesPlayed": 1,
+      "fullMatchesPlayed": 1,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 1,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 78348687,
+        "name": "Druga NL Centar juniori 23/24",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 1258,
+      "matchesPlayed": 21,
+      "fullMatchesPlayed": 5,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 1,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 78274006,
+        "name": "Treća NL Centar 2023/2024",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "minutesPlayed": 135,
+      "matchesPlayed": 2,
+      "fullMatchesPlayed": 1,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 79703619,
+        "name": "KUP ZNS-a - SENIORI 23/24",
+        "picture": "56d540cd-fdc1-485a-8a3f-5c69333a9e2b",
+        "showStandings": false,
+        "showGoalDifference": false,
+        "showStats": true
+      },
+      "allowDetail": true
+    }
+  ]
+}

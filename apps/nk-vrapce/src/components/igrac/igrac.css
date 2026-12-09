@@ -1,0 +1,225 @@
+/* =========================================================================
+   Profil igrača, smjer B "Brugge noć": cijela stranica noćno plava, golemo
+   ime, četiri brojke prvog natjecanja u heroju, pa blok po natjecanju s
+   trakom naslova (St. Pauli), pločicama i preklopnim popisom nastupa.
+   Heroj i traka sidara dolaze iz stranice natjecanja (`natj-heroj`).
+   ========================================================================= */
+.prf { --natj-traka: 52px; --crta-n: rgba(244, 243, 238, .14); background: var(--plava-3) var(--tekstura); color: var(--papir); padding-bottom: clamp(56px, 8vw, 120px); }
+.prf :focus-visible { outline-color: var(--zlato); }
+
+/* ---------- Heroj ---------- */
+.prf-heroj { padding-bottom: clamp(32px, 4vw, 56px); }
+.prf-heroj__omot { display: grid; gap: 28px 56px; }
+.prf-heroj__glavno { display: grid; align-content: end; gap: clamp(14px, 2vw, 24px); min-width: 0; }
+@media (min-width: 1024px) {
+  .prf-heroj__omot { grid-template-columns: minmax(0, 1fr) minmax(300px, 400px); align-items: end; }
+}
+.prf-heroj__kadar::after { content: "/" / ""; }
+
+.prf-ime {
+  display: grid; font: 700 clamp(3.4rem, 15.5vw, 9.2rem)/.84 var(--disp); text-transform: uppercase;
+  letter-spacing: -.045em; overflow-wrap: anywhere; padding-top: .05em;
+}
+.prf-ime__ime { color: var(--na-plavoj); font-size: .62em; letter-spacing: -.03em; line-height: .95; }
+@media (prefers-reduced-motion: no-preference) {
+  .prf-ime__ime, .prf-ime__prezime { animation: prf-uvod .7s cubic-bezier(.2,.8,.2,1) both; }
+  .prf-ime__prezime { animation-delay: .06s; }
+  .prf-heroj__brojke .prf-brojka { animation: prf-uvod .6s cubic-bezier(.2,.8,.2,1) both; }
+  .prf-heroj__brojke .prf-brojka:nth-child(2) { animation-delay: .1s; }
+  .prf-heroj__brojke .prf-brojka:nth-child(3) { animation-delay: .16s; }
+  .prf-heroj__brojke .prf-brojka:nth-child(4) { animation-delay: .22s; }
+  @keyframes prf-uvod { from { opacity: 0; transform: translateY(14px); } }
+}
+
+.prf-heroj__uloga { display: flex; align-items: center; gap: 14px; font: 700 .8rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--na-plavoj); }
+.prf-heroj__broj {
+  display: inline-grid; place-items: center; min-width: 46px; height: 46px; padding: .1em .3em 0;
+  background: var(--zlato) var(--tekstura); color: var(--tinta); font: 700 1.6rem/1 var(--disp); letter-spacing: -.02em; border-radius: 3px;
+}
+.prf-heroj--foto .prf-heroj__broj { display: none; }
+@media (min-width: 1024px) { .prf-heroj__broj { display: none; } }
+
+.prf-heroj__brojke { display: grid; gap: 12px; padding-top: clamp(14px, 2vw, 22px); border-top: 1px solid var(--crta-n); max-width: 720px; }
+.prf-heroj__natjecanje { display: flex; flex-wrap: wrap; gap: 4px 12px; font: 700 .78rem/1.3 var(--tekst); letter-spacing: .12em; text-transform: uppercase; color: var(--papir); }
+.prf-heroj__natjecanje span { color: var(--na-plavoj); font-weight: 600; letter-spacing: .06em; }
+.prf-heroj__bez { max-width: 40ch; padding-top: 18px; border-top: 1px solid var(--crta-n); font-weight: 600; color: var(--na-plavoj); }
+
+/* okvir: fotka ili inicijali s grbom na plavoj plohi; broj zlatom preko ruba */
+.prf-okvir {
+  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 4 / 5; width: 100%; max-width: 400px; justify-self: end;
+  background: linear-gradient(160deg, rgba(246,206,31,.0) 58%, rgba(246,206,31,.9) 58.2%, rgba(246,206,31,.9) 59.4%, transparent 59.6%), var(--kralj) var(--tekstura);
+  box-shadow: 0 30px 60px -36px rgba(0, 0, 0, .8), inset 0 0 0 1px var(--crta-n);
+}
+.prf-okvir__foto { object-fit: cover; object-position: 50% 12%; z-index: 1; }
+.prf-okvir__broj {
+  position: absolute; z-index: 2; left: 18px; bottom: 6px;
+  font: 700 clamp(5rem, 9vw, 8rem)/.8 var(--disp); letter-spacing: -.05em; color: var(--zlato);
+  text-shadow: 0 10px 30px rgba(11, 24, 70, .6);
+}
+.prf-okvir__grb { position: absolute; z-index: 0; right: -18%; top: -6%; width: 92%; height: auto; opacity: .16; filter: grayscale(.2); }
+.prf-okvir__inicijali {
+  position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; padding-bottom: 12%;
+  font: 700 clamp(7rem, 13vw, 11rem)/1 var(--disp); letter-spacing: -.06em; color: transparent;
+  -webkit-text-stroke: 2px rgba(244, 243, 238, .7);
+}
+@media (max-width: 1023px) {
+  .prf-okvir { justify-self: stretch; max-width: none; aspect-ratio: 5 / 4; }
+  .prf-okvir--bez { display: none; }
+  .prf-heroj--foto .prf-okvir { order: 2; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .prf-okvir { animation: prf-okvir .8s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes prf-okvir { from { opacity: 0; clip-path: inset(100% 0 0 0); } }
+}
+
+/* ---------- Brojke ---------- */
+.prf-brojke { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.prf-brojka { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 8px; min-width: 0; }
+.prf-brojke--heroj .prf-brojka { justify-content: space-between; }
+.prf-brojka dt { font: 700 .7rem/1.2 var(--tekst); letter-spacing: .14em; text-transform: uppercase; color: var(--na-plavoj); }
+.prf-brojka dd { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; }
+.prf-brojka__v { font: 700 clamp(2.3rem, 4.6vw, 3.8rem)/.9 var(--disp); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.prf-brojka__pod { font: 600 .7rem/1.2 var(--tekst); color: var(--na-plavoj); }
+.prf-brojka--nema .prf-brojka__v { color: rgba(244, 243, 238, .45); }
+.prf-kartoni { gap: 4px clamp(14px, 1.6vw, 22px); }
+.prf-karton { display: inline-flex; align-items: center; gap: 7px; }
+.prf-karton .karton { width: 13px; height: 19px; transform: rotate(8deg) translateY(-.1em); }
+.prf-brojke--blok .prf-karton .karton { width: 17px; height: 24px; }
+.prf-karton--nula { opacity: .45; }
+.prf-karton[hidden] { display: none; }
+
+.prf-brojke--heroj { gap: 0; }
+.prf-brojke--heroj .prf-brojka { padding: 2px 14px 0; border-left: 1px solid var(--crta-n); }
+.prf-brojke--heroj .prf-brojka:first-child { padding-left: 0; border-left: 0; }
+.prf-brojke--heroj .prf-brojka__v { color: var(--zlato); }
+.prf-brojke--heroj .prf-brojka--nema .prf-brojka__v { color: rgba(246, 206, 31, .5); }
+@media (max-width: 520px) {
+  .prf-brojke--heroj .prf-brojka { padding-inline: 10px; }
+  .prf-brojke--heroj .prf-brojka__v { font-size: 2rem; }
+  .prf-brojke--heroj .prf-brojka dt { font-size: .62rem; letter-spacing: .1em; }
+  .prf-brojke--heroj .prf-karton .karton { font-size: 1.1rem; }
+  .prf-brojke--heroj .prf-kartoni { gap: 2px 8px; }
+}
+
+/* pločice u bloku: kao rezultat na utakmici, nastupi u zlatu */
+.prf-brojke--blok { gap: 10px; }
+.prf-brojke--blok .prf-brojka {
+  justify-content: space-between; gap: 18px; min-height: 132px; padding: 16px 18px 18px;
+  background: var(--plava-2); border-radius: 4px; box-shadow: inset 0 0 0 1px var(--crta-n);
+}
+.prf-brojke--blok .prf-brojka:first-child { background: var(--zlato) var(--tekstura); color: var(--tinta); box-shadow: none; }
+.prf-brojke--blok .prf-brojka:first-child dt { color: var(--tinta); }
+.prf-brojke--blok .prf-brojka__v { font-size: clamp(2.6rem, 5vw, 4.2rem); }
+@media (max-width: 760px) {
+  .prf-brojke--blok { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prf-brojke--blok .prf-brojka { min-height: 108px; padding: 14px; }
+}
+
+/* ---------- Traka sidara: imena natjecanja su duža od sidara natjecanja ---------- */
+.prf-sidra .natj-traka__popis { overflow-x: auto; scrollbar-width: none; }
+.prf-sidra .natj-traka__popis::-webkit-scrollbar { display: none; }
+.prf-sidra .natj-traka__popis li { flex: none; }
+.prf-sidra .natj-traka__sidro { white-space: nowrap; }
+@media (max-width: 640px) {
+  .prf-sidra .natj-traka__popis { gap: 0 22px; padding-inline: var(--gut); }
+}
+
+/* ---------- Blok natjecanja ---------- */
+.prf-blok { padding-top: clamp(40px, 6vw, 88px); scroll-margin-top: calc(var(--natj-traka) - 1px); }
+.prf-traka-naslova { background: var(--kralj) var(--tekstura); box-shadow: inset 0 3px 0 var(--zlato); }
+.prf-traka-naslova__omot {
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 10px 22px;
+  min-height: 92px; padding-block: 16px;
+}
+.prf-traka-naslova__h { font: 700 clamp(1.7rem, 4.2vw, 3.2rem)/.95 var(--disp); text-transform: uppercase; letter-spacing: -.02em; padding-top: .06em; min-width: 0; overflow-wrap: break-word; }
+.prf-traka-naslova__kat { background: var(--papir); color: var(--kralj); }
+.prf-traka-naslova__sezona { font: 600 .9rem/1.2 var(--tekst); color: var(--na-plavoj); white-space: nowrap; }
+.prf-traka-naslova__veza {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding-inline: 2px;
+  font: 700 .78rem/1 var(--tekst); letter-spacing: .12em; text-transform: uppercase; color: var(--papir); text-decoration: none; white-space: nowrap;
+}
+.prf-traka-naslova__veza:hover { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+@media (max-width: 760px) {
+  .prf-traka-naslova__omot { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kat sez" "h h" "veza veza"; gap: 8px 12px; }
+  .prf-traka-naslova__kat { grid-area: kat; justify-self: start; }
+  .prf-traka-naslova__sezona { grid-area: sez; }
+  .prf-traka-naslova__h { grid-area: h; }
+  .prf-traka-naslova__veza { grid-area: veza; justify-self: start; min-height: 40px; }
+}
+.prf-blok__tijelo { display: grid; gap: clamp(20px, 3vw, 32px); padding-top: clamp(20px, 3vw, 32px); }
+
+/* ---------- Preklopni popis (shadcn Accordion) ---------- */
+.prf-preklop { border-top: 2px solid var(--papir); }
+.prf-preklop .prf-preklop__stavka { border-bottom: 1px solid var(--crta-n); }
+.prf-preklop .prf-preklop__okidac {
+  align-items: center; min-height: 60px; padding: 12px 0; border-radius: 0; color: var(--papir);
+  font: 700 .88rem/1.2 var(--tekst); letter-spacing: .12em; text-transform: uppercase; cursor: pointer;
+}
+.prf-preklop .prf-preklop__okidac:hover { text-decoration: none; }
+.prf-preklop .prf-preklop__okidac:hover .prf-preklop__naslov { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.prf-preklop .prf-preklop__okidac:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; box-shadow: none; }
+.prf-preklop .prf-preklop__okidac svg { width: 22px; height: 22px; color: var(--zlato); translate: 0; }
+.prf-preklop__naslov { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.prf-preklop__broj { font: 500 .78rem/1 var(--mono); letter-spacing: .04em; text-transform: none; color: var(--na-plavoj); }
+.prf-preklop .prf-preklop__sadrzaj { padding-bottom: 8px; font-size: 1rem; }
+
+/* ---------- Nastupi ---------- */
+.prf-nastupi li + li { border-top: 1px solid var(--crta-n); }
+.prf-nastup {
+  display: grid; grid-template-columns: 118px minmax(0, 1fr) auto 64px 92px; grid-template-areas: "dan prot ishod min dog";
+  align-items: center; gap: 6px 18px; min-height: 60px; padding: 8px 6px; color: inherit; text-decoration: none;
+  transition: background-color .2s;
+}
+a.prf-nastup:hover { background: rgba(244, 243, 238, .05); }
+a.prf-nastup:hover .prf-nastup__ime { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+a.prf-nastup:focus-visible { outline: 3px solid var(--zlato); outline-offset: -3px; }
+.prf-nastup__dan { grid-area: dan; font: 500 .82rem/1.2 var(--mono); color: var(--na-plavoj); font-variant-numeric: tabular-nums; }
+.prf-nastup__protivnik { grid-area: prot; display: flex; align-items: center; gap: 10px; min-width: 0; font-weight: 700; }
+.prf-nastup__strana {
+  display: inline-grid; place-items: center; flex: none; width: 22px; height: 22px; border-radius: 2px;
+  box-shadow: inset 0 0 0 1px rgba(244, 243, 238, .4); font: 700 .66rem/1 var(--mono); color: var(--na-plavoj);
+}
+.prf-nastup__grb { width: 24px !important; height: 24px !important; flex: none; }
+.prf-nastup__ime { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prf-nastup__ishod { grid-area: ishod; display: inline-flex; align-items: center; gap: 8px; justify-self: end; }
+.prf-nastup__rez {
+  display: inline-flex; align-items: baseline; justify-content: center; min-width: 58px; padding: 6px 10px 5px;
+  background: rgba(244, 243, 238, .1); border-radius: 3px; font: 700 1.1rem/1 var(--disp); font-variant-numeric: tabular-nums;
+}
+.prf-nastup__rez i { font-style: normal; opacity: .5; margin: 0 .1em; }
+.prf-nastup__rez--nema { color: var(--na-plavoj); }
+.prf-nastup__min { grid-area: min; justify-self: end; font: 500 .95rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.prf-nastup__dog { grid-area: dog; display: inline-flex; align-items: center; gap: 6px; justify-self: end; }
+.prf-nastup__gol { display: inline-flex; align-items: center; gap: 3px; font: 700 .8rem/1 var(--mono); }
+.prf-nastup__gol .ikona { color: var(--plava-3); }
+@media (max-width: 640px) {
+  .prf-nastup {
+    grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "dan min dog" "prot prot ishod";
+    gap: 8px 12px; padding: 12px 2px;
+  }
+  .prf-nastup__dan { font-size: .74rem; }
+  .prf-nastup__min { font-size: .82rem; }
+  .prf-nastup__dog { min-width: 0; }
+  .prf-nastup__protivnik { font-size: .95rem; gap: 8px; }
+}
+.prf .natj-pilula--I { box-shadow: inset 0 0 0 1.5px rgba(244, 243, 238, .55); }
+.prf-prazno-malo { padding: 16px 0; color: var(--na-plavoj); font-weight: 600; }
+
+/* ---------- Ranije sezone ---------- */
+.prf-ranije { padding-top: clamp(48px, 7vw, 96px); }
+.prf-ranije__tablica { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+.prf-ranije__tablica thead th {
+  padding: 12px 4px; border-bottom: 1px solid var(--crta-n); text-align: left;
+  font: 700 .7rem/1 var(--tekst); letter-spacing: .12em; text-transform: uppercase; color: var(--na-plavoj);
+}
+.prf-ranije__tablica tbody th, .prf-ranije__tablica td { padding: 12px 4px; border-bottom: 1px solid var(--crta-n); text-align: left; font-weight: 500; }
+.prf-ranije__tablica .prf-ranije__br { width: 64px; text-align: right; font: 700 1.1rem/1 var(--disp); }
+.prf-ranije__tablica thead .prf-ranije__br { font: 700 .7rem/1 var(--tekst); }
+.prf-ranije__veza { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--papir); text-decoration: none; }
+.prf-ranije__veza:hover { text-decoration: underline; text-decoration-color: var(--zlato); text-underline-offset: 5px; text-decoration-thickness: 2px; }
+.prf-ranije__sezona { display: block; font: 500 .74rem/1.2 var(--mono); color: var(--na-plavoj); }
+.prf-ranije__tablica .karton { vertical-align: middle; }
+@media (max-width: 640px) {
+  .prf-ranije__siroko { display: none; }
+  .prf-ranije__tablica .prf-ranije__br { width: 48px; }
+}

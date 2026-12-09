@@ -1184,3 +1184,11 @@ a.susret:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 .susjed__rez { font: 700 1.5rem/1 var(--disp); font-variant-numeric: tabular-nums; }
 .susjed__imena { font-weight: 600; font-size: .9rem; line-height: 1.25; }
 .susjed__dan { color: var(--na-plavoj); }
+
+/* Ime našeg igrača u postavi, tijeku, strijelcima i kartonima vodi na profil */
+.ime-igraca {
+  color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 32%, transparent);
+  transition: text-decoration-color .2s;
+}
+.ime-igraca:hover { text-decoration-color: var(--zlato); text-decoration-thickness: 2px; }

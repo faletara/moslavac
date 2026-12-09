@@ -1,0 +1,42 @@
+{
+  "_endpoint": "GET /api/live/player/717382/stats/592",
+  "_napomena": "mlađe kategorije: nema minutesPlayed",
+  "stats": [
+    {
+      "matchesPlayed": 6,
+      "fullMatchesPlayed": 6,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 114507649,
+        "name": "1. \"A\" ZNL  PIONIRI 26/27",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    },
+    {
+      "matchesPlayed": 1,
+      "fullMatchesPlayed": 1,
+      "goals": 0,
+      "penalties": 0,
+      "ownGoals": 0,
+      "yellowCards": 0,
+      "redCards": 0,
+      "captain": 0,
+      "competition": {
+        "id": 114955931,
+        "name": "3. \"A\" ZNL - PIONIRI 26/27",
+        "showStandings": true,
+        "showGoalDifference": true,
+        "showStats": true
+      },
+      "allowDetail": true
+    }
+  ]
+}

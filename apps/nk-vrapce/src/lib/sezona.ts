@@ -9,9 +9,9 @@ import { competitionLabel, zagrebDate } from "./format";
  * prethodna.
  */
 
-/** Početna godina sezone iz naziva natjecanja: "26/27" i "26./27." su 2026. */
+/** Početna godina sezone iz naziva natjecanja: "26/27", "26./27." i "2026./2027." su 2026. */
 export function sezonaIzNaziva(naziv: string): number | null {
-  const m = naziv.match(/(\d{2})\.?\/(\d{2})/);
+  const m = naziv.match(/(?<!\d)(?:20)?(\d{2})\.?\/(?:20)?(\d{2})(?!\d)/);
 
   if (!m) return null;
 
