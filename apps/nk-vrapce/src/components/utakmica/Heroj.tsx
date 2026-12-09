@@ -75,6 +75,9 @@ function trenuci(dogadaji: MatchEvent[], strana: MatchSide): Trenutak[] {
   ];
 }
 
+/** `.dvoboj__grb` je `clamp(56px, 7.4vw, 104px)`: na mobitelu dosta je grb od 128 px. */
+const GRB_SIZES = "(max-width: 757px) 56px, (max-width: 1405px) 7.4vw, 104px";
+
 function Tim({
   team,
   strana,
@@ -87,7 +90,13 @@ function Tim({
   return (
     <div className={`dvoboj__tim dvoboj__tim--${strana}`}>
       <span className="dvoboj__grb">
-        <Crest team={team} ourTeamId={ourTeamId} size={96} priority />
+        <Crest
+          team={team}
+          ourTeamId={ourTeamId}
+          size={96}
+          priority
+          sizes={GRB_SIZES}
+        />
       </span>
       <span className={`dvoboj__ime${team?.id === ourTeamId ? " mi" : ""}`}>
         {ime(team)}
@@ -121,6 +130,145 @@ function Trenuci({ popis, strana }: { popis: Trenutak[]; strana: "d" | "g" }) {
   );
 }
 
+/** Kategorija i natjecanje s kolom iznad semafora. */
+export function VrhDvoboja({ m }: { m: Match }) {
+  const label = competitionLabel(m.competition?.name ?? "");
+
+  return (
+    <div className="dvoboj__vrh">
+      <span
+        className={`oznaka oznaka--${label.uzrast.toLocaleLowerCase("hr").replace(/\s+/g, "-")}`}
+      >
+        {label.category}
+      </span>
+      <Meta
+        className="dvoboj__natjecanje"
+        stavke={[label.competition, formatRound(m.round)]}
+      />
+    </div>
+  );
+}
+
+/**
+ * Grbovi i rezultat na pločicama semafora (ili termin prije utakmice), uz
+ * strijelce, stanje i metapodatke. Nosi ga heroj utakmice i heroj članka o
+ * utakmici.
+ */
+export function Semafor({
+  m,
+  stanje,
+  dogadaji,
+  ourTeamId,
+}: {
+  m: Match;
+  stanje: StanjeUtakmice;
+  dogadaji: MatchEvent[];
+  ourTeamId: number;
+}) {
+  const ms = m.kickoffAtUtcMs;
+  const pocetak = ms != null && imaSatnicu(ms) ? formatKickoff(ms) : null;
+  const { home, away } = m.score;
+  const igrano =
+    (stanje === "pregled" || stanje === "uzivo") &&
+    home.current != null &&
+    away.current != null;
+  const miDoma = m.homeTeam?.id === ourTeamId;
+  const igraliste = m.facility
+    ? [m.facility.name, m.facility.place].filter(Boolean).join(", ")
+    : null;
+
+  return (
+    <div
+      className={`dvoboj__semafor${igrano ? "" : " dvoboj__semafor--termin"}`}
+      data-semafor
+    >
+      <Tim team={m.homeTeam} strana="d" ourTeamId={ourTeamId} />
+      {igrano ? (
+        <div className="dvoboj__rez" aria-hidden>
+          <span className={`plocica${miDoma ? " plocica--mi" : ""}`}>
+            <span className="plocica__z">{home.current}</span>
+          </span>
+          <span className="semafor__dv">
+            <i />
+            <i />
+          </span>
+          <span className={`plocica${miDoma ? "" : " plocica--mi"}`}>
+            <span className="plocica__z">{away.current}</span>
+          </span>
+        </div>
+      ) : (
+        <p
+          className={`dvoboj__termin${stanje === "otkazana" ? " dvoboj__termin--otkazan" : ""}`}
+        >
+          {ms != null ? (
+            <>
+              {stanje === "otkazana" && (
+                <span className="sr">Prvotni termin: </span>
+              )}
+              <span className="dvoboj__termin-dan">
+                {formatMatchDay(ms).split(",")[0]}{" "}
+                {formatDatum(ms).split(" ").pop()}
+              </span>
+              <span className="dvoboj__termin-datum">
+                {formatMatchDay(ms).split(", ")[1]}
+              </span>
+              {pocetak ? (
+                <span className="dvoboj__termin-sat">{pocetak}</span>
+              ) : (
+                <span className="dvoboj__termin-bez">
+                  Satnica nije objavljena
+                </span>
+              )}
+            </>
+          ) : (
+            <span className="dvoboj__termin-bez">
+              Termin nije objavljen
+            </span>
+          )}
+        </p>
+      )}
+      <Tim team={m.awayTeam} strana="g" ourTeamId={ourTeamId} />
+      {igrano && (
+        <>
+          <Trenuci popis={trenuci(dogadaji, "home")} strana="d" />
+          <Trenuci popis={trenuci(dogadaji, "away")} strana="g" />
+        </>
+      )}
+      <div className="dvoboj__stanje">
+        <p className={`dvoboj__natpis dvoboj__natpis--${stanje}`}>
+          {stanje === "uzivo" && (
+            <i className="dvoboj__tocka" aria-hidden />
+          )}
+          {natpisStanja(m)}
+        </p>
+        {igrano && home.half != null && away.half != null && (
+          <p className="dvoboj__pol mono">
+            Poluvrijeme {home.half}:{away.half}
+          </p>
+        )}
+        {home.extra != null && away.extra != null && (
+          <p className="dvoboj__pol mono">
+            Nakon produžetaka {home.extra}:{away.extra}
+          </p>
+        )}
+        {home.penalties != null && away.penalties != null && (
+          <p className="dvoboj__pol mono">
+            Jedanaesterci {home.penalties}:{away.penalties}
+          </p>
+        )}
+        <Meta
+          className="dvoboj__meta mono"
+          stavke={
+            igrano
+              ? [ms != null ? formatDatum(ms) : null, pocetak, igraliste]
+              : [igraliste]
+          }
+        />
+      </div>
+    </div>
+  );
+}
+
 /**
  * Heroj utakmice: noćna plava dubina kao na početnoj, grbovi i rezultat na
  * pločicama semafora. Prije utakmice mjesto pločica zauzme termin (dan,
@@ -139,23 +287,16 @@ export default function Heroj(props: {
   const m = uzivo?.m ?? props.m;
   const stanje = uzivo?.stanje ?? props.stanje;
   const dogadaji = uzivo?.dogadaji ?? props.dogadaji;
-  const label = competitionLabel(m.competition?.name ?? "");
-  const ms = m.kickoffAtUtcMs;
-  const pocetak = ms != null && imaSatnicu(ms) ? formatKickoff(ms) : null;
   const { home, away } = m.score;
   const igrano =
     (stanje === "pregled" || stanje === "uzivo") &&
     home.current != null &&
     away.current != null;
-  const miDoma = m.homeTeam?.id === ourTeamId;
   const domacin = ime(m.homeTeam);
   const gost = ime(m.awayTeam);
   const naslov = igrano
     ? `${domacin} ${home.current}:${away.current} ${gost}`
     : `${domacin} - ${gost}`;
-  const igraliste = m.facility
-    ? [m.facility.name, m.facility.place].filter(Boolean).join(", ")
-    : null;
 
   return (
     <section
@@ -164,110 +305,18 @@ export default function Heroj(props: {
       aria-labelledby="dvoboj-naslov"
     >
       <div className="omot dvoboj__omot">
-        <div className="dvoboj__vrh">
-          <span
-            className={`oznaka oznaka--${label.uzrast.toLocaleLowerCase("hr").replace(/\s+/g, "-")}`}
-          >
-            {label.category}
-          </span>
-          <Meta
-            className="dvoboj__natjecanje"
-            stavke={[label.competition, formatRound(m.round)]}
-          />
-        </div>
+        <VrhDvoboja m={m} />
 
         <h1 className="sr" id="dvoboj-naslov">
           {naslov}
         </h1>
 
-        <div
-          className={`dvoboj__semafor${igrano ? "" : " dvoboj__semafor--termin"}`}
-          data-semafor
-        >
-          <Tim team={m.homeTeam} strana="d" ourTeamId={ourTeamId} />
-          {igrano ? (
-            <div className="dvoboj__rez" aria-hidden>
-              <span className={`plocica${miDoma ? " plocica--mi" : ""}`}>
-                <span className="plocica__z">{home.current}</span>
-              </span>
-              <span className="semafor__dv">
-                <i />
-                <i />
-              </span>
-              <span className={`plocica${miDoma ? "" : " plocica--mi"}`}>
-                <span className="plocica__z">{away.current}</span>
-              </span>
-            </div>
-          ) : (
-            <p
-              className={`dvoboj__termin${stanje === "otkazana" ? " dvoboj__termin--otkazan" : ""}`}
-            >
-              {ms != null ? (
-                <>
-                  {stanje === "otkazana" && (
-                    <span className="sr">Prvotni termin: </span>
-                  )}
-                  <span className="dvoboj__termin-dan">
-                    {formatMatchDay(ms).split(",")[0]}{" "}
-                    {formatDatum(ms).split(" ").pop()}
-                  </span>
-                  <span className="dvoboj__termin-datum">
-                    {formatMatchDay(ms).split(", ")[1]}
-                  </span>
-                  {pocetak ? (
-                    <span className="dvoboj__termin-sat">{pocetak}</span>
-                  ) : (
-                    <span className="dvoboj__termin-bez">
-                      Satnica nije objavljena
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span className="dvoboj__termin-bez">
-                  Termin nije objavljen
-                </span>
-              )}
-            </p>
-          )}
-          <Tim team={m.awayTeam} strana="g" ourTeamId={ourTeamId} />
-          {igrano && (
-            <>
-              <Trenuci popis={trenuci(dogadaji, "home")} strana="d" />
-              <Trenuci popis={trenuci(dogadaji, "away")} strana="g" />
-            </>
-          )}
-          <div className="dvoboj__stanje">
-            <p className={`dvoboj__natpis dvoboj__natpis--${stanje}`}>
-              {stanje === "uzivo" && (
-                <i className="dvoboj__tocka" aria-hidden />
-              )}
-              {natpisStanja(m)}
-            </p>
-            {igrano && home.half != null && away.half != null && (
-              <p className="dvoboj__pol mono">
-                Poluvrijeme {home.half}:{away.half}
-              </p>
-            )}
-            {home.extra != null && away.extra != null && (
-              <p className="dvoboj__pol mono">
-                Nakon produžetaka {home.extra}:{away.extra}
-              </p>
-            )}
-            {home.penalties != null && away.penalties != null && (
-              <p className="dvoboj__pol mono">
-                Jedanaesterci {home.penalties}:{away.penalties}
-              </p>
-            )}
-            <Meta
-              className="dvoboj__meta mono"
-              stavke={
-                igrano
-                  ? [ms != null ? formatDatum(ms) : null, pocetak, igraliste]
-                  : [igraliste]
-              }
-            />
-          </div>
-        </div>
+        <Semafor
+          m={m}
+          stanje={stanje}
+          dogadaji={dogadaji}
+          ourTeamId={ourTeamId}
+        />
       </div>
     </section>
   );

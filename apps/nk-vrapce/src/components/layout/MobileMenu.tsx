@@ -13,25 +13,24 @@ import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { KLUB } from "@/lib/club";
 import type { Sekcija } from "@/lib/home";
+import Crte from "./Crte";
 import { hrefSidra, izbornik } from "./nav";
-
-function Crte() {
-  return (
-    <span className="zaglavlje__crte" aria-hidden>
-      <i />
-      <i />
-    </span>
-  );
-}
 
 /**
  * Izbornik ispod 1181 px: UI SDK Drawer s gornjeg ruba preko cijelog ekrana,
  * sa sekcijama u verzalu. Drži fokus u sebi, zatvara se Escapeom i
  * vraća fokus na gumb. Poveznica prvo zatvori izbornik, a skok na sidro
  * slijedi kad se drawer zatvori, da zaključano skrolanje ne poništi skok.
+ * Zaglavlje ga učita poslije hidratacije; `otvoren` je klik na gumb prije toga.
  */
-export default function MobileMenu({ sekcije }: { sekcije: Sekcija[] }) {
-  const [open, setOpen] = useState(false);
+export default function MobileMenu({
+  sekcije,
+  otvoren = false,
+}: {
+  sekcije: Sekcija[];
+  otvoren?: boolean;
+}) {
+  const [open, setOpen] = useState(otvoren);
   const pendingHash = useRef<string | null>(null);
   const naPocetnoj = usePathname() === "/";
 

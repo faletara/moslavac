@@ -709,7 +709,7 @@ html { overflow-x: clip; }
 .ut__rez i { font-style: normal; opacity: .6; margin: 0 .1em; }
 .ut__sat--tbd { font-size: 1.6rem; }
 
-/* Uvodna zavjesa (jednom po sesiji): skrivena dok je skripta iz layouta ne upali (`#uvod-stil`). */
+/* Uvodna zavjesa (početna, jednom po sesiji): skrivena dok je skripta iz layouta ne upali (`#uvod-stil`). */
 .zavjesa-uvod { display: none; }
 .zavjesa-uvod__zlato { position: absolute; inset: 0; background: var(--tekstura), linear-gradient(170deg, #F8D63E 0%, var(--zlato) 50%, var(--zlato-2) 100%); }
 .zavjesa-uvod__plava { position: absolute; inset: 0; display: grid; place-items: center; background: var(--tekstura), var(--dubina); color: var(--papir); }
