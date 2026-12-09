@@ -3,13 +3,14 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Natjecanje from "@/components/natjecanje/Natjecanje";
 import {
   idIzSluga,
+  indeksirati,
   odlukaSlugaNatjecanja,
   punNaziv,
   putanjaNatjecanja,
   slugNatjecanja,
 } from "@/lib/natjecanje";
 import { oznakaSezone, sezonaIzNaziva } from "@/lib/sezona";
-import { natjecanje, natjecanjaSezone, podaciNatjecanja } from "@/lib/stranicaNatjecanja";
+import { aktivnaSezonaKluba, natjecanje, natjecanjaSezone, podaciNatjecanja } from "@/lib/stranicaNatjecanja";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -48,6 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    robots: indeksirati(n, await aktivnaSezonaKluba()) ? undefined : { index: false, follow: true },
     alternates: { canonical: putanjaNatjecanja(n) },
     openGraph: { type: "website", title: `${title} | NK Vrapče`, description },
     twitter: { card: "summary_large_image", title: `${title} | NK Vrapče`, description },

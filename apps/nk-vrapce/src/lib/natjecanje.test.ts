@@ -7,6 +7,7 @@ import {
   nasIshod,
   nasPolozaj,
   nazivNatjecanja,
+  indeksirati,
   odlukaSlugaNatjecanja,
   poKolima,
   sidraNatjecanja,
@@ -342,5 +343,21 @@ describe("nasPolozaj", () => {
     const prikaz = prikazTablice({ natjecanje: LIGA, tablica: tablica(5), utakmice: [nasa("5", "PLAYED")], prethodno: null });
 
     expect(nasPolozaj(prikaz, 999)).toBeNull();
+  });
+});
+
+describe("indeksirati", () => {
+  it("natjecanje aktivne sezone ide u indeks", () => {
+    expect(indeksirati(LIGA, 2026)).toBe(true);
+    expect(indeksirati(KUP, 2026)).toBe(true);
+  });
+
+  it("natjecanje prošle sezone je noindex", () => {
+    expect(indeksirati(LIGA_PROSLA, 2026)).toBe(false);
+  });
+
+  it("bez poznate aktivne sezone ili sezone u nazivu: noindex", () => {
+    expect(indeksirati(LIGA, null)).toBe(false);
+    expect(indeksirati(natjecanje(115624020, "1. liga skupina A"), 2026)).toBe(false);
   });
 });

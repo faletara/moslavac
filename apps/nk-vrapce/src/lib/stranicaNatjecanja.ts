@@ -11,6 +11,7 @@ import {
 } from "@/lib/hns/standings";
 import type { Competition, CompetitionPlayerStat, Match } from "@/types/hns";
 import { kartoniIgraca, poKolima, prethodnoNatjecanje, prikazTablice, type KartoniIgraca, type PrikazTablice } from "./natjecanje";
+import { aktivnaSezona } from "./sezona";
 import { utakmiceSezone } from "./stranicaUtakmice";
 
 /**
@@ -39,6 +40,9 @@ export const natjecanjaSezone = cache(async (): Promise<SId[]> => {
 
   return [...poId.values()];
 });
+
+/** Početna godina aktivne sezone, iz naših utakmica (nova postaje aktivna prvom objavljenom utakmicom). */
+export const aktivnaSezonaKluba = cache(async (): Promise<number | null> => aktivnaSezona(await utakmiceSezone()));
 
 /** Natjecanje po HNS idu: iz popisa momčadi, a za nepoznato iz HNS-a. */
 export const natjecanje = cache(async (id: number): Promise<SId | null> => {

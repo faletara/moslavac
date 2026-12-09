@@ -297,3 +297,11 @@ export function nasPolozaj(prikaz: PrikazTablice, ourTeamId: number): NasPolozaj
 
   return { mjesto: nas.position, bodovi: nas.points, forma: nas.form.slice(-5) };
 }
+
+/**
+ * Indeksira se samo natjecanje aktivne sezone. Stranica prošle sezone ostaje
+ * dostupna (stari linkovi), ali je `noindex` i nije u sitemapu.
+ */
+export function indeksirati(natjecanje: Competition, aktivnaSezona: number | null): boolean {
+  return aktivnaSezona != null && sezonaIzNaziva(natjecanje.name) === aktivnaSezona;
+}
