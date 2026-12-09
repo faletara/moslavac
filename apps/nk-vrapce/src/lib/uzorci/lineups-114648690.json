@@ -1,0 +1,1147 @@
+{
+ "_izvor": "HNS GET /api/live/match/114648690/lineups (seniori, Mladost Petrinja - Vrapče): domaćin ima formaciju i formationPositionId za svih 11, gost samo djelomično",
+ "result": {
+  "home": {
+   "formation": "4-2-3-1",
+   "playerKitColor": "#0C4A07",
+   "playerKitContrastColor": "#FFFFFF",
+   "goalKeeperKitColor": "#A192A1",
+   "goalKeeperKitContrastColor": "#000000",
+   "players": [
+    {
+     "roleId": 117852917,
+     "personId": 378040,
+     "fifaId": "1257UI6",
+     "name": "Viktor Puzak",
+     "shortName": "V. Puzak",
+     "formationShortName": "V. Puzak",
+     "shirtNumber": 1,
+     "starting": true,
+     "captain": false,
+     "position": "G",
+     "formationPositionId": 0,
+     "formationPositionDisplayName": "GK",
+     "orderNumber": 1,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852923,
+     "personId": 112914,
+     "fifaId": "1243X38",
+     "name": "Roko Vučak",
+     "shortName": "R. Vučak",
+     "formationShortName": "R. Vučak",
+     "shirtNumber": 5,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 5,
+     "formationPositionDisplayName": "LCM",
+     "orderNumber": 2,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852927,
+     "personId": 343969,
+     "fifaId": "123QRY3",
+     "name": "Luka Osenički",
+     "shortName": "L. Osenički",
+     "formationShortName": "L. Osenički",
+     "shirtNumber": 7,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 2,
+     "formationPositionDisplayName": "LCB",
+     "orderNumber": 3,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852933,
+     "personId": 74115,
+     "fifaId": "11XGVJ9",
+     "name": "Ivan Lovrić",
+     "shortName": "I. Lovrić",
+     "formationShortName": "I. Lovrić",
+     "shirtNumber": 8,
+     "starting": true,
+     "captain": true,
+     "formationPositionId": 6,
+     "formationPositionDisplayName": "RCM",
+     "orderNumber": 4,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852907,
+     "personId": 1235707,
+     "fifaId": "1U094M7",
+     "name": "Isaac Anongu Aondoakaa",
+     "shortName": "I. Aondoakaa",
+     "formationShortName": "I. Aondoakaa",
+     "shirtNumber": 11,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 7,
+     "formationPositionDisplayName": "LCAM",
+     "orderNumber": 5,
+     "flag": "c5043f67-b5e4-4cd8-85ca-c86051a89f84",
+     "events": [
+      {
+       "eventId": 117887701,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 18,
+       "minuteFull": 18,
+       "displayMinute": "18'",
+       "player": {
+        "roleId": 117852905,
+        "personId": 1238469,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117852907,
+        "personId": 1235707,
+        "hideProfile": false
+       },
+       "homeTeam": true
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852911,
+     "personId": 212524,
+     "fifaId": "123JJ62",
+     "name": "Marko Knežević",
+     "shortName": "M. Knežević",
+     "formationShortName": "M. Knežević",
+     "shirtNumber": 14,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 4,
+     "formationPositionDisplayName": "RB",
+     "orderNumber": 6,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852925,
+     "personId": 165424,
+     "fifaId": "123E2T0",
+     "name": "Petar Horvatin",
+     "shortName": "P. Horvatin",
+     "formationShortName": "P. Horvatin",
+     "shirtNumber": 15,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 9,
+     "formationPositionDisplayName": "RCAM",
+     "orderNumber": 7,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852903,
+     "personId": 1225736,
+     "fifaId": "1SGFGU7",
+     "name": "Daoud Kromah",
+     "shortName": "D. Kromah",
+     "formationShortName": "D. Kromah",
+     "shirtNumber": 19,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 8,
+     "formationPositionDisplayName": "CAM",
+     "orderNumber": 8,
+     "flag": "d064b3a0-2c89-4804-9475-0d0b46a9e134",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852909,
+     "personId": 207627,
+     "fifaId": "1240ED7",
+     "name": "Dominik Ilijanić Pribić",
+     "shortName": "D. Ilijanić Pribić",
+     "formationShortName": "D. Ilijanić Pribić",
+     "shirtNumber": 20,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 1,
+     "formationPositionDisplayName": "LB",
+     "orderNumber": 9,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852929,
+     "personId": 74425,
+     "fifaId": "11XZ0V1",
+     "name": "Ivan Marović",
+     "shortName": "I. Marović",
+     "formationShortName": "I. Marović",
+     "shirtNumber": 23,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 3,
+     "formationPositionDisplayName": "RCB",
+     "orderNumber": 10,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117898507,
+       "eventType": {
+        "eventTypeId": 4,
+        "name": "Žuti karton",
+        "fcdName": "YELLOW"
+       },
+       "minute": 36,
+       "minuteFull": 81,
+       "displayMinute": "81'",
+       "player": {
+        "roleId": 117852929,
+        "personId": 74425,
+        "hideProfile": false
+       },
+       "homeTeam": true
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852913,
+     "personId": 324313,
+     "fifaId": "197PJG2",
+     "name": "Fran Knežević",
+     "shortName": "F. Knežević",
+     "formationShortName": "F. Knežević",
+     "shirtNumber": 24,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 10,
+     "formationPositionDisplayName": "CF",
+     "orderNumber": 11,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117893371,
+       "eventType": {
+        "eventTypeId": 1,
+        "name": "Pogodak",
+        "fcdName": "GOAL"
+       },
+       "minute": 14,
+       "minuteFull": 59,
+       "displayMinute": "59'",
+       "player": {
+        "roleId": 117852913,
+        "personId": 324313,
+        "hideProfile": false
+       },
+       "homeTeam": true
+      },
+      {
+       "eventId": 117895546,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 31,
+       "minuteFull": 76,
+       "displayMinute": "76'",
+       "player": {
+        "roleId": 117852919,
+        "personId": 75287,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117852913,
+        "personId": 324313,
+        "hideProfile": false
+       },
+       "homeTeam": true
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852937,
+     "personId": 402169,
+     "fifaId": "1M6E7Y9",
+     "name": "Marko Šako",
+     "shortName": "M. Šako",
+     "formationShortName": "M. Šako",
+     "shirtNumber": 12,
+     "starting": false,
+     "captain": false,
+     "position": "G",
+     "orderNumber": 12,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852935,
+     "personId": 449875,
+     "fifaId": "1M6E813",
+     "name": "Matej Zagorac",
+     "shortName": "M. Zagorac",
+     "formationShortName": "M. Zagorac",
+     "shirtNumber": 4,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 13,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852905,
+     "personId": 1238469,
+     "fifaId": "1U3EE92",
+     "name": "Taiwo Babatunde Omotosho",
+     "shortName": "T. Omotosho",
+     "formationShortName": "T. Omotosho",
+     "shirtNumber": 9,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 14,
+     "flag": "c5043f67-b5e4-4cd8-85ca-c86051a89f84",
+     "events": [
+      {
+       "eventId": 117887701,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 18,
+       "minuteFull": 18,
+       "displayMinute": "18'",
+       "player": {
+        "roleId": 117852905,
+        "personId": 1238469,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117852907,
+        "personId": 1235707,
+        "hideProfile": false
+       },
+       "homeTeam": true
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852931,
+     "personId": 382972,
+     "fifaId": "123Y8U9",
+     "name": "Josip Keserović",
+     "shortName": "J. Keserović",
+     "formationShortName": "J. Keserović",
+     "shirtNumber": 10,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 15,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852919,
+     "personId": 75287,
+     "fifaId": "123E2U5",
+     "name": "Antonio Hrnčević",
+     "shortName": "A. Hrnčević",
+     "formationShortName": "A. Hrnčević",
+     "shirtNumber": 13,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 16,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117895546,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 31,
+       "minuteFull": 76,
+       "displayMinute": "76'",
+       "player": {
+        "roleId": 117852919,
+        "personId": 75287,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117852913,
+        "personId": 324313,
+        "hideProfile": false
+       },
+       "homeTeam": true
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117852915,
+     "personId": 433545,
+     "fifaId": "150QSM2",
+     "name": "Luka Vujić",
+     "shortName": "L. Vujić",
+     "formationShortName": "L. Vujić",
+     "shirtNumber": 16,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 17,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    }
+   ],
+   "officials": [
+    {
+     "roleId": 117852946,
+     "personId": 105738,
+     "fifaId": "125KSJ1",
+     "name": "Ivica Vidović",
+     "shortName": "I. Vidović",
+     "role": "Glavni trener",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 1
+    },
+    {
+     "roleId": 117882792,
+     "personId": 162381,
+     "fifaId": "123Y589",
+     "name": "Luka Puškić",
+     "shortName": "L. Puškić",
+     "role": "Fizioterapeut",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 2
+    },
+    {
+     "roleId": 117852955,
+     "personId": 1207669,
+     "fifaId": "1NX9527",
+     "name": "Filip Ivanković",
+     "shortName": "F. Ivanković",
+     "role": "Liječnik",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 3
+    },
+    {
+     "roleId": 117852959,
+     "personId": 1230870,
+     "fifaId": "1SSFMC6",
+     "name": "Damir Dobrić",
+     "shortName": "D. Dobrić",
+     "role": "Predstavnik kluba",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 4
+    },
+    {
+     "roleId": 117852964,
+     "personId": 75344,
+     "fifaId": "125Q9K2",
+     "name": "Dario Zagorac",
+     "shortName": "D. Zagorac",
+     "role": "Povjerenik za sigurnost",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 5
+    }
+   ]
+  },
+  "away": {
+   "players": [
+    {
+     "roleId": 117873187,
+     "personId": 169394,
+     "fifaId": "122ZGX0",
+     "name": "Luka Ivan Lukić",
+     "shortName": "L. Lukić",
+     "formationShortName": "L. Lukić",
+     "shirtNumber": 1,
+     "starting": true,
+     "captain": false,
+     "position": "G",
+     "orderNumber": 1,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873189,
+     "personId": 233411,
+     "fifaId": "12DMKW3",
+     "name": "Adon Butković",
+     "shortName": "A. Butković",
+     "formationShortName": "A. Butković",
+     "shirtNumber": 3,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 4,
+     "formationPositionDisplayName": "RB",
+     "orderNumber": 2,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117898869,
+       "eventType": {
+        "eventTypeId": 4,
+        "name": "Žuti karton",
+        "fcdName": "YELLOW"
+       },
+       "minute": 45,
+       "minuteFull": 90,
+       "displayMinute": "90+1'",
+       "player": {
+        "roleId": 117873189,
+        "personId": 233411,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873185,
+     "personId": 18722,
+     "fifaId": "1EV0YX2",
+     "name": "Krešimir Matovina",
+     "shortName": "K. Matovina",
+     "formationShortName": "K. Matovina",
+     "shirtNumber": 6,
+     "starting": true,
+     "captain": false,
+     "orderNumber": 3,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873179,
+     "personId": 170377,
+     "fifaId": "122ZH17",
+     "name": "Andrej Šaronja",
+     "shortName": "A. Šaronja",
+     "formationShortName": "A. Šaronja",
+     "shirtNumber": 9,
+     "starting": true,
+     "captain": false,
+     "orderNumber": 4,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873199,
+     "personId": 75226,
+     "fifaId": "1233U64",
+     "name": "Marin Tomšić",
+     "shortName": "M. Tomšić",
+     "formationShortName": "M. Tomšić",
+     "shirtNumber": 10,
+     "starting": true,
+     "captain": true,
+     "formationPositionId": 2,
+     "formationPositionDisplayName": "LCB",
+     "orderNumber": 5,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117893933,
+       "eventType": {
+        "eventTypeId": 1,
+        "name": "Pogodak",
+        "fcdName": "GOAL"
+       },
+       "minute": 19,
+       "minuteFull": 64,
+       "displayMinute": "64'",
+       "player": {
+        "roleId": 117873199,
+        "personId": 75226,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      },
+      {
+       "eventId": 117898678,
+       "eventType": {
+        "eventTypeId": 4,
+        "name": "Žuti karton",
+        "fcdName": "YELLOW"
+       },
+       "minute": 30,
+       "minuteFull": 75,
+       "displayMinute": "75'",
+       "player": {
+        "roleId": 117873199,
+        "personId": 75226,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      },
+      {
+       "eventId": 117895521,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 31,
+       "minuteFull": 76,
+       "displayMinute": "76'",
+       "player": {
+        "roleId": 117879113,
+        "personId": 1176195,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873199,
+        "personId": 75226,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117878985,
+     "personId": 18450,
+     "fifaId": "1233MP0",
+     "name": "Matej Kelava",
+     "shortName": "M. Kelava",
+     "formationShortName": "M. Kelava",
+     "shirtNumber": 14,
+     "starting": true,
+     "captain": false,
+     "orderNumber": 6,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873177,
+     "personId": 197858,
+     "fifaId": "1232L82",
+     "name": "Mateo Jurišić",
+     "shortName": "M. Jurišić",
+     "formationShortName": "M. Jurišić",
+     "shirtNumber": 20,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 3,
+     "formationPositionDisplayName": "RCB",
+     "orderNumber": 7,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117898632,
+       "eventType": {
+        "eventTypeId": 4,
+        "name": "Žuti karton",
+        "fcdName": "YELLOW"
+       },
+       "minute": 22,
+       "minuteFull": 67,
+       "displayMinute": "67'",
+       "player": {
+        "roleId": 117873177,
+        "personId": 197858,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      },
+      {
+       "eventId": 117895500,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 31,
+       "minuteFull": 76,
+       "displayMinute": "76'",
+       "player": {
+        "roleId": 117873183,
+        "personId": 164323,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873177,
+        "personId": 197858,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873195,
+     "personId": 378065,
+     "fifaId": "123C2Z6",
+     "name": "Mario Matić",
+     "shortName": "M. Matić",
+     "formationShortName": "M. Matić",
+     "shirtNumber": 21,
+     "starting": true,
+     "captain": false,
+     "orderNumber": 8,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117891839,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 1,
+       "minuteFull": 46,
+       "player": {
+        "roleId": 117873167,
+        "personId": 218973,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873195,
+        "personId": 378065,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873181,
+     "personId": 187623,
+     "fifaId": "123UXJ1",
+     "name": "Vilim Blagoev",
+     "shortName": "V. Blagoev",
+     "formationShortName": "V. Blagoev",
+     "shirtNumber": 23,
+     "starting": true,
+     "captain": false,
+     "formationPositionId": 1,
+     "formationPositionDisplayName": "LB",
+     "orderNumber": 9,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117888378,
+       "eventType": {
+        "eventTypeId": 1,
+        "name": "Pogodak",
+        "fcdName": "GOAL"
+       },
+       "minute": 28,
+       "minuteFull": 28,
+       "displayMinute": "28'",
+       "player": {
+        "roleId": 117873181,
+        "personId": 187623,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117878985,
+        "personId": 18450,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      },
+      {
+       "eventId": 117890557,
+       "eventType": {
+        "eventTypeId": 4,
+        "name": "Žuti karton",
+        "fcdName": "YELLOW"
+       },
+       "player": {
+        "roleId": 117873181,
+        "personId": 187623,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      },
+      {
+       "eventId": 117897702,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 45,
+       "minuteFull": 90,
+       "displayMinute": "90+1'",
+       "player": {
+        "roleId": 117873215,
+        "personId": 393419,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873181,
+        "personId": 187623,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873197,
+     "personId": 107007,
+     "fifaId": "123SWJ7",
+     "name": "Matej Ćosić",
+     "shortName": "M. Ćosić",
+     "formationShortName": "M. Ćosić",
+     "shirtNumber": 45,
+     "starting": true,
+     "captain": false,
+     "orderNumber": 10,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117894381,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 22,
+       "minuteFull": 67,
+       "displayMinute": "67'",
+       "player": {
+        "roleId": 117878998,
+        "personId": 165737,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873197,
+        "personId": 107007,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873175,
+     "personId": 176275,
+     "fifaId": "122ZHF6",
+     "name": "Gabriel Budimir",
+     "shortName": "G. Budimir",
+     "formationShortName": "G. Budimir",
+     "shirtNumber": 90,
+     "starting": true,
+     "captain": false,
+     "orderNumber": 11,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873169,
+     "personId": 331727,
+     "fifaId": "1258MS8",
+     "name": "Noa Petrović",
+     "shortName": "N. Petrović",
+     "formationShortName": "N. Petrović",
+     "shirtNumber": 12,
+     "starting": false,
+     "captain": false,
+     "position": "G",
+     "orderNumber": 12,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873234,
+     "personId": 438683,
+     "fifaId": "1237QZ8",
+     "name": "Šime Duvnjak",
+     "shortName": "Š. Duvnjak",
+     "formationShortName": "Š. Duvnjak",
+     "shirtNumber": 4,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 13,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117878998,
+     "personId": 165737,
+     "fifaId": "122ZHI1",
+     "name": "Victor Marić",
+     "shortName": "V. Marić",
+     "formationShortName": "V. Marić",
+     "shirtNumber": 5,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 14,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117894381,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 22,
+       "minuteFull": 67,
+       "displayMinute": "67'",
+       "player": {
+        "roleId": 117878998,
+        "personId": 165737,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873197,
+        "personId": 107007,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      },
+      {
+       "eventId": 117898745,
+       "eventType": {
+        "eventTypeId": 4,
+        "name": "Žuti karton",
+        "fcdName": "YELLOW"
+       },
+       "minute": 40,
+       "minuteFull": 85,
+       "displayMinute": "85'",
+       "player": {
+        "roleId": 117878998,
+        "personId": 165737,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873183,
+     "personId": 164323,
+     "fifaId": "11XHMM1",
+     "name": "Kristijan Kopljar",
+     "shortName": "K. Kopljar",
+     "formationShortName": "K. Kopljar",
+     "shirtNumber": 7,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 15,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117895500,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 31,
+       "minuteFull": 76,
+       "displayMinute": "76'",
+       "player": {
+        "roleId": 117873183,
+        "personId": 164323,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873177,
+        "personId": 197858,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873167,
+     "personId": 218973,
+     "fifaId": "1232MF9",
+     "name": "Luka Mrvičin",
+     "shortName": "L. Mrvičin",
+     "formationShortName": "L. Mrvičin",
+     "shirtNumber": 11,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 16,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117891839,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 1,
+       "minuteFull": 46,
+       "player": {
+        "roleId": 117873167,
+        "personId": 218973,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873195,
+        "personId": 378065,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873173,
+     "personId": 1196737,
+     "fifaId": "1BL4ZB9",
+     "name": "Benedikt Koštan",
+     "shortName": "B. Koštan",
+     "formationShortName": "B. Koštan",
+     "shirtNumber": 16,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 17,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873215,
+     "personId": 393419,
+     "fifaId": "123J6K3",
+     "name": "Filip Katavić",
+     "shortName": "F. Katavić",
+     "formationShortName": "F. Katavić",
+     "shirtNumber": 18,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 18,
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "events": [
+      {
+       "eventId": 117897702,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 45,
+       "minuteFull": 90,
+       "displayMinute": "90+1'",
+       "player": {
+        "roleId": 117873215,
+        "personId": 393419,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873181,
+        "personId": 187623,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117879113,
+     "personId": 1176195,
+     "fifaId": "1JPAVH8",
+     "name": "Oleksii Popov",
+     "shortName": "O. Popov",
+     "formationShortName": "O. Popov",
+     "shirtNumber": 22,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 19,
+     "flag": "0548cd8b-ad3d-4af8-b5f5-4329fd0dd707",
+     "events": [
+      {
+       "eventId": 117895521,
+       "eventType": {
+        "eventTypeId": 7,
+        "name": "Zamjena",
+        "fcdName": "SUBSTITUTION"
+       },
+       "minute": 31,
+       "minuteFull": 76,
+       "displayMinute": "76'",
+       "player": {
+        "roleId": 117879113,
+        "personId": 1176195,
+        "hideProfile": false
+       },
+       "player2": {
+        "roleId": 117873199,
+        "personId": 75226,
+        "hideProfile": false
+       },
+       "homeTeam": false
+      }
+     ],
+     "hideProfile": false
+    },
+    {
+     "roleId": 117873171,
+     "personId": 1190783,
+     "fifaId": "1LJHVL2",
+     "name": "Michel Njoh",
+     "shortName": "M. Njoh",
+     "formationShortName": "M. Njoh",
+     "shirtNumber": 25,
+     "starting": false,
+     "captain": false,
+     "orderNumber": 20,
+     "flag": "f2ff9113-41f9-4cf5-9a48-c0af3c85efce",
+     "hideProfile": false
+    }
+   ],
+   "officials": [
+    {
+     "roleId": 117866139,
+     "personId": 103268,
+     "fifaId": "125KV49",
+     "name": "Robert Miloš",
+     "shortName": "R. Miloš",
+     "role": "Glavni trener",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 1
+    },
+    {
+     "roleId": 117866140,
+     "personId": 90366,
+     "fifaId": "146VV16",
+     "name": "Goran Naglić",
+     "shortName": "G. Naglić",
+     "role": "Pomoćni trener 1",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 2
+    },
+    {
+     "roleId": 117866141,
+     "personId": 17437,
+     "fifaId": "125UQ45",
+     "name": "Marko Panza",
+     "shortName": "M. Panza",
+     "role": "Predstavnik kluba",
+     "flag": "c06aa98c-844b-4a96-9187-a34fd81691fb",
+     "orderNumber": 3
+    }
+   ]
+  }
+ }
+}

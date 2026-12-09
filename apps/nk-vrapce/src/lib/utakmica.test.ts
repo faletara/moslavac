@@ -1,13 +1,20 @@
 import { describe, expect, it } from "vitest";
-import type { Match, MatchEvent } from "@/types/hns";
+import { adaptLineups, adaptMatch } from "@/lib/hns/adapters";
+import type { HnsMatch, Match, MatchEvent } from "@/types/hns";
+import uzorakH2h from "./uzorci/h2h-kadeti-114974381.json";
+import uzorakPostava from "./uzorci/lineups-114648690.json";
 import {
+  medusobniIsteKategorije,
+  redoviFormacije,
   breadcrumbJsonLd,
   idIzSluga,
   odlukaSluga,
   putanjaUtakmice,
   slugUtakmice,
   sportsEventJsonLd,
+  natpisStanja,
   stanjeUtakmice,
+  stavkeTijeka,
   susjedneUtakmice,
   taboviUtakmice,
   tijekPoFazama,
@@ -181,16 +188,22 @@ describe("JSON-LD utakmice", () => {
   });
 
   it("najava nema rezultata; otkazana i odgođena nose svoj status", () => {
-    const najava = sportsEventJsonLd(utakmica({ liveStatus: "SCHEDULED", score: { home: { current: null }, away: { current: null } } as Match["score"] }), { baseUrl: BASE, klub: "NK Vrapče" });
+    const najava = sportsEventJsonLd(
+      utakmica({
+        liveStatus: "SCHEDULED",
+        score: { home: { current: null }, away: { current: null } } as Match["score"],
+      }),
+      { baseUrl: BASE, klub: "NK Vrapče" },
+    );
 
     expect(najava).not.toHaveProperty("homeScore");
     expect(najava).not.toHaveProperty("location");
-    expect(sportsEventJsonLd(utakmica({ liveStatus: "CANCELED" }), { baseUrl: BASE, klub: "NK Vrapče" })?.eventStatus).toBe(
-      "https://schema.org/EventCancelled",
-    );
-    expect(sportsEventJsonLd(utakmica({ liveStatus: "POSTPONED" }), { baseUrl: BASE, klub: "NK Vrapče" })?.eventStatus).toBe(
-      "https://schema.org/EventPostponed",
-    );
+    expect(
+      sportsEventJsonLd(utakmica({ liveStatus: "CANCELED" }), { baseUrl: BASE, klub: "NK Vrapče" })?.eventStatus,
+    ).toBe("https://schema.org/EventCancelled");
+    expect(
+      sportsEventJsonLd(utakmica({ liveStatus: "POSTPONED" }), { baseUrl: BASE, klub: "NK Vrapče" })?.eventStatus,
+    ).toBe("https://schema.org/EventPostponed");
   });
 
   it("bez satnice nema SportsEventa", () => {
@@ -245,44 +258,41 @@ describe("tijekPoFazama", () => {
 });
 
 describe("taboviUtakmice", () => {
-  const SVE = { imaDogadaje: true, pratiDogadaje: true, imaPostave: true, imaTablicu: true };
-  const NISTA = { imaDogadaje: false, pratiDogadaje: false, imaPostave: false, imaTablicu: false };
+  const SVE = { imaPostave: true, imaTablicu: true };
+  const NISTA = { imaPostave: false, imaTablicu: false };
 
-  it("odigrana seniorska utakmica: svi tabovi, otvara Pregled", () => {
+  it("odigrana utakmica: Tijek · Postave · Tablica, otvara Tijek", () => {
     expect(taboviUtakmice({ stanje: "pregled", ...SVE })).toEqual({
-      tabovi: ["tijek", "postave", "tablica", "pregled"],
-      zadani: "pregled",
+      tabovi: ["tijek", "postave", "tablica"],
+      zadani: "tijek",
       traka: true,
     });
   });
 
-  it("odigrana juniorska bez događaja, postava i tablice: samo Pregled, bez trake", () => {
+  it("odigrana bez postava i tablice: samo Tijek (sa zapisnikom), bez trake", () => {
     expect(taboviUtakmice({ stanje: "pregled", ...NISTA })).toEqual({
-      tabovi: ["pregled"],
-      zadani: "pregled",
+      tabovi: ["tijek"],
+      zadani: "tijek",
       traka: false,
     });
   });
 
-  it("najava otvara Najavu; tijek i postave još nemaju podataka", () => {
-    expect(taboviUtakmice({ stanje: "najava", ...NISTA, pratiDogadaje: true, imaTablicu: true })).toEqual({
+  it("najava otvara Najavu, s tablicom", () => {
+    expect(taboviUtakmice({ stanje: "najava", ...NISTA, imaTablicu: true })).toEqual({
       tabovi: ["najava", "tablica"],
       zadani: "najava",
       traka: true,
     });
   });
 
-  it("uživo otvara Tijek i prije prvog događaja, kad HNS prati događaje", () => {
-    expect(taboviUtakmice({ stanje: "uzivo", ...NISTA, pratiDogadaje: true })).toMatchObject({
-      tabovi: ["tijek", "pregled"],
-      zadani: "tijek",
-    });
+  it("najava s objavljenim postavama: Najava · Postave · Tablica", () => {
+    expect(taboviUtakmice({ stanje: "najava", ...SVE }).tabovi).toEqual(["najava", "postave", "tablica"]);
   });
 
-  it("uživo bez praćenja događaja otvara prvi tab koji postoji", () => {
+  it("uživo otvara Tijek i prije prvog događaja", () => {
     expect(taboviUtakmice({ stanje: "uzivo", ...NISTA })).toEqual({
-      tabovi: ["pregled"],
-      zadani: "pregled",
+      tabovi: ["tijek"],
+      zadani: "tijek",
       traka: false,
     });
   });
@@ -293,5 +303,145 @@ describe("taboviUtakmice", () => {
       zadani: "najava",
       traka: false,
     });
+  });
+});
+
+describe("stavkeTijeka", () => {
+  const PRVO = { id: 1, name: "1. poluvrijeme", code: "FIRST_HALF" };
+  const DRUGO = { id: 2, name: "2. poluvrijeme", code: "SECOND_HALF" };
+  let n = 0;
+  const d = (
+    minute: number,
+    phase: MatchEvent["phase"],
+    kind: MatchEvent["kind"],
+    side: MatchEvent["side"],
+    code = kind === "goal" ? "GOAL" : kind.toUpperCase(),
+  ) =>
+    ({
+      id: ++n,
+      minute,
+      phase,
+      kind,
+      side,
+      orderNumber: n,
+      type: { id: null, name: kind === "goal" ? "Pogodak" : "Događaj", code },
+      player: { name: `Igrač ${n}` },
+    }) as MatchEvent;
+  const sazetak = (stavke: ReturnType<typeof stavkeTijeka>) =>
+    stavke.map((s) =>
+      s.vrsta === "granica" ? `${s.naziv} ${s.rezultat?.join(":") ?? "-"}` : (s.rezultat?.join(":") ?? s.dogadaj.kind),
+    );
+  const rezultat = (home: [number, number | null], away: [number, number | null]) =>
+    ({
+      home: { current: home[0], half: home[1] },
+      away: { current: away[0], half: away[1] },
+    }) as Match["score"];
+
+  it("međurezultat uz gol, poluvrijeme između faza i kraj na dnu", () => {
+    const stavke = stavkeTijeka(
+      [
+        d(70, DRUGO, "goal", "away"),
+        d(12, PRVO, "goal", "home"),
+        d(30, PRVO, "yellow", "away"),
+        d(80, DRUGO, "goal", "home"),
+      ],
+      utakmica({ score: rezultat([2, 1], [1, 0]) }),
+    );
+
+    expect(sazetak(stavke)).toEqual(["1:0", "yellow", "Poluvrijeme 1:0", "1:1", "2:1", "Kraj 2:1"]);
+  });
+
+  it("bez događaja u prvom poluvremenu tijek počinje poluvremenom", () => {
+    const m = utakmica({ score: rezultat([0, 0], [1, 0]) });
+
+    expect(sazetak(stavkeTijeka([d(51, DRUGO, "goal", "away")], m))).toEqual(["Poluvrijeme 0:0", "0:1", "Kraj 0:1"]);
+  });
+
+  it("autogol se piše protivniku", () => {
+    const m = utakmica({ score: rezultat([0, null], [1, null]) });
+
+    expect(sazetak(stavkeTijeka([d(5, PRVO, "own-goal", "home", "OWN_GOAL")], m))).toEqual(["0:1", "Kraj 0:1"]);
+  });
+
+  it("kad golovi iz događaja ne daju službeni rezultat, međurezultata nema", () => {
+    const m = utakmica({ score: rezultat([3, null], [0, null]) });
+
+    expect(sazetak(stavkeTijeka([d(5, PRVO, "goal", "home")], m))).toEqual(["goal", "Kraj 3:0"]);
+  });
+
+  it("okvir faze (START, END) se ne prikazuje", () => {
+    const pocetak = {
+      ...d(1, PRVO, "other", null, "START"),
+      player: null,
+      type: { id: null, name: "", code: "START" },
+    };
+
+    expect(stavkeTijeka([pocetak], utakmica({ liveStatus: "RUNNING" }))).toEqual([]);
+  });
+});
+
+describe("natpisStanja", () => {
+  it("najava, uživo s minutom, kraj i otkazano", () => {
+    expect(natpisStanja(utakmica({ liveStatus: null }))).toBe("Najava");
+    expect(natpisStanja(utakmica({ liveStatus: "RUNNING", currentMinute: "67'" }))).toBe("Uživo 67'");
+    expect(natpisStanja(utakmica())).toBe("Kraj");
+    expect(natpisStanja(utakmica({ liveStatus: "POSTPONED" }))).toBe("Odgođeno");
+  });
+});
+
+describe("medusobniIsteKategorije (HNS H2H uzorak, kadeti protiv Španskog)", () => {
+  const VRAPCE = 592;
+  const susreti = (uzorakH2h.result as unknown as HnsMatch[]).map(adaptMatch);
+  const kadeti = susreti.find((u) => u.id === 114974381)!;
+
+  it("zadržava samo kadetske susrete, bez same utakmice, najnovije prve", () => {
+    const h2h = medusobniIsteKategorije(susreti, kadeti, VRAPCE);
+
+    expect(h2h.matches.map((u) => u.id)).toEqual([101043779, 101043659, 89252386, 89252266]);
+  });
+
+  it("zbroj računa iz filtriranog popisa, iz našeg kuta", () => {
+    const h2h = medusobniIsteKategorije(susreti, kadeti, VRAPCE);
+
+    expect(h2h.summary).toEqual({ played: 4, wins: 2, draws: 0, losses: 2, goalsFor: 8, goalsAgainst: 7 });
+    expect(h2h.matches.map((u) => u.teamResult)).toEqual(["W", "L", "W", "L"]);
+  });
+
+  it("seniorska utakmica vidi samo seniorski susret", () => {
+    const seniori = { ...kadeti, id: 1, competition: { ...kadeti.competition!, name: "Treća NL Centar 26/27" } };
+
+    expect(medusobniIsteKategorije(susreti, seniori, VRAPCE).matches.map((u) => u.id)).toEqual([100583186]);
+  });
+
+  it("bez susreta iste kategorije daje prazan zbroj", () => {
+    const limaci = {
+      ...kadeti,
+      id: 2,
+      competition: { ...kadeti.competition!, name: '2."B2" ZNL LIMAČI 26/27 - 2017' },
+    };
+    const h2h = medusobniIsteKategorije(susreti, limaci, VRAPCE);
+
+    expect(h2h.matches).toEqual([]);
+    expect(h2h.summary.played).toBe(0);
+  });
+});
+
+describe("redoviFormacije (HNS postave 114648690)", () => {
+  const postave = adaptLineups(uzorakPostava.result as unknown as Parameters<typeof adaptLineups>[0])!;
+  const brojevi = (redovi: ReturnType<typeof redoviFormacije>) => redovi?.map((r) => r.map((p) => p.shirtNumber));
+
+  it("slaže 4-2-3-1 od vratara do napadača, s lijeva na desno", () => {
+    expect(brojevi(redoviFormacije(postave.home))).toEqual([[1], [20, 7, 23, 14], [5, 8], [11, 19, 15], [24]]);
+  });
+
+  it("bez formacije ili s nepotpunim pozicijama nema terena", () => {
+    expect(redoviFormacije(postave.away)).toBeNull();
+    expect(redoviFormacije({ ...postave.home!, formation: null })).toBeNull();
+    expect(
+      redoviFormacije({
+        ...postave.home!,
+        players: postave.home!.players.map((p) => (p.formationPositionId === 8 ? { ...p, formationPositionId: null } : p)),
+      }),
+    ).toBeNull();
   });
 });
