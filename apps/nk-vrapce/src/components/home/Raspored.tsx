@@ -8,6 +8,7 @@ import {
   shortTeamName,
 } from "@/lib/format";
 import type { Raspored as RasporedData } from "@/lib/trenutak";
+import { putanjaUtakmice } from "@/lib/utakmica";
 import type { Match } from "@/types/hns";
 import Crest from "./Crest";
 
@@ -80,7 +81,7 @@ function Red({ match, ourTeamId }: { match: Match; ourTeamId: number }) {
         )}
         <Klub team={match.awayTeam} ourTeamId={ourTeamId} />
       </div>
-      <Link className="ut__detalji" href={`/utakmice/${match.id}`} prefetch={false}>
+      <Link className="ut__detalji" href={putanjaUtakmice(match)} prefetch={false}>
         Detalji
         <span className="sr">
           {" "}

@@ -100,7 +100,20 @@ export const fetchNewsBySlug = (params: {
     adapt: (doc) => adaptNews(doc),
   });
 
-export const fetchNewsById = (params: { id: string }): Promise<News | null> =>
+/** Najnovija novost o utakmici (`sourceMatchId`), ili `null` kad je nema. */
+export const fetchNewsByMatchId = (params: {
+  matchId: number;
+}): Promise<News | null> =>
+  fetchList<PayloadNews, News>({
+    collection: "news",
+    schema: newsSchema,
+    where: { "where[sourceMatchId][equals]": params.matchId },
+    sort: "-publishedAt",
+    limit: 1,
+    adapt: (doc) => adaptNews(doc),
+  }).then((news) => news[0] ?? null);
+
+export const fetchNewsById =(params: { id: string }): Promise<News | null> =>
   fetchOne<PayloadNews, News>({
     collection: "news",
     schema: newsSchema,

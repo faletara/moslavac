@@ -5,6 +5,7 @@ import type { PayloadTransport } from "./context";
 import {
   adaptNews,
   fetchLatestNews,
+  fetchNewsByMatchId,
   fetchNewsBySlug,
   fetchNewsPaginated,
 } from "./getNews";
@@ -114,6 +115,39 @@ describe("fetchNewsPaginated", () => {
     expect(result.number).toBe(0);
     expect(result.size).toBe(6);
     expect(result.content).toHaveLength(1);
+  });
+});
+
+describe("fetchNewsByMatchId", () => {
+  it("traži novost po sourceMatchId, najnoviju", async () => {
+    const calls: string[] = [];
+    const transport: PayloadTransport = async (path) => {
+      calls.push(path);
+
+      return pageOf([raw({ sourceMatchId: "114648775" })]);
+    };
+
+    const result = await runWithPayloadContext(
+      { transport, tenantSlug: "nk-vrapce" },
+      () => fetchNewsByMatchId({ matchId: 114648775 }),
+    );
+
+    expect(result?.sourceMatchId).toBe(114648775);
+
+    const path = decodeURIComponent(calls[0]!);
+    expect(path).toContain("where[sourceMatchId][equals]=114648775");
+    expect(path).toContain("sort=-publishedAt");
+  });
+
+  it("utakmica bez novosti", async () => {
+    const transport: PayloadTransport = async () => pageOf([]);
+
+    const result = await runWithPayloadContext(
+      { transport, tenantSlug: "nk-vrapce" },
+      () => fetchNewsByMatchId({ matchId: 1 }),
+    );
+
+    expect(result).toBeNull();
   });
 });
 
