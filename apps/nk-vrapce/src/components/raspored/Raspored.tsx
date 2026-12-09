@@ -27,6 +27,11 @@ export interface NaTablici {
   polozaj: NasPolozaj;
 }
 
+/** Veličina grba iz CSS-a (`.kar__tim img`), da srcset ne bira 256 px za grb od 52 px. */
+const GRB_VELIKI = "(max-width: 639px) 52px, (max-width: 800px) 64px, (max-width: 1300px) 8vw, 104px";
+
+const GRB_MALI = "(max-width: 639px) 34px, 48px";
+
 function ime(team: Team | null): string {
   return team ? shortTeamName(team.name) : "?";
 }
@@ -297,7 +302,7 @@ function Kartica({ m, ourTeamId, velika = false }: { m: Match; ourTeamId: number
       </span>
       <span className="kar__par">
         <span className="kar__tim kar__tim--d">
-          <Crest team={m.homeTeam} ourTeamId={ourTeamId} size={velika ? 96 : 56} priority={velika} />
+          <Crest team={m.homeTeam} ourTeamId={ourTeamId} size={velika ? 96 : 56} priority={velika} sizes={velika ? GRB_VELIKI : GRB_MALI} />
           <span className={`kar__ime${m.homeTeam?.id === ourTeamId ? " mi" : ""}`}>{ime(m.homeTeam)}</span>
         </span>
         <span className="kar__sredina">
@@ -328,7 +333,7 @@ function Kartica({ m, ourTeamId, velika = false }: { m: Match; ourTeamId: number
           )}
         </span>
         <span className="kar__tim kar__tim--g">
-          <Crest team={m.awayTeam} ourTeamId={ourTeamId} size={velika ? 96 : 56} priority={velika} />
+          <Crest team={m.awayTeam} ourTeamId={ourTeamId} size={velika ? 96 : 56} priority={velika} sizes={velika ? GRB_VELIKI : GRB_MALI} />
           <span className={`kar__ime${m.awayTeam?.id === ourTeamId ? " mi" : ""}`}>{ime(m.awayTeam)}</span>
         </span>
       </span>

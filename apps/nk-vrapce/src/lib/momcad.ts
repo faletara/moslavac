@@ -1,4 +1,5 @@
 import { getCometImageUrl } from "@/lib/hns/imageUrl";
+import { putanjaIgraca } from "./putanjaIgraca";
 import type { RosterEntry, RosterPosition } from "@/types/roster";
 
 export interface Igrac {
@@ -12,6 +13,8 @@ export interface Igrac {
   kapetan: boolean;
   /** Fotka iz HNS-a (Comet UUID kroz `/api/images`), inače iz CMS-a; bez nje `null`. */
   fotka: string | null;
+  /** Profil igrača; igrač bez HNS `personId` (samo u CMS-u) ga nema. */
+  putanja: string | null;
 }
 
 /** Red linije za slaganje (vratari prvi); oznaku na kartici nosi samo vratar. */
@@ -66,12 +69,18 @@ export function igraci(roster: RosterEntry[], hnsFotke: Record<number, string> =
         (a.r.jerseyNumber ?? 99) - (b.r.jerseyNumber ?? 99) ||
         a.r.displayName.localeCompare(b.r.displayName, "hr"),
     )
-    .map(({ r, poz }) => ({
-      id: r.id,
-      broj: r.jerseyNumber,
-      ...razdvojiIme(r.displayName),
-      pozicija: poz.naziv,
-      kapetan: r.captain,
-      fotka: (hnsFotke[r.personId] ? getCometImageUrl(hnsFotke[r.personId]) : null) || r.photo?.cardUrl || null,
-    }));
+    .map(({ r, poz }) => {
+      const ime = razdvojiIme(r.displayName);
+
+      return {
+        id: r.id,
+        broj: r.jerseyNumber,
+        ...ime,
+        pozicija: poz.naziv,
+        kapetan: r.captain,
+        fotka: (hnsFotke[r.personId] ? getCometImageUrl(hnsFotke[r.personId]) : null) || r.photo?.cardUrl || null,
+        // HNS piše ime pa prezime; CMS zna prezime staviti prvo, a krivi slug bi značio 308.
+        putanja: r.personId > 0 ? putanjaIgraca({ personId: r.personId, ime: `${ime.ime} ${ime.prezime}` }) : null,
+      };
+    });
 }

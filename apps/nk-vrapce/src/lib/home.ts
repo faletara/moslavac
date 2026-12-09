@@ -12,6 +12,7 @@ import type { Competition, Facility, Match, TeamRanking } from "@/types/hns";
 import type { News } from "@/types/news";
 import { competitionLabel } from "./format";
 import { igraci, type Igrac } from "./momcad";
+import { putanjaNatjecanja } from "./natjecanje";
 import { sekcije, type Sekcija } from "./sekcije";
 import { kandidatiSezona, odaberiSezonu, oznakaSezone, polozaj, type Polozaj } from "./sezona";
 import { fetchShop, type Shop } from "./shop";
@@ -38,6 +39,8 @@ export interface PrikazSezone {
   liga: string;
   /** "Sezona 2026./27." */
   oznaka: string;
+  /** Stranica natjecanja te sezone. */
+  putanja: string;
   stats: SeasonStats;
   tablica: TeamRanking[];
   polozaj: Polozaj | null;
@@ -140,6 +143,7 @@ async function prikazSezone(
   return {
     liga: competitionLabel(odabrana.natjecanje.name).competition,
     oznaka: oznakaSezone(odabrana.pocetak),
+    putanja: putanjaNatjecanja(odabrana.natjecanje),
     stats: odabrana.stats,
     tablica,
     polozaj: polozaj(tablica, ourTeamId),

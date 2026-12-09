@@ -128,7 +128,11 @@ export async function grbTima(team: Team | null, ourTeamId: number): Promise<str
 
     if (!res.ok) return null;
 
-    return dataUri(Buffer.from(await res.arrayBuffer()), "image/png");
+    // Smanjeni grb ruta šalje kao WebP, a satori čita samo PNG i JPEG.
+    const sharp = (await import("sharp")).default;
+    const png = await sharp(Buffer.from(await res.arrayBuffer())).png().toBuffer();
+
+    return dataUri(png, "image/png");
   } catch {
     return null;
   }

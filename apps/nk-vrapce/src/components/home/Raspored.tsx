@@ -29,10 +29,13 @@ export default function Raspored({ raspored, ourTeamId }: { raspored: RasporedDa
   return (
     <section className="vikend" id="raspored" aria-labelledby="raspored-naslov">
       <div className="omot">
-        <header className="glava glava--tamno">
+        <header className="glava glava--tamno glava--sve">
           <h2 className="glava__naslov" id="raspored-naslov" data-p="naslov">
             Utakmice
           </h2>
+          <Link className="vrpca__sve" href="/utakmice" prefetch={false} data-p="gore">
+            Sve <span className="sr">utakmice</span> <span aria-hidden>→</span>
+          </Link>
         </header>
         <ol className="utakmice" data-p="utakmice">
           {raspored.utakmice.map((m) => (

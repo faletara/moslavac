@@ -27,13 +27,16 @@ function askedWidth(url: URL): number | null {
 
 /**
  * HNS ships crests at full size (up to ~450 kB) while pages show them at
- * 28–104 px. A width scales the image down (never up) and keeps its format,
- * so transparency survives.
+ * 28–104 px. A width scales the image down (never up) and re-encodes it as
+ * WebP, which keeps transparency at about 40 % of the PNG's bytes.
  */
 async function scaleDown(bytes: Buffer, width: number): Promise<Buffer> {
   const sharp = (await import("sharp")).default;
 
-  return sharp(bytes).resize({ width, withoutEnlargement: true }).toBuffer();
+  return sharp(bytes)
+    .resize({ width, withoutEnlargement: true })
+    .webp({ quality: 82, alphaQuality: 90 })
+    .toBuffer();
 }
 
 function detectContentType(bytes: Buffer): string {
@@ -56,7 +59,7 @@ function detectContentType(bytes: Buffer): string {
 
 /**
  * What the route serves for an HNS image's bytes: `?transparent=1` knocks the
- * white square out (always PNG), `?w=` scales down. Without either, the bytes
+ * white square out (PNG), `?w=` scales down to WebP. Without either, the bytes
  * go out exactly as HNS sent them.
  */
 export async function prepareHnsImage(
@@ -68,15 +71,14 @@ export async function prepareHnsImage(
   if (url.searchParams.get("transparent") === "1") {
     const knockedOut = await removeEdgeWhiteBackground(bytes);
 
-    return {
-      bytes: width ? await scaleDown(knockedOut, width) : knockedOut,
-      contentType: "image/png",
-    };
+    return width
+      ? { bytes: await scaleDown(knockedOut, width), contentType: "image/webp" }
+      : { bytes: knockedOut, contentType: "image/png" };
   }
 
-  const served = width ? await scaleDown(bytes, width) : bytes;
+  if (width) return { bytes: await scaleDown(bytes, width), contentType: "image/webp" };
 
-  return { bytes: served, contentType: detectContentType(served) };
+  return { bytes, contentType: detectContentType(bytes) };
 }
 
 export async function createHnsImageResponse(

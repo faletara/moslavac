@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { preload } from "react-dom";
 import { RefreshWhile } from "@/components/ui/refresh-while";
 import { liveMinute } from "@/lib/hns/matchStatus";
 import type { Facility, Match } from "@/types/hns";
@@ -8,6 +7,7 @@ import type { Sekcija } from "@/lib/home";
 import type { StanjeHeroja } from "@/lib/trenutak";
 import { putanjaUtakmice } from "@/lib/utakmica";
 import Crest from "./Crest";
+import { kontekstHeroja } from "./kontekst";
 import Meta from "./Meta";
 
 interface HerojProps {
@@ -26,9 +26,6 @@ const OSVJEZI_UZIVO_MS = 60_000;
  * uživo, najava (danas, sutra ili sljedeća) ili rezultat.
  */
 export default function Heroj({ stanje, igraliste, ourTeamId, sekcije }: HerojProps) {
-  // Fotka u slovima je CSS pozadina, pa je next/image ne bi učitao rano.
-  preload("/stadion.jpg", { as: "image", fetchPriority: "high" });
-
   return (
     <section className="uvod uvod--b" aria-labelledby="uvod-naslov">
       <div className="uvod__scena">
@@ -83,7 +80,7 @@ function Tim({ match, strana, ourTeamId }: { match: Match; strana: "d" | "g"; ou
 
   return (
     <div className={`semafor__tim semafor__tim--${strana}`}>
-      <Crest team={team} ourTeamId={ourTeamId} size={80} />
+      <Crest team={team} ourTeamId={ourTeamId} size={80} sizes="(max-width: 640px) 40px, (max-width: 1040px) 52px, (max-width: 1600px) 5vw, 80px" />
       <span className={`semafor__ime${mi ? " mi" : ""}`}>{team ? shortTeamName(team.name) : "?"}</span>
     </div>
   );
@@ -118,6 +115,7 @@ function Semafor({
         {uzivo ? "Uživo: " : "Zadnja utakmica seniora: "}
         {domacin} {golDoma}, {gost} {golGost}
       </h2>
+      {!uzivo && <Kontekst stavke={kontekstHeroja("zadnja", match)} />}
       <div className="semafor" aria-hidden>
         <Tim match={match} strana="d" ourTeamId={ourTeamId} />
         <div className="semafor__rez">
@@ -141,6 +139,23 @@ function Semafor({
       <Detalji match={match} />
       {children && <div className="ploha__dno">{children}</div>}
     </article>
+  );
+}
+
+/** Mono redak iznad semafora; stavka se ne lomi ("Sub 28. 11." ostaje u jednom retku). */
+function Kontekst({ stavke }: { stavke: string[] }) {
+  return (
+    <p className="ploha__kontekst mono">
+      {stavke.map((s, i) => (
+        <span key={s}>
+          {i > 0 && " "}
+          <span className="ploha__stavka">
+            {s}
+            {i < stavke.length - 1 && " ·"}
+          </span>
+        </span>
+      ))}
+    </p>
   );
 }
 
@@ -186,6 +201,7 @@ function Najava({
         {domacin} - {gost}
         {venue ? `, ${venue.name}` : ""}
       </h2>
+      <Kontekst stavke={kontekstHeroja("sljedeca", match)} />
       <div className="semafor" aria-hidden>
         <Tim match={match} strana="d" ourTeamId={ourTeamId} />
         <div className="semafor__rez">

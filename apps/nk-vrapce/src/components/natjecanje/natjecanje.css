@@ -64,7 +64,8 @@ body:has(.natj-heroj) { scroll-padding-top: calc(var(--natj-traka, 52px) + 12px)
 .natj-heroj__rijec { white-space: nowrap; }
 .natj-heroj__naslov {
   font: 700 clamp(2.5rem, 8.4vw, 7.4rem)/.9 var(--disp); text-transform: uppercase; letter-spacing: -.02em;
-  max-width: 14ch; text-wrap: balance; overflow-wrap: break-word; padding-top: .04em;
+  /* 9.1em = 14ch Space Groteska; ch zamjenskog pisma je uži, pa bi se naslov prelomio prije dolaska pisma */
+  max-width: 9.1em; text-wrap: balance; overflow-wrap: break-word; padding-top: .04em;
 }
 
 /* ---------- Traka sidara ---------- */

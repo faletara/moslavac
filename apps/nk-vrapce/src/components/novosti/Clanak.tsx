@@ -64,7 +64,7 @@ function Vijest({ n, podaci }: { n: News; podaci: PodaciClanka }) {
       {n.excerpt && <p className="clanak__lead">{n.excerpt}</p>}
       {n.thumbnailPath && (
         <figure className="clanak__naslovna">
-          <Image src={n.thumbnailPath} alt="" fill preload sizes="(min-width: 860px) 780px, 100vw" />
+          <Image src={n.thumbnailPath} alt="" fill preload fetchPriority="high" sizes="(min-width: 860px) 780px, 100vw" />
         </figure>
       )}
       {n.content && <div className="clanak__tekst" dangerouslySetInnerHTML={{ __html: bezPraznihOdlomaka(n.content) }} />}
