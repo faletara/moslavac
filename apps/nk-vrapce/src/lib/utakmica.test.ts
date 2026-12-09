@@ -7,7 +7,9 @@ import {
   putanjaUtakmice,
   slugUtakmice,
   sportsEventJsonLd,
+  natpisStanja,
   stanjeUtakmice,
+  stavkeTijeka,
   susjedneUtakmice,
   taboviUtakmice,
   tijekPoFazama,
@@ -293,5 +295,79 @@ describe("taboviUtakmice", () => {
       zadani: "najava",
       traka: false,
     });
+  });
+});
+
+describe("stavkeTijeka", () => {
+  const PRVO = { id: 1, name: "1. poluvrijeme", code: "FIRST_HALF" };
+  const DRUGO = { id: 2, name: "2. poluvrijeme", code: "SECOND_HALF" };
+  let n = 0;
+  const d = (
+    minute: number,
+    phase: MatchEvent["phase"],
+    kind: MatchEvent["kind"],
+    side: MatchEvent["side"],
+    code = kind === "goal" ? "GOAL" : kind.toUpperCase(),
+  ) =>
+    ({
+      id: ++n,
+      minute,
+      phase,
+      kind,
+      side,
+      orderNumber: n,
+      type: { id: null, name: kind === "goal" ? "Pogodak" : "Događaj", code },
+      player: { name: `Igrač ${n}` },
+    }) as MatchEvent;
+  const sazetak = (stavke: ReturnType<typeof stavkeTijeka>) =>
+    stavke.map((s) =>
+      s.vrsta === "granica" ? `${s.naziv} ${s.rezultat?.join(":") ?? "-"}` : (s.rezultat?.join(":") ?? s.dogadaj.kind),
+    );
+  const rezultat = (home: [number, number | null], away: [number, number | null]) =>
+    ({
+      home: { current: home[0], half: home[1] },
+      away: { current: away[0], half: away[1] },
+    }) as Match["score"];
+
+  it("međurezultat uz gol, poluvrijeme između faza i kraj na dnu", () => {
+    const stavke = stavkeTijeka(
+      [d(70, DRUGO, "goal", "away"), d(12, PRVO, "goal", "home"), d(30, PRVO, "yellow", "away"), d(80, DRUGO, "goal", "home")],
+      utakmica({ score: rezultat([2, 1], [1, 0]) }),
+    );
+
+    expect(sazetak(stavke)).toEqual(["1:0", "yellow", "Poluvrijeme 1:0", "1:1", "2:1", "Kraj 2:1"]);
+  });
+
+  it("bez događaja u prvom poluvremenu tijek počinje poluvremenom", () => {
+    const m = utakmica({ score: rezultat([0, 0], [1, 0]) });
+
+    expect(sazetak(stavkeTijeka([d(51, DRUGO, "goal", "away")], m))).toEqual(["Poluvrijeme 0:0", "0:1", "Kraj 0:1"]);
+  });
+
+  it("autogol se piše protivniku", () => {
+    const m = utakmica({ score: rezultat([0, null], [1, null]) });
+
+    expect(sazetak(stavkeTijeka([d(5, PRVO, "own-goal", "home", "OWN_GOAL")], m))).toEqual(["0:1", "Kraj 0:1"]);
+  });
+
+  it("kad golovi iz događaja ne daju službeni rezultat, međurezultata nema", () => {
+    const m = utakmica({ score: rezultat([3, null], [0, null]) });
+
+    expect(sazetak(stavkeTijeka([d(5, PRVO, "goal", "home")], m))).toEqual(["goal", "Kraj 3:0"]);
+  });
+
+  it("okvir faze (START, END) se ne prikazuje", () => {
+    const pocetak = { ...d(1, PRVO, "other", null, "START"), player: null, type: { id: null, name: "", code: "START" } };
+
+    expect(stavkeTijeka([pocetak], utakmica({ liveStatus: "RUNNING" }))).toEqual([]);
+  });
+});
+
+describe("natpisStanja", () => {
+  it("najava, uživo s minutom, kraj i otkazano", () => {
+    expect(natpisStanja(utakmica({ liveStatus: null }))).toBe("Najava");
+    expect(natpisStanja(utakmica({ liveStatus: "RUNNING", currentMinute: "67'" }))).toBe("Uživo 67'");
+    expect(natpisStanja(utakmica())).toBe("Kraj");
+    expect(natpisStanja(utakmica({ liveStatus: "POSTPONED" }))).toBe("Odgođeno");
   });
 });

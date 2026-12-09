@@ -1,7 +1,7 @@
 import { slugify } from "@/lib/helpers/slug";
 import { getCometImageUrl } from "@/lib/hns/imageUrl";
-import { isCalledOff, isFinished, isLive } from "@/lib/hns/matchStatus";
-import type { Match, MatchEvent } from "@/types/hns";
+import { calledOffLabel, isCalledOff, isFinished, isLive, liveMinute } from "@/lib/hns/matchStatus";
+import type { Match, MatchEvent, MatchSide } from "@/types/hns";
 import type { BreadcrumbListJsonLd, PostalAddressJsonLd, SportsEventJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
 import { competitionLabel, formatDatum, shortTeamName, zagrebDayKey } from "./format";
 
@@ -228,4 +228,98 @@ export function taboviUtakmice(p: {
   const zeljeni = ZADANI_TAB[p.stanje];
 
   return { tabovi, zadani: tabovi.includes(zeljeni) ? zeljeni : tabovi[0], traka: tabovi.length > 1 };
+}
+
+/** Rezultat u nekom trenutku, `[domaćin, gost]`. */
+export type Rezultat = readonly [number, number];
+
+/** Početak i kraj faze HNS bilježi kao događaj bez igrača; tijek ih ne prikazuje. */
+const OKVIR_FAZE = new Set(["START", "END", "FULL_TIME"]);
+
+export function prikazaniDogadaji(dogadaji: MatchEvent[]): MatchEvent[] {
+  return dogadaji.filter(
+    (d) => !(d.type.code && OKVIR_FAZE.has(d.type.code)) && Boolean(d.type.name.trim() || d.player),
+  );
+}
+
+/** Strana kojoj se gol piše: autogol ide protivniku strane koja ga je zabila. */
+export function stranaGola(d: MatchEvent): MatchSide | null {
+  if (d.side == null) return null;
+  if (d.kind === "goal") return d.side;
+  if (d.kind === "own-goal") return d.side === "home" ? "away" : "home";
+
+  return null;
+}
+
+export type StavkaTijeka =
+  | { vrsta: "dogadaj"; dogadaj: MatchEvent; rezultat: Rezultat | null }
+  | { vrsta: "granica"; naziv: string; rezultat: Rezultat | null };
+
+function par(home: number | null, away: number | null): Rezultat | null {
+  return home != null && away != null ? [home, away] : null;
+}
+
+/**
+ * Tijek za prikaz: događaji kronološki, uz gol rezultat u tom trenutku, a
+ * između poluvremena granica s međurezultatom ("Poluvrijeme 0:0"). Kad zbroj
+ * golova iz događaja ne daje službeni rezultat, međurezultati se ne
+ * prikazuju, jer bi bili netočni. Odigrana utakmica završava granicom "Kraj".
+ */
+export function stavkeTijeka(dogadaji: MatchEvent[], match: Match): StavkaTijeka[] {
+  const faze = tijekPoFazama(prikazaniDogadaji(dogadaji));
+  const { home, away } = match.score;
+  const strane = faze.flatMap((f) => f.dogadaji).map(stranaGola);
+  const konacni = par(home.current, away.current);
+  const tocno =
+    konacni == null ||
+    (strane.filter((s) => s === "home").length === konacni[0] &&
+      strane.filter((s) => s === "away").length === konacni[1]);
+  const poluvrijeme = par(home.half, away.half);
+  const stavke: StavkaTijeka[] = [];
+  let trenutni: Rezultat = [0, 0];
+
+  faze.forEach((faza, i) => {
+    const kod = faza.dogadaji[0]?.phase?.code;
+
+    // Bez događaja u prvom poluvremenu tijek ipak počinje poluvremenom.
+    if (i === 0 && kod === "SECOND_HALF") {
+      stavke.push({ vrsta: "granica", naziv: "Poluvrijeme", rezultat: poluvrijeme ?? (tocno ? trenutni : null) });
+    }
+
+    for (const d of faza.dogadaji) {
+      const strana = stranaGola(d);
+
+      if (strana) trenutni = strana === "home" ? [trenutni[0] + 1, trenutni[1]] : [trenutni[0], trenutni[1] + 1];
+      stavke.push({ vrsta: "dogadaj", dogadaj: d, rezultat: strana && tocno ? trenutni : null });
+    }
+
+    const sljedeca = faze[i + 1];
+
+    if (sljedeca && kod === "FIRST_HALF") {
+      stavke.push({ vrsta: "granica", naziv: "Poluvrijeme", rezultat: poluvrijeme ?? (tocno ? trenutni : null) });
+    } else if (sljedeca && faza.faza) {
+      stavke.push({ vrsta: "granica", naziv: `Kraj: ${faza.faza}`, rezultat: tocno ? trenutni : null });
+    }
+  });
+
+  if (isFinished(match) && stavke.length > 0) stavke.push({ vrsta: "granica", naziv: "Kraj", rezultat: konacni });
+
+  return stavke;
+}
+
+/** Natpis stanja ispod rezultata: "Najava", "Uživo 67'", "Kraj", "Otkazano". */
+export function natpisStanja(match: Match): string {
+  const otkazano = calledOffLabel(match);
+
+  if (otkazano) return otkazano;
+
+  const stanje = stanjeUtakmice(match);
+
+  if (stanje === "uzivo") {
+    const minuta = liveMinute(match);
+
+    return minuta ? `Uživo ${minuta}` : "Uživo";
+  }
+
+  return stanje === "pregled" ? "Kraj" : "Najava";
 }
