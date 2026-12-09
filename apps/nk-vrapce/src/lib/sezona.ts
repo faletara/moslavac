@@ -99,12 +99,29 @@ export function aktivnaSezona(utakmice: Match[]): number | null {
   return sezone.length > 0 ? Math.max(...sezone) : null;
 }
 
-/** Natjecanja svih kategorija koja nose zadanu sezonu, svako jednom. */
-export function natjecanjaSezone(natjecanja: Competition[], pocetak: number): (Competition & { id: number })[] {
+/**
+ * Natjecanja svih kategorija u zadanoj sezoni, svako jednom. Sezona je iz
+ * naziva, a kad je naziv nema ("1. liga skupina A"), iz datuma naših utakmica
+ * tog natjecanja (uparenih po idu). Bez ijednog od dva natjecanje ne ulazi.
+ */
+export function natjecanjaSezone(
+  natjecanja: Competition[],
+  utakmice: Match[],
+  pocetak: number,
+): (Competition & { id: number })[] {
+  const poDatumu = new Map<number, number>();
+
+  for (const m of utakmice) {
+    const id = m.competition?.id;
+
+    if (id != null && m.kickoffAtUtcMs != null) poDatumu.set(id, Math.max(poDatumu.get(id) ?? 0, sezonaZaDatum(m.kickoffAtUtcMs)));
+  }
+
   const poId = new Map<number, Competition & { id: number }>();
 
   for (const c of natjecanja) {
-    if (c.id != null && !poId.has(c.id) && sezonaIzNaziva(c.name) === pocetak) poId.set(c.id, { ...c, id: c.id });
+    if (c.id == null || poId.has(c.id)) continue;
+    if ((sezonaIzNaziva(c.name) ?? poDatumu.get(c.id)) === pocetak) poId.set(c.id, { ...c, id: c.id });
   }
 
   return [...poId.values()];

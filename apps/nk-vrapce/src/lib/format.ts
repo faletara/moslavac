@@ -108,6 +108,7 @@ export interface CompetitionLabel {
 }
 
 function titleCaseWord(word: string): string {
+  if (word === "KUP") return "Kup";
   if (word.length <= 3 || word !== word.toUpperCase()) return word;
 
   return word.charAt(0) + word.slice(1).toLowerCase();

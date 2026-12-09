@@ -51,6 +51,9 @@ export const natjecanjaSezone = cache(async (): Promise<SId[]> => {
   return [...poId.values()];
 });
 
+/** Idovi natjecanja aktivne sezone: stranica natjecanja, indeks utakmica i profili igrača uparuju se po idu. */
+export const idNatjecanjaSezone = cache(async (): Promise<ReadonlySet<number>> => new Set((await natjecanjaSezone()).map((n) => n.id)));
+
 /** Početna godina aktivne sezone, iz naših utakmica (nova postaje aktivna prvom objavljenom utakmicom). */
 export const aktivnaSezonaKluba = cache(async (): Promise<number | null> => aktivnaSezona(await utakmiceSezone()));
 

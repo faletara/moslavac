@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getHnsTeamId } from "@/lib/hns/client";
 import { metaRasporeda, rasporedJsonLd, type Kategorija } from "@/lib/raspored";
+import { metaStranice } from "@/lib/seo";
 import { BASE_URL } from "@/lib/siteUrl";
 import { naTabliciKategorije } from "@/lib/stranicaNatjecanja";
 import { raspored } from "@/lib/stranicaUtakmice";
@@ -11,13 +12,8 @@ export async function metadataRasporeda(kategorija: Kategorija | null): Promise<
   const { sezona } = await raspored(kategorija?.slug ?? null);
   const { title, description, canonical } = metaRasporeda(kategorija, sezona);
 
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: { type: "website", title, description, url: canonical },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  // kategorija ima svoju OG karticu (`utakmice/[slug]/opengraph-image`), `/utakmice` sliku sajta
+  return metaStranice({ naslov: title, opis: description, putanja: canonical, slikaSajta: !kategorija });
 }
 
 /** `/utakmice` (bez kategorije) i `/utakmice/<kategorija>`: podaci, JSON-LD i stranica. */

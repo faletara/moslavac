@@ -5,6 +5,7 @@ import { Semafor, VrhDvoboja } from "@/components/utakmica/Heroj";
 import { formatDatum, naslovVijesti } from "@/lib/format";
 import { pluralForm } from "@/lib/helpers/plural";
 import { breadcrumbNovosti, newsArticleJsonLd, putanjaNovosti } from "@/lib/novosti";
+import { apsolutniUrl } from "@/lib/seo";
 import { BASE_URL } from "@/lib/siteUrl";
 import type { PodaciClanka } from "@/lib/stranicaNovosti";
 import { stanjeUtakmice } from "@/lib/utakmica";
@@ -83,7 +84,7 @@ function Vijest({ n, podaci }: { n: News; podaci: PodaciClanka }) {
         </a>
       )}
       {podaci.utakmica && <KarticaUtakmice u={podaci.utakmica} ourTeamId={podaci.ourTeamId} />}
-      <Dijeli url={`${BASE_URL.replace(/\/+$/, "")}${putanjaNovosti(n)}`} naslov={naslov} />
+      <Dijeli url={apsolutniUrl(BASE_URL, putanjaNovosti(n))} naslov={naslov} />
     </div>
   );
 }

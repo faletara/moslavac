@@ -1,12 +1,12 @@
 import type { MetadataRoute } from "next";
 import { buildSitemap, type SitemapSource } from "@/lib/app-shell/seo/sitemap";
 import { putanjaKadra } from "@/lib/kadar";
-import { indeksirati, putanjaNatjecanja } from "@/lib/natjecanje";
+import { putanjaNatjecanja } from "@/lib/natjecanje";
 import { NOVOSTI_PO_STRANICI, putanjaNovosti, putanjaStranice } from "@/lib/novosti";
 import { BASE_URL } from "@/lib/siteUrl";
 import { putanjaRasporeda } from "@/lib/raspored";
 import { kategorijeSezone, profiliSezone } from "@/lib/stranicaMomcadi";
-import { aktivnaSezonaKluba, natjecanjaSezone } from "@/lib/stranicaNatjecanja";
+import { natjecanjaSezone } from "@/lib/stranicaNatjecanja";
 import { kazaloNovosti } from "@/lib/stranicaNovosti";
 import { raspored, utakmiceSezone } from "@/lib/stranicaUtakmice";
 import { putanjaUtakmice } from "@/lib/utakmica";
@@ -32,18 +32,13 @@ const kategorije: SitemapSource = async () =>
     priority: 0.8,
   }));
 
-/** Natjecanja aktivne sezone u kojima Vrapče igra, svih kategorija i kupova. */
-const natjecanja: SitemapSource = async () => {
-  const [sva, aktivna] = await Promise.all([natjecanjaSezone(), aktivnaSezonaKluba()]);
-
-  return sva
-    .filter((n) => indeksirati(n, aktivna))
-    .map((n) => ({
-      path: putanjaNatjecanja(n),
-      changeFrequency: "weekly",
-      priority: 0.7,
-    }));
-};
+/** Natjecanja aktivne sezone u kojima Vrapče igra, svih kategorija i kupova; samo ona imaju stranicu. */
+const natjecanja: SitemapSource = async () =>
+  (await natjecanjaSezone()).map((n) => ({
+    path: putanjaNatjecanja(n),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
 
 /** Kadar seniora (`/momcad`) i ostalih kategorija aktivne sezone. */
 const kadrovi: SitemapSource = async () => {

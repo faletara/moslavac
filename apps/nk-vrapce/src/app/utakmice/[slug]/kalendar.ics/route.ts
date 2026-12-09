@@ -2,7 +2,7 @@ import { icsUtakmice } from "@/lib/kalendar";
 import { getTenant } from "@/lib/payload/getTenant";
 import { BASE_URL } from "@/lib/siteUrl";
 import { utakmica } from "@/lib/stranicaUtakmice";
-import { idIzSluga } from "@/lib/utakmica";
+import { idIzSluga } from "@/lib/kanonski";
 
 // Isti rok kao stranica utakmice (ADR 0003). Mora ostati literal.
 export const revalidate = 86400;

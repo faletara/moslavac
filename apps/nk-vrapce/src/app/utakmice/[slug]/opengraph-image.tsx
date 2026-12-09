@@ -5,7 +5,8 @@ import { iliSlikaSajta, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og/okvir";
 import { kategorijaZaSlug } from "@/lib/raspored";
 import { naTabliciKategorije } from "@/lib/stranicaNatjecanja";
 import { raspored, utakmica } from "@/lib/stranicaUtakmice";
-import { idIzSluga, odlukaSluga } from "@/lib/utakmica";
+import { idIzSluga } from "@/lib/kanonski";
+import { odlukaSlugaUtakmice } from "@/lib/utakmica";
 
 export const size = OG_SIZE;
 
@@ -51,7 +52,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     const id = idIzSluga(slug);
     const m = id == null ? null : await utakmica(id);
 
-    if (!m || odlukaSluga(slug, m).vrsta === "nema") return null;
+    if (!m || odlukaSlugaUtakmice(slug, m).vrsta === "nema") return null;
 
     return karticaUtakmice(m, ourTeamId);
   });

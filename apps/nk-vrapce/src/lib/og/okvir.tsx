@@ -4,8 +4,7 @@ import { join } from "node:path";
 import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { ImageResponse } from "next/og";
 import { OG_CONTENT_TYPE, OG_SIZE, renderClubCrestCard } from "@/lib/app-shell/seo/clubCrestCard";
-import { getCometImageUrl } from "@/lib/hns/imageUrl";
-import { BASE_URL } from "@/lib/siteUrl";
+import { fetchHnsImageBytes, removeEdgeWhiteBackground } from "@/lib/hns/images";
 import type { Team } from "@/types/hns";
 
 /**
@@ -112,9 +111,9 @@ export async function nasGrb(): Promise<string | null> {
 }
 
 /**
- * Grb protivnika kroz zajedničku rutu slika (`/api/images/<uuid>`): bijela
- * podloga maknuta, smanjen na 256 px, i CDN ga drži tjedan dana. Bez grba
- * kartica ostaje čitljiva, pa greška vraća `null`.
+ * Grb tima ravno iz HNS-a (`fetchHnsImageBytes`, bez kruga kroz vlastitu
+ * `/api/images` rutu): bijela podloga maknuta i smanjen na 256 px. Bez grba
+ * kartica ostaje čitljiva, pa greška vraća `null`, ali se zapiše.
  */
 export async function grbTima(team: Team | null, ourTeamId: number): Promise<string | null> {
   if (team?.id === ourTeamId) return nasGrb();
@@ -122,14 +121,24 @@ export async function grbTima(team: Team | null, ourTeamId: number): Promise<str
   if (!team?.picture) return null;
 
   try {
-    const res = await fetch(`${BASE_URL}${getCometImageUrl(team.picture, { transparent: true })}&w=256`, {
-      next: { revalidate: 86400 },
-    });
+    const bytes = await fetchHnsImageBytes(team.picture);
 
-    if (!res.ok) return null;
+    if (!bytes) {
+      console.error(`OG: grb ${team.picture} (${team.name}) nije dohvaćen iz HNS-a`);
 
-    return dataUri(Buffer.from(await res.arrayBuffer()), "image/png");
-  } catch {
+      return null;
+    }
+
+    const sharp = (await import("sharp")).default;
+    const png = await sharp(await removeEdgeWhiteBackground(bytes))
+      .resize({ width: 256, withoutEnlargement: true })
+      .png()
+      .toBuffer();
+
+    return dataUri(png, "image/png");
+  } catch (e) {
+    console.error(`OG: grb ${team.picture} (${team.name}) nije obrađen`, e);
+
     return null;
   }
 }

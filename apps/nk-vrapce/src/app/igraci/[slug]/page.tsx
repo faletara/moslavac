@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Igrac from "@/components/igrac/Igrac";
-import { getTenant } from "@/lib/payload/getTenant";
 import { breadcrumbIgraca, odlukaSlugaIgraca, personJsonLd, putanjaIgraca } from "@/lib/igrac";
+import { metaStranice } from "@/lib/seo";
 import { BASE_URL } from "@/lib/siteUrl";
 import { igrac, podaciIgraca } from "@/lib/stranicaIgraca";
 import { profiliSezone } from "@/lib/stranicaMomcadi";
-import { idIzSluga } from "@/lib/utakmica";
+import { idIzSluga } from "@/lib/kanonski";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -41,15 +41,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     ? `${o.ime}, ${prvi.kategorija.toLocaleLowerCase("hr")} NK Vrapče: nastupi, minute, golovi i kartoni po natjecanjima, sa svim utakmicama.`
     : `${o.ime}, igrač NK Vrapče: nastupi, golovi i kartoni po natjecanjima.`;
 
-  return {
-    title,
-    description,
-    // indeksira se igrač koji je nastupio u aktivnoj sezoni
-    robots: prvi ? undefined : { index: false, follow: true },
-    alternates: { canonical: putanjaIgraca(o) },
-    openGraph: { type: "profile", title: `${title} | NK Vrapče`, description },
-    twitter: { card: "summary_large_image", title: `${title} | NK Vrapče`, description },
-  };
+  // indeksira se igrač koji je nastupio u aktivnoj sezoni; igrač samo iz CMS-a je `noindex, follow`
+  return metaStranice({ naslov: title, opis: description, putanja: putanjaIgraca(o), vrsta: "profile", indeksirati: Boolean(prvi) });
 }
 
 export default async function IgracPage({ params }: Props) {
@@ -60,12 +53,12 @@ export default async function IgracPage({ params }: Props) {
   if (odluka.vrsta === "preusmjeri") permanentRedirect(odluka.putanja);
   if (odluka.vrsta === "nema" || !o) notFound();
 
-  const [podaci, tenant] = await Promise.all([podaciIgraca(o), getTenant()]);
+  const podaci = await podaciIgraca(o);
 
   if (!podaci) notFound();
 
   const jsonLd = [
-    personJsonLd(o, { baseUrl: BASE_URL, klub: tenant.displayName, fotka: podaci.fotka }),
+    personJsonLd(o, { baseUrl: BASE_URL, fotka: podaci.fotka }),
     breadcrumbIgraca(o, podaci.kadar, BASE_URL),
   ];
 

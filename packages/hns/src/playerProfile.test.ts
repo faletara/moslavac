@@ -44,7 +44,7 @@ describe("fetchPlayerCompetitionRecordsResult", () => {
     });
   });
 
-  it("minute i asistencije koje HNS ne šalje ostaju null, ne 0", async () => {
+  it("minute koje HNS ne šalje ostaju null, ne 0", async () => {
     const transport: HnsTransport = async () => statsPioniri;
 
     const { records } = await runWithHnsContext(ctx(transport), () =>
@@ -55,8 +55,8 @@ describe("fetchPlayerCompetitionRecordsResult", () => {
       competition: { id: 114507649 },
       matchesPlayed: 6,
       minutesPlayed: null,
-      assists: null,
     });
+    expect(records[0]).not.toHaveProperty("assists");
   });
 
   it("prazan odgovor i greška se razlikuju", async () => {
@@ -96,7 +96,6 @@ describe("fetchPlayerAppearancesResult", () => {
       match: { id: 114648775, teamSide: "away", teamResult: "W", competition: { id: 114608014 } },
       minutesPlayed: 89,
       goals: 0,
-      assists: null,
       yellowCard: false,
       secondYellow: false,
       redCard: true,
@@ -115,6 +114,7 @@ describe("fetchPlayerAppearancesResult", () => {
       minutesPlayed: null,
       goals: 0,
     });
+    expect(appearances[0]).not.toHaveProperty("assists");
   });
 
   it("prazan odgovor i greška se razlikuju", async () => {

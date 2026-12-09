@@ -5,6 +5,7 @@ import {
   kategorijaUtakmice,
   kategorijeRasporeda,
   ligaKategorije,
+  ligaTablice,
   metaRasporeda,
   rasporedJsonLd,
   rasporedStranice,
@@ -153,6 +154,13 @@ describe("rasporedStranice", () => {
     expect(r.brojOdigranih).toBe(1);
   });
 
+  it("natjecanje bez sezone u nazivu ostaje u rasporedu (sezonu mu je dao popis sezone po idu)", () => {
+    const skupina = utakmica("1. liga skupina A", { competition: { id: 115624020, name: "1. liga skupina A" } as Competition });
+    const r = rasporedStranice([odigrana, skupina], { kategorija: null, nowMs: SADA });
+
+    expect(r.odigrane.flatMap((g) => g.utakmice.map((m) => m.id))).toContain(skupina.id);
+  });
+
   it("aktivna sezona: nova postaje aktivna čim HNS objavi njezinu prvu utakmicu", () => {
     expect(rasporedStranice([odigrana], { kategorija: null, nowMs: SADA }).sezona).toBe("Sezona 2026./27.");
     expect(
@@ -273,5 +281,35 @@ describe("redci uživo: prozor dok je HTML na CDN-u", () => {
     const model = rasporedStranice([daleka, odigrana, otkazana, bezSatnice], { kategorija: null, nowMs: sad });
 
     expect(model.uzivo).toEqual([]);
+  });
+});
+
+describe("ligaTablice (poveznica Tablica u navigaciji)", () => {
+  const treca = { id: 1, name: SENIORI } as Competition;
+  const kup = { id: 2, name: "KUP ZNS-a - SENIORI 26/27" } as Competition;
+  const doigravanje = { id: 3, name: "Doigravanje seniori 26/27" } as Competition;
+  // više utakmica u doigravanju nego u Trećoj: bez filtra pobijedilo bi doigravanje
+  const sezona = [
+    utakmica(SENIORI, { competition: treca }),
+    utakmica(SENIORI, { competition: doigravanje }),
+    utakmica(SENIORI, { competition: doigravanje }),
+    utakmica(SENIORI, { competition: kup }),
+  ];
+
+  it("seniorska liga koju imenuje filtar tenanta, bez obzira na veličinu slova", () => {
+    expect(ligaTablice(sezona, "treća")?.id).toBe(1);
+    expect(ligaTablice(sezona, "Treća")?.id).toBe(1);
+  });
+
+  it("bez filtra, ili kad mu ništa ne odgovara, liga seniora s najviše naših utakmica", () => {
+    expect(ligaTablice(sezona, null)?.id).toBe(3);
+    expect(ligaTablice(sezona, "Druga")?.id).toBe(3);
+  });
+
+  it("filtar ne bira kup ni mlađu kategoriju", () => {
+    const juniori = { id: 4, name: "TREĆA NL JUNIORI 26/27" } as Competition;
+
+    expect(ligaTablice([utakmica(SENIORI, { competition: kup }), utakmica(JUNIORI, { competition: juniori })], "KUP")).toBeNull();
+    expect(ligaTablice([utakmica(JUNIORI, { competition: juniori })], "Treća")).toBeNull();
   });
 });

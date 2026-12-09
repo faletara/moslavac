@@ -7,6 +7,7 @@ import {
   odlukaKategorije,
   putanjaKadra,
   spojiKadar,
+  timJsonLd,
   zadnjaISljedeca,
   type NastupUPostavi,
 } from "./kadar";
@@ -47,7 +48,6 @@ function zapis(id: number, polja: Partial<PlayerCompetitionRecord> = {}): Player
     fullMatchesPlayed: 0,
     minutesPlayed: 150,
     goals: 1,
-    assists: null,
     penalties: 0,
     ownGoals: 0,
     yellowCards: 0,
@@ -221,5 +221,38 @@ describe("zadnjaISljedeca", () => {
 
     expect(zadnjaISljedeca(utakmice, new Set([3]))).toMatchObject({ zadnja: { id: 2 }, sljedeca: { id: 5 } });
     expect(zadnjaISljedeca([], new Set([3]))).toEqual({ zadnja: null, sljedeca: null });
+  });
+});
+
+describe("timJsonLd", () => {
+  it("SportsTeam kategorije vezan na organizaciju; igrač s profilom nosi URL", () => {
+    const grupe = spojiKadar({
+      postave: [postava(1, "Ivan Horvat")],
+      brojke: new Map(),
+      roster: [roster(0, "Marko Marić")],
+      osobe: {},
+    });
+
+    expect(timJsonLd({ kategorija: { naziv: "Seniori", slug: "seniori" }, grupe, baseUrl: "https://nk-vrapce.hr", klub: "NK Vrapče" })).toEqual({
+      "@context": "https://schema.org",
+      "@type": "SportsTeam",
+      "@id": "https://nk-vrapce.hr/momcad#tim",
+      name: "NK Vrapče",
+      sport: "Football",
+      url: "https://nk-vrapce.hr/momcad",
+      parentOrganization: { "@id": "https://nk-vrapce.hr/#organization" },
+      athlete: [
+        // redom kadra: Vezni red (CMS) prije grupe Igrači
+        { "@type": "Person", name: "Marko Marić" },
+        { "@type": "Person", name: "Ivan Horvat", url: "https://nk-vrapce.hr/igraci/ivan-horvat-1" },
+      ],
+    });
+  });
+
+  it("mlađa kategorija nosi uzrast u imenu", () => {
+    const tim = timJsonLd({ kategorija: { naziv: "Juniori", slug: "juniori" }, grupe: [], baseUrl: "https://nk-vrapce.hr", klub: "NK Vrapče" });
+
+    expect(tim).toMatchObject({ name: "NK Vrapče, juniori", url: "https://nk-vrapce.hr/momcad/juniori" });
+    expect(tim).not.toHaveProperty("athlete");
   });
 });

@@ -7,8 +7,10 @@ import {
   nasIshod,
   nasPolozaj,
   nazivNatjecanja,
-  indeksirati,
+  natjecanjeJsonLd,
+  naslovNatjecanja,
   odlukaSlugaNatjecanja,
+  poveziSProfilima,
   poKolima,
   sidraNatjecanja,
   prethodnoNatjecanje,
@@ -37,24 +39,46 @@ describe("slugNatjecanja", () => {
 
   it("kup bez suvišnog \"Seniori\"", () => {
     expect(slugNatjecanja(KUP)).toBe("kup-zns-a-117231216");
-    expect(nazivNatjecanja(KUP)).toMatchObject({ naziv: "KUP ZNS-a", kategorija: "Seniori" });
+    expect(nazivNatjecanja(KUP)).toMatchObject({ naziv: "Kup ZNS-a", kategorija: "Seniori" });
   });
 });
 
 describe("odlukaSlugaNatjecanja", () => {
+  const SEZONA = new Set([114608014, 115624020]);
+
   it("kanonski slug se prikazuje", () => {
-    expect(odlukaSlugaNatjecanja("treca-nl-centar-114608014", LIGA)).toEqual({ vrsta: "prikazi" });
+    expect(odlukaSlugaNatjecanja("treca-nl-centar-114608014", LIGA, SEZONA)).toEqual({ vrsta: "prikazi" });
   });
 
   it("stari naziv ili goli id rade 308 na kanonski", () => {
     const kanonski = { vrsta: "preusmjeri", putanja: "/natjecanja/treca-nl-centar-114608014" };
 
-    expect(odlukaSlugaNatjecanja("114608014", LIGA)).toEqual(kanonski);
-    expect(odlukaSlugaNatjecanja("cetvrta-nl-114608014", LIGA)).toEqual(kanonski);
+    expect(odlukaSlugaNatjecanja("114608014", LIGA, SEZONA)).toEqual(kanonski);
+    expect(odlukaSlugaNatjecanja("cetvrta-nl-114608014", LIGA, SEZONA)).toEqual(kanonski);
   });
 
   it("nepoznato natjecanje je 404", () => {
-    expect(odlukaSlugaNatjecanja("treca-nl-centar-1", null)).toEqual({ vrsta: "nema" });
+    expect(odlukaSlugaNatjecanja("treca-nl-centar-1", null, SEZONA)).toEqual({ vrsta: "nema" });
+  });
+
+  it("natjecanje u kojem Vrapče ne igra aktivnu sezonu je 404, i kad HNS zna za njega", () => {
+    const prosla = natjecanje(100580402, "TREĆA NL CENTAR 25/26", { active: false });
+
+    expect(odlukaSlugaNatjecanja("treca-nl-centar-100580402", prosla, SEZONA)).toEqual({ vrsta: "nema" });
+  });
+
+  it("natjecanje bez sezone u nazivu ostaje, jer se uparuje po idu", () => {
+    const skupina = natjecanje(115624020, "1. liga skupina A");
+
+    expect(odlukaSlugaNatjecanja(slugNatjecanja(skupina), skupina, SEZONA)).toEqual({ vrsta: "prikazi" });
+  });
+});
+
+describe("naslovNatjecanja", () => {
+  it("liga ima tablicu, kup samo utakmice i rezultate", () => {
+    expect(naslovNatjecanja(LIGA)).toBe("Treća NL Centar: tablica i utakmice");
+    expect(naslovNatjecanja(KUP)).toBe("Kup ZNS-a: utakmice i rezultati");
+    expect(naslovNatjecanja(JUNIORI)).toBe("Prva NL Centar, Juniori: tablica i utakmice");
   });
 });
 
@@ -258,6 +282,26 @@ describe("kartoniIgraca", () => {
   });
 });
 
+describe("poveziSProfilima", () => {
+  it("ime vodi na profil samo igraču koji ga ima", () => {
+    const strijelac = (personId: number) => ({ player: { personId, name: `Igrač ${personId}` }, value: 1 }) as CompetitionPlayerStat;
+    const { strijelci, kartoni } = poveziSProfilima(
+      {
+        strijelci: [strijelac(1), strijelac(2)],
+        kartoni: [
+          { personId: 1, ime: "Igrač 1", zuti: 1, crveni: 0 },
+          { personId: 3, ime: "Igrač 3", zuti: 1, crveni: 0 },
+        ],
+      },
+      [1],
+    );
+
+    expect(strijelci.map((s) => s.player?.personId)).toEqual([1, null]);
+    expect(strijelci[1].player?.name).toBe("Igrač 2");
+    expect(kartoni.map((k) => k.personId)).toEqual([1, null]);
+  });
+});
+
 describe("bezStrijelaca", () => {
   it("bez odigranih utakmica", () => {
     expect(bezStrijelaca([nasa("1", "SCHEDULED")], VRAPCE)).toBe("bez-utakmica");
@@ -346,18 +390,30 @@ describe("nasPolozaj", () => {
   });
 });
 
-describe("indeksirati", () => {
-  it("natjecanje aktivne sezone ide u indeks", () => {
-    expect(indeksirati(LIGA, 2026)).toBe(true);
-    expect(indeksirati(KUP, 2026)).toBe(true);
+describe("natjecanjeJsonLd", () => {
+  it("SportsEvent sezone s našim utakmicama kao subEvent, od prve do zadnje", () => {
+    const prva = nasa("1", "PLAYED", { kickoffAtUtcMs: Date.UTC(2026, 7, 29, 15), homeTeam: { id: VRAPCE, name: "NK Vrapče" } as Match["homeTeam"] });
+    const zadnja = nasa("2", "SCHEDULED", { kickoffAtUtcMs: Date.UTC(2026, 10, 14, 23) });
+    const skrivena = nasa("3", "SCHEDULED", { allowDetail: false, kickoffAtUtcMs: Date.UTC(2026, 9, 1, 13) });
+    const jsonLd = natjecanjeJsonLd(LIGA, [zadnja, prva, skrivena], "https://nk-vrapce.hr");
+
+    expect(jsonLd).toMatchObject({
+      "@context": "https://schema.org",
+      "@type": "SportsEvent",
+      name: "Treća NL Centar, sezona 2026./27.",
+      url: "https://nk-vrapce.hr/natjecanja/treca-nl-centar-114608014",
+      sport: "Football",
+      startDate: "2026-08-29",
+      endDate: "2026-11-15",
+      organizer: { "@id": "https://nk-vrapce.hr/#organization" },
+    });
+    expect(jsonLd?.subEvent?.map((e) => e.url)).toEqual([
+      "https://nk-vrapce.hr/utakmice/vrapce-klub-3-2026-08-29-1001",
+      "https://nk-vrapce.hr/utakmice/vrapce-klub-3-2026-11-15-1002",
+    ]);
   });
 
-  it("natjecanje prošle sezone je noindex", () => {
-    expect(indeksirati(LIGA_PROSLA, 2026)).toBe(false);
-  });
-
-  it("bez poznate aktivne sezone ili sezone u nazivu: noindex", () => {
-    expect(indeksirati(LIGA, null)).toBe(false);
-    expect(indeksirati(natjecanje(115624020, "1. liga skupina A"), 2026)).toBe(false);
+  it("bez utakmica s terminom nema JSON-LD-a", () => {
+    expect(natjecanjeJsonLd(LIGA, [nasa("1", "SCHEDULED", { kickoffAtUtcMs: null })], "https://nk-vrapce.hr")).toBeNull();
   });
 });

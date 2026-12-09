@@ -160,8 +160,9 @@ const MAX_PAGES = 20;
 /**
  * Sve stranice paginiranog endpointa, od `page=1`. HNS-ov WAF blokira poziv bez
  * `page` i `pageSize`, a `page=0` je 400. Staje kad skupi `size` stavki iz
- * ovojnice ili dobije kratku stranicu. Ako bilo koja stranica padne, `ok` je
- * `false`, a `data` prazan: djelomična lista izgledala bi kao potpuna.
+ * ovojnice ili dobije kratku stranicu. Ako bilo koja stranica padne, ili lista
+ * ne stane u `MAX_PAGES` stranica, `ok` je `false`, a `data` prazan:
+ * djelomična lista izgledala bi kao potpuna.
  */
 export async function hnsPagedListResult<T>(
   spec: HnsSpec & { pageSize: number },
@@ -194,8 +195,15 @@ export async function hnsPagedListResult<T>(
     // generiran `hns.openapi.ts`; ovdje se raščlanjuje samo ovojnica.
     all.push(...(items as T[]));
 
-    if (items.length < spec.pageSize || (size != null && all.length >= size)) break;
+    if (items.length < spec.pageSize || (size != null && all.length >= size)) {
+      return { data: all, ok: true };
+    }
   }
 
-  return { data: all, ok: true };
+  // Sve stranice pune, a lista nije gotova: odrezana lista izgledala bi kao potpuna.
+  const error = `lista je dulja od ${MAX_PAGES} stranica po ${spec.pageSize}`;
+
+  console.error(`hns: ${error}: ${spec.path("<teamId>")}`);
+
+  return { data: [], ok: false, error };
 }
