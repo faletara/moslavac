@@ -6,7 +6,8 @@ import { formatDanKratko, formatKickoff, formatRound, imaSatnicu, shortTeamName 
 import { pluralForm } from "@/lib/helpers/plural";
 import { calledOffLabel, isFinished } from "@/lib/hns/matchStatus";
 import { putanjaKadra, type ClanKadra, type KategorijaKadra } from "@/lib/kadar";
-import { nazivNatjecanja, putanjaNatjecanja } from "@/lib/natjecanje";
+import { jeKup, nazivNatjecanja, putanjaNatjecanja } from "@/lib/natjecanje";
+import { putanjaRasporeda } from "@/lib/raspored";
 import { oznakaSezone } from "@/lib/sezona";
 import type { PodaciKadra } from "@/lib/stranicaMomcadi";
 import { putanjaUtakmice } from "@/lib/utakmica";
@@ -166,7 +167,7 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
   const { kategorija, grupe, odigrano, sezona, zadnja, sljedeca, ourTeamId } = podaci;
   const broj = grupe.reduce((s, g) => s + g.clanovi.length, 0);
   const oznakaS = sezona != null ? oznakaSezone(sezona) : null;
-  const liga = kategorija.natjecanja.find((n) => n.showStandings !== false) ?? kategorija.natjecanja[0] ?? null;
+  const liga = kategorija.natjecanja.find((n) => !jeKup(n)) ?? null;
   const prvi = grupe[0]?.clanovi[0]?.kljuc;
 
   return (
@@ -227,18 +228,23 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
         </div>
       </section>
 
-      {(zadnja || sljedeca || liga) && (
+      {kategorija.natjecanja.length > 0 && (
         <section className="kdr-raspored" aria-labelledby="raspored-naslov">
           <div className="omot">
             <div className="kdr-raspored__glava">
               <h2 id="raspored-naslov" className="natj-h2">
                 Utakmice
               </h2>
-              {liga && (
-                <Link href={putanjaNatjecanja(liga)} className="kdr-raspored__veza" prefetch={false}>
-                  Tablica i sve utakmice <span aria-hidden>→</span>
+              <p className="kdr-raspored__veze">
+                <Link href={putanjaRasporeda(kategorija)} className="kdr-raspored__veza" prefetch={false}>
+                  Raspored i rezultati <span aria-hidden>→</span>
                 </Link>
-              )}
+                {liga && (
+                  <Link href={putanjaNatjecanja(liga)} className="kdr-raspored__veza" prefetch={false}>
+                    Tablica <span aria-hidden>→</span>
+                  </Link>
+                )}
+              </p>
             </div>
             {zadnja || sljedeca ? (
               <div className="kdr-raspored__par">

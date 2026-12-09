@@ -51,7 +51,7 @@ export const podaciIgraca = cache(async (o: OsobaIgraca & { cms: RosterEntry | n
   if (profil.blokovi.length === 0 && profil.prethodne.length === 0 && !o.cms) return null;
 
   const prvi = profil.blokovi[0] ?? null;
-  const naziv = prvi ? competitionLabel(prvi.natjecanje.name).category : "Seniori";
+  const naziv = prvi ? competitionLabel(prvi.natjecanje.name).uzrast : "Seniori";
   const kategorija = (await kategorijeSezone()).find((k) => k.naziv === naziv) ?? null;
   // broj i pozicija s kartice u kadru, da profil i kadar uvijek kažu isto
   const clan = kategorija

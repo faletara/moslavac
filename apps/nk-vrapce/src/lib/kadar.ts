@@ -4,6 +4,7 @@ import type { Competition, Match, PlayerCompetitionRecord } from "@/types/hns";
 import type { RosterEntry, RosterPosition } from "@/types/roster";
 import { competitionLabel } from "./format";
 import { putanjaIgraca, rangKategorije } from "./igrac";
+import { kategorijaZaSlug } from "./raspored";
 import { razdvojiIme } from "./momcad";
 import type { OdlukaSluga } from "./utakmica";
 
@@ -23,19 +24,25 @@ export interface KategorijaKadra {
   natjecanja: SId[];
 }
 
-/** Kategorije iz natjecanja aktivne sezone, seniori prvi pa od starije prema mlađoj. */
+/**
+ * Kategorije iz natjecanja aktivne sezone, iste kao na `/utakmice`: po uzrastu
+ * (godišta limača dijele kadar), seniori prvi pa od starije prema mlađoj.
+ */
 export function kategorijeKadra(natjecanja: SId[]): KategorijaKadra[] {
-  const poNazivu = new Map<string, KategorijaKadra>();
+  const poSlugu = new Map<string, KategorijaKadra>();
 
   for (const n of natjecanja) {
-    const naziv = competitionLabel(n.name).category;
-    const k = poNazivu.get(naziv) ?? { naziv, slug: slugify(naziv), natjecanja: [] };
+    const kategorija = kategorijaZaSlug(slugify(competitionLabel(n.name).uzrast));
+
+    if (!kategorija) continue;
+
+    const k = poSlugu.get(kategorija.slug) ?? { ...kategorija, natjecanja: [] };
 
     if (!k.natjecanja.some((p) => p.id === n.id)) k.natjecanja.push(n);
-    poNazivu.set(naziv, k);
+    poSlugu.set(k.slug, k);
   }
 
-  return [...poNazivu.values()].sort((a, b) => rangKategorije(a.naziv) - rangKategorije(b.naziv) || a.naziv.localeCompare(b.naziv, "hr"));
+  return [...poSlugu.values()].sort((a, b) => rangKategorije(a.naziv) - rangKategorije(b.naziv));
 }
 
 /** Seniori su glavni kadar na `/momcad`; ostale kategorije imaju svoju stranicu. */

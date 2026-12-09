@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { putanjaIgraca } from "@/lib/igrac";
+import { putanjaIgraca } from "@/lib/putanjaIgraca";
 
 /**
  * Ime našeg igrača kao poveznica na profil; bez `personId` (ili za igrača

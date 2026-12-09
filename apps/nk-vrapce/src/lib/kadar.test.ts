@@ -19,6 +19,8 @@ const JUNIORI = c(3, "PRVA NL CENTAR JUNIORI 26./27.");
 const KADETI_1 = c(4, "PRVA NL CENTAR KADETI 26./27.");
 const KADETI_2 = c(5, '1. "A" ZNL KADETI 26/27');
 const ML_PIONIRI = c(6, '1. "A" ZNL MLAĐI PIONIRI 26/27');
+const LIMACI_16 = c(7, '2."B2" ZNL  LIMAČI 26/27 - 2016');
+const LIMACI_17 = c(8, '2."B2" ZNL  LIMAČI 26/27 - 2017');
 
 function postava(personId: number, ime: string, polja: Partial<NastupUPostavi> = {}): NastupUPostavi {
   return { personId, ime, broj: null, vratar: false, kickoffMs: Date.UTC(2026, 9, 1), ...polja };
@@ -56,16 +58,23 @@ function zapis(id: number, polja: Partial<PlayerCompetitionRecord> = {}): Player
 }
 
 describe("kategorije kadra", () => {
-  it("jednom po kategoriji, seniori prvi pa od starije prema mlađoj; seniori su /momcad", () => {
-    const kategorije = kategorijeKadra([ML_PIONIRI, KADETI_2, KUP, JUNIORI, SENIORI, KADETI_1]);
+  it("jednom po uzrastu (kao /utakmice), seniori prvi pa od starije prema mlađoj; seniori su /momcad", () => {
+    const kategorije = kategorijeKadra([LIMACI_17, ML_PIONIRI, KADETI_2, KUP, JUNIORI, SENIORI, KADETI_1, LIMACI_16]);
 
     expect(kategorije.map((k) => [k.naziv, k.slug, k.natjecanja.map((n) => n.id)])).toEqual([
       ["Seniori", "seniori", [2, 1]],
       ["Juniori", "juniori", [3]],
       ["Kadeti", "kadeti", [5, 4]],
       ["Mlađi pioniri", "mladi-pioniri", [6]],
+      ["Limači", "limaci", [8, 7]],
     ]);
-    expect(kategorije.map(putanjaKadra)).toEqual(["/momcad", "/momcad/juniori", "/momcad/kadeti", "/momcad/mladi-pioniri"]);
+    expect(kategorije.map(putanjaKadra)).toEqual([
+      "/momcad",
+      "/momcad/juniori",
+      "/momcad/kadeti",
+      "/momcad/mladi-pioniri",
+      "/momcad/limaci",
+    ]);
   });
 
   it("/momcad/seniori ide 308 na /momcad, nepoznata kategorija 404", () => {

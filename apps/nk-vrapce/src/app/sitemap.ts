@@ -3,9 +3,10 @@ import { buildSitemap, type SitemapSource } from "@/lib/app-shell/seo/sitemap";
 import { putanjaKadra } from "@/lib/kadar";
 import { indeksirati, putanjaNatjecanja } from "@/lib/natjecanje";
 import { BASE_URL } from "@/lib/siteUrl";
+import { putanjaRasporeda } from "@/lib/raspored";
 import { kategorijeSezone, profiliSezone } from "@/lib/stranicaMomcadi";
 import { aktivnaSezonaKluba, natjecanjaSezone } from "@/lib/stranicaNatjecanja";
-import { utakmiceSezone } from "@/lib/stranicaUtakmice";
+import { raspored, utakmiceSezone } from "@/lib/stranicaUtakmice";
 import { putanjaUtakmice } from "@/lib/utakmica";
 
 export const revalidate = 3600;
@@ -20,6 +21,14 @@ const utakmice: SitemapSource = async () =>
       changeFrequency: "weekly",
       priority: 0.6,
     }));
+
+/** Stranica svake kategorije koja ima utakmice u aktivnoj sezoni. */
+const kategorije: SitemapSource = async () =>
+  (await raspored(null)).kategorije.map((k) => ({
+    path: putanjaRasporeda(k),
+    changeFrequency: "daily",
+    priority: 0.8,
+  }));
 
 /** Natjecanja aktivne sezone u kojima Vrapče igra, svih kategorija i kupova. */
 const natjecanja: SitemapSource = async () => {
@@ -50,7 +59,10 @@ const igraci: SitemapSource = async () =>
 export default function sitemap(): Promise<MetadataRoute.Sitemap> {
   return buildSitemap({
     baseUrl: BASE_URL,
-    routes: [{ path: "/", changeFrequency: "daily", priority: 1 }],
-    sources: [utakmice, natjecanja, kadrovi, igraci],
+    routes: [
+      { path: "/", changeFrequency: "daily", priority: 1 },
+      { path: "/utakmice", changeFrequency: "daily", priority: 0.9 },
+    ],
+    sources: [kategorije, utakmice, natjecanja, kadrovi, igraci],
   });
 }

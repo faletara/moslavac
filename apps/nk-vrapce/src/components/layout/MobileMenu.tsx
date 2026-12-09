@@ -9,10 +9,11 @@ import {
   DrawerTrigger,
 } from "@ui-sdk/react/drawer";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { KLUB } from "@/lib/club";
 import type { Sekcija } from "@/lib/home";
-import { izbornik } from "./nav";
+import { hrefSidra, izbornik } from "./nav";
 
 function Crte() {
   return (
@@ -32,6 +33,7 @@ function Crte() {
 export default function MobileMenu({ sekcije }: { sekcije: Sekcija[] }) {
   const [open, setOpen] = useState(false);
   const pendingHash = useRef<string | null>(null);
+  const naPocetnoj = usePathname() === "/";
 
   return (
     <Drawer
@@ -68,8 +70,10 @@ export default function MobileMenu({ sekcije }: { sekcije: Sekcija[] }) {
               {izbornik(sekcije).map((link) => (
                 <li key={link.href}>
                   <a
-                    href={link.href}
+                    href={hrefSidra(link.href, naPocetnoj)}
                     onClick={(event) => {
+                      // Izvan početne poveznica normalno vodi na početnu.
+                      if (!naPocetnoj) return;
                       event.preventDefault();
                       pendingHash.current = link.href;
                       setOpen(false);
