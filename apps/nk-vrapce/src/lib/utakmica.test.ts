@@ -7,8 +7,10 @@ import {
   medusobniIsteKategorije,
   redoviFormacije,
   breadcrumbJsonLd,
-  idIzSluga,
-  odlukaSluga,
+  indeksiratiUtakmicu,
+  naslovUtakmice,
+  odlukaSlugaUtakmice,
+  opisUtakmice,
   putanjaUtakmice,
   slugUtakmice,
   sportsEventJsonLd,
@@ -66,37 +68,23 @@ describe("slugUtakmice", () => {
   });
 });
 
-describe("idIzSluga", () => {
-  it("odlučujući dio je HNS id na kraju", () => {
-    expect(idIzSluga("vrapce-tresnjevka-2026-12-06-114648775")).toBe(114648775);
-    expect(idIzSluga("stari-naziv-114648775")).toBe(114648775);
-    expect(idIzSluga("114648775")).toBe(114648775);
-  });
-
-  it("kategorija i ostalo bez ida na kraju nisu utakmica", () => {
-    expect(idIzSluga("juniori")).toBeNull();
-    expect(idIzSluga("vrapce-0")).toBeNull();
-    expect(idIzSluga("")).toBeNull();
-  });
-});
-
-describe("odlukaSluga", () => {
+describe("odlukaSlugaUtakmice", () => {
   const KANONSKI = "vrapce-tresnjevka-2026-12-06-114648775";
 
   it("kanonski slug se prikazuje", () => {
-    expect(odlukaSluga(KANONSKI, utakmica())).toEqual({ vrsta: "prikazi" });
+    expect(odlukaSlugaUtakmice(KANONSKI, utakmica())).toEqual({ vrsta: "prikazi" });
   });
 
   it("goli id s početne i zastarjeli slug idu na kanonski (308)", () => {
     const preusmjeri = { vrsta: "preusmjeri", putanja: `/utakmice/${KANONSKI}` };
 
-    expect(odlukaSluga("114648775", utakmica())).toEqual(preusmjeri);
-    expect(odlukaSluga("vrapce-stari-naziv-2026-12-05-114648775", utakmica())).toEqual(preusmjeri);
+    expect(odlukaSlugaUtakmice("114648775", utakmica())).toEqual(preusmjeri);
+    expect(odlukaSlugaUtakmice("vrapce-stari-naziv-2026-12-05-114648775", utakmica())).toEqual(preusmjeri);
   });
 
   it("nepostojeća utakmica, ili ona koju HNS ne dopušta, je 404", () => {
-    expect(odlukaSluga(KANONSKI, null)).toEqual({ vrsta: "nema" });
-    expect(odlukaSluga(KANONSKI, utakmica({ allowDetail: false }))).toEqual({ vrsta: "nema" });
+    expect(odlukaSlugaUtakmice(KANONSKI, null)).toEqual({ vrsta: "nema" });
+    expect(odlukaSlugaUtakmice(KANONSKI, utakmica({ allowDetail: false }))).toEqual({ vrsta: "nema" });
   });
 });
 
@@ -162,7 +150,7 @@ describe("JSON-LD utakmice", () => {
       name: "NK Vrapče - NK Trešnjevka",
       url: "https://nk-vrapce.hr/utakmice/vrapce-tresnjevka-2026-12-06-114648775",
       sport: "Football",
-      description: "Treća NL Centar 26/27, 6. 12. 2026.",
+      description: "Treća NL Centar, 6. 12. 2026.",
       startDate: "2026-12-06T10:00:00.000Z",
       endDate: "2026-12-06T11:45:00.000Z",
       eventStatus: "https://schema.org/EventScheduled",
@@ -185,7 +173,7 @@ describe("JSON-LD utakmice", () => {
         { "@type": "SportsTeam", name: "NK Trešnjevka" },
       ],
       organizer: { "@type": "SportsOrganization", name: "NK Vrapče", url: BASE },
-      superEvent: { "@type": "SportsEvent", name: "Treća NL Centar 26/27" },
+      superEvent: { "@type": "SportsEvent", name: "Treća NL Centar" },
       homeScore: { "@type": "QuantitativeValue", value: 2 },
       awayScore: { "@type": "QuantitativeValue", value: 1 },
     });
@@ -210,8 +198,60 @@ describe("JSON-LD utakmice", () => {
     ).toBe("https://schema.org/EventPostponed");
   });
 
-  it("bez satnice nema SportsEventa", () => {
+  it("bez termina nema SportsEventa", () => {
     expect(sportsEventJsonLd(utakmica({ kickoffAtUtcMs: null }), { baseUrl: BASE, klub: "NK Vrapče" })).toBeNull();
+  });
+
+  it("bez satnice (HNS piše ponoć) početak je samo zagrebački datum, bez kraja", () => {
+    // 13. 3. 2027. u 00:00 po zagrebačkom vremenu je 12. 3. u 23:00 UTC.
+    const m = utakmica({ liveStatus: "SCHEDULED", kickoffAtUtcMs: Date.UTC(2027, 2, 12, 23, 0) });
+    const jsonLd = sportsEventJsonLd(m, { baseUrl: BASE, klub: "NK Vrapče" });
+
+    expect(jsonLd?.startDate).toBe("2027-03-13");
+    expect(jsonLd).not.toHaveProperty("endDate");
+  });
+
+  it("naziv natjecanja je očišćen u opisu i superEventu, i za mlađe kategorije", () => {
+    const m = utakmica({ competition: { id: 1, name: '1."A" ZNL  KADETI 26/27' } as Match["competition"] });
+    const jsonLd = sportsEventJsonLd(m, { baseUrl: BASE, klub: "NK Vrapče" });
+
+    expect(jsonLd?.superEvent).toEqual({ "@type": "SportsEvent", name: "1. A ZNL, Kadeti" });
+    expect(jsonLd?.description).toBe("1. A ZNL, Kadeti, 6. 12. 2026.");
+  });
+
+  it("HNS adresa igrališta: ulica, poštanski broj i mjesto u svojim poljima", () => {
+    const m = utakmica({
+      facility: { name: "Rakitje", address: "RAKITJE 10437 BESTOVJE,  Rakitje, Hrvatska", place: "Rakitje" } as Match["facility"],
+    });
+
+    expect(sportsEventJsonLd(m, { baseUrl: BASE, klub: "NK Vrapče" })?.location?.address).toEqual({
+      "@type": "PostalAddress",
+      streetAddress: "RAKITJE",
+      postalCode: "10437",
+      addressLocality: "Rakitje",
+      addressCountry: "HR",
+    });
+
+    const bezUlice = utakmica({
+      facility: { name: "Vrapče", address: ",  Zagreb, Hrvatska", place: "Zagreb" } as Match["facility"],
+    });
+
+    expect(sportsEventJsonLd(bezUlice, { baseUrl: BASE, klub: "NK Vrapče" })?.location?.address).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Zagreb",
+      addressCountry: "HR",
+    });
+  });
+
+  it("BreadcrumbList s kategorijom: Početna, Utakmice, Seniori, utakmica", () => {
+    expect(
+      breadcrumbJsonLd(utakmica(), BASE, { naziv: "Seniori", putanja: "/utakmice/seniori" }).itemListElement.map((s) => s.item),
+    ).toEqual([
+      "https://nk-vrapce.hr/",
+      "https://nk-vrapce.hr/utakmice",
+      "https://nk-vrapce.hr/utakmice/seniori",
+      "https://nk-vrapce.hr/utakmice/vrapce-tresnjevka-2026-12-06-114648775",
+    ]);
   });
 
   it("BreadcrumbList: Početna, Utakmice, utakmica", () => {
@@ -229,6 +269,58 @@ describe("JSON-LD utakmice", () => {
         },
       ],
     });
+  });
+});
+
+describe("naslov i opis utakmice", () => {
+  it("seniori: rezultat i datum", () => {
+    expect(naslovUtakmice(utakmica())).toBe("Vrapče 2:1 Trešnjevka, 6. 12. 2026.");
+  });
+
+  it("isti par istog dana u četiri kategorije ima četiri naslova", () => {
+    const najava = (name: string) =>
+      naslovUtakmice(
+        utakmica({
+          liveStatus: "SCHEDULED",
+          kickoffAtUtcMs: Date.UTC(2027, 2, 12, 23, 0),
+          competition: { name } as Match["competition"],
+          awayTeam: { name: "NK Hrvatski dragovoljac" } as Match["awayTeam"],
+        }),
+      );
+
+    const naslovi = [
+      najava("Treća NL Centar 26/27"),
+      najava("PRVA NL CENTAR KADETI 26./27."),
+      najava('1."A" ZNL  PIONIRI 26/27'),
+      najava('2."B1" ZNL  LIMAČI 26/27 - 2016'),
+    ];
+
+    expect(naslovi).toEqual([
+      "Vrapče - Hrvatski dragovoljac, 13. 3. 2027.",
+      "Vrapče - Hrvatski dragovoljac, kadeti, 13. 3. 2027.",
+      "Vrapče - Hrvatski dragovoljac, pioniri, 13. 3. 2027.",
+      "Vrapče - Hrvatski dragovoljac, limači 2016., 13. 3. 2027.",
+    ]);
+  });
+
+  it("opis s očišćenim nazivom natjecanja", () => {
+    const m = utakmica({
+      competition: { name: "PRVA NL CENTAR JUNIORI 26./27." } as Match["competition"],
+      facility: { name: "Igralište Vrapče" } as Match["facility"],
+    });
+
+    expect(opisUtakmice(m)).toBe("Prva NL Centar, Juniori, 6. 12. 2026., Igralište Vrapče");
+  });
+});
+
+describe("indeksiratiUtakmicu", () => {
+  it("indeksira se utakmica natjecanja aktivne sezone, po idu natjecanja", () => {
+    const sezona = new Set([114608014, 115624020]);
+
+    expect(indeksiratiUtakmicu(utakmica({ competition: { id: 114608014, name: "x" } as Match["competition"] }), sezona)).toBe(true);
+    expect(indeksiratiUtakmicu(utakmica({ competition: { id: 115624020, name: "1. liga skupina A" } as Match["competition"] }), sezona)).toBe(true);
+    expect(indeksiratiUtakmicu(utakmica({ competition: { id: 66, name: "Treća NL 22/23" } as Match["competition"] }), sezona)).toBe(false);
+    expect(indeksiratiUtakmicu(utakmica({ competition: null }), sezona)).toBe(false);
   });
 });
 

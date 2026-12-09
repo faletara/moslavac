@@ -16,9 +16,12 @@ import Uzivo from "@/components/utakmica/Uzivo";
 import { getHnsTeamId } from "@/lib/hns/client";
 import { toLiveMatch } from "@/lib/hns/matches";
 import { getTenant } from "@/lib/payload/getTenant";
-import { formatDatum, shortTeamName } from "@/lib/format";
-import { kategorijaZaSlug } from "@/lib/raspored";
+import { idIzSluga } from "@/lib/kanonski";
+import { kategorijaUtakmice, kategorijaZaSlug, putanjaRasporeda } from "@/lib/raspored";
+import { metaStranice } from "@/lib/seo";
 import { BASE_URL } from "@/lib/siteUrl";
+import { profiliIgraca } from "@/lib/stranicaIgraca";
+import { idNatjecanjaSezone } from "@/lib/stranicaNatjecanja";
 import {
   podaciUtakmice,
   raspored,
@@ -27,15 +30,17 @@ import {
 } from "@/lib/stranicaUtakmice";
 import {
   breadcrumbJsonLd,
-  idIzSluga,
-  odlukaSluga,
+  indeksiratiUtakmicu,
+  naslovUtakmice,
+  odlukaSlugaUtakmice,
+  opisUtakmice,
   putanjaUtakmice,
   slugUtakmice,
   sportsEventJsonLd,
   stanjeUtakmice,
   taboviUtakmice,
 } from "@/lib/utakmica";
-import type { Match } from "@/types/hns";
+import type { Lineups, Match, MatchEvent } from "@/types/hns";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -81,16 +86,16 @@ async function utakmicaZaSlug(slug: string): Promise<Match | null> {
   return id == null ? null : utakmica(id);
 }
 
-function naslov(m: Match): string {
-  const domacin = m.homeTeam ? shortTeamName(m.homeTeam.name) : "Domaćin";
-  const gost = m.awayTeam ? shortTeamName(m.awayTeam.name) : "Gost";
-  const { home, away } = m.score;
+/** Naši igrači iz postava i događaja utakmice; poveznicu dobivaju samo oni s profilom. */
+function nasiIgraci(m: Match, ourTeamId: number, postave: Lineups | null, dogadaji: MatchEvent[]): (number | null)[] {
+  const strana = m.homeTeam?.id === ourTeamId ? "home" : m.awayTeam?.id === ourTeamId ? "away" : null;
 
-  return stanjeUtakmice(m) === "pregled" &&
-    home.current != null &&
-    away.current != null
-    ? `${domacin} ${home.current}:${away.current} ${gost}`
-    : `${domacin} - ${gost}`;
+  if (!strana) return [];
+
+  return [
+    ...(postave?.[strana]?.players ?? []).map((p) => p.personId),
+    ...dogadaji.filter((d) => d.side === strana).flatMap((d) => [d.player?.personId ?? null, d.secondaryPlayer?.personId ?? null]),
+  ];
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -104,24 +109,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const m = await utakmicaZaSlug(slug);
 
-  if (!m || odlukaSluga(slug, m).vrsta === "nema") return {};
+  if (!m || odlukaSlugaUtakmice(slug, m).vrsta === "nema") return {};
 
-  const title = naslov(m);
-  const description = [
-    m.competition?.name.trim(),
-    m.kickoffAtUtcMs != null ? formatDatum(m.kickoffAtUtcMs) : null,
-    m.facility?.name,
-  ]
-    .filter(Boolean)
-    .join(", ");
-
-  return {
-    title,
-    description,
-    alternates: { canonical: putanjaUtakmice(m) },
-    openGraph: { type: "website", title, description },
-    twitter: { card: "summary_large_image", title, description },
-  };
+  return metaStranice({
+    naslov: naslovUtakmice(m),
+    opis: opisUtakmice(m),
+    putanja: putanjaUtakmice(m),
+    indeksirati: indeksiratiUtakmicu(m, await idNatjecanjaSezone()),
+  });
 }
 
 export default async function UtakmicaPage({ params }: Props) {
@@ -136,19 +131,26 @@ export default async function UtakmicaPage({ params }: Props) {
   }
 
   const m = await utakmicaZaSlug(slug);
-  const odluka = odlukaSluga(slug, m);
+  const odluka = odlukaSlugaUtakmice(slug, m);
 
   if (odluka.vrsta === "preusmjeri") permanentRedirect(odluka.putanja);
   if (odluka.vrsta === "nema" || m?.id == null) notFound();
 
-  const [podaci, tenant, teamId] = await Promise.all([
+  const [podaci, tenant, teamId, { kategorije }] = await Promise.all([
     podaciUtakmice({ ...m, id: m.id }),
     getTenant(),
     getHnsTeamId(),
+    raspored(null),
   ]);
   const ourTeamId = Number(teamId);
   const { dogadaji, postave, info, tablica, prethodna, sljedeca, novost, h2h } =
     podaci;
+  const profili = await profiliIgraca(nasiIgraci(m, ourTeamId, postave, dogadaji));
+  const kategorija = kategorijaUtakmice(m);
+  const mrvicaKategorije =
+    kategorija && kategorije.some((k) => k.slug === kategorija.slug)
+      ? { naziv: kategorija.naziv, putanja: putanjaRasporeda(kategorija) }
+      : null;
   const stanje = stanjeUtakmice(m);
   const taboviServera = taboviUtakmice({
     stanje,
@@ -160,7 +162,7 @@ export default async function UtakmicaPage({ params }: Props) {
   const { tabovi, zadani, traka } = taboviServera;
   const jsonLd = [
     sportsEventJsonLd(m, { baseUrl: BASE_URL, klub: tenant.displayName }),
-    breadcrumbJsonLd(m, BASE_URL),
+    breadcrumbJsonLd(m, BASE_URL, mrvicaKategorije),
   ];
   const suci = info?.officials ?? [];
 
@@ -211,7 +213,7 @@ export default async function UtakmicaPage({ params }: Props) {
         )}
         {/* Tijek i Postave mogu stići uživo; Panel sam zna postoji li tab. */}
         <Panel tab="tijek" traka={traka}>
-          <Tijek m={m} dogadaji={dogadaji} ourTeamId={ourTeamId} />
+          <Tijek m={m} dogadaji={dogadaji} ourTeamId={ourTeamId} profili={profili} />
         </Panel>
         <Panel tab="postave" traka={traka}>
           <Postave
@@ -219,6 +221,7 @@ export default async function UtakmicaPage({ params }: Props) {
             postave={postave}
             dogadaji={dogadaji}
             ourTeamId={ourTeamId}
+            profili={profili}
           />
         </Panel>
         {tabovi.includes("tablica") && (

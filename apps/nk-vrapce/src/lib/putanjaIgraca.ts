@@ -1,5 +1,5 @@
 import { slugify } from "@/lib/helpers/slug";
-import type { OdlukaSluga } from "./utakmica";
+import { odlukaSluga, type OdlukaSluga } from "./kanonski";
 
 /**
  * Slug i putanja profila igrača, odvojeni od modela profila da ih klijentske
@@ -23,8 +23,6 @@ export function putanjaIgraca(igrac: OsobaIgraca): string {
 
 /** Što ruta radi sa slugom kad zna igrača iz njegovog `personId`: prikaz, 308 na kanonski ili 404. */
 export function odlukaSlugaIgraca(slug: string, igrac: OsobaIgraca | null): OdlukaSluga {
-  if (!igrac) return { vrsta: "nema" };
-
-  return slug === slugIgraca(igrac) ? { vrsta: "prikazi" } : { vrsta: "preusmjeri", putanja: putanjaIgraca(igrac) };
+  return odlukaSluga(slug, igrac, putanjaIgraca);
 }
 

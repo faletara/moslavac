@@ -215,6 +215,20 @@ describe("buildClubJsonLd — stadion", () => {
     expect(organization.geo).toEqual(organization.location?.geo);
   });
 
+  it("HNS adresa bez ulice: mjesto i država ne ulaze u streetAddress", () => {
+    const { organization } = buildClubJsonLd({
+      tenant: tenant(),
+      baseUrl,
+      facility: { ...facility, address: ",  Zagreb, Hrvatska", place: "Zagreb" },
+    });
+
+    expect(organization.location?.address).toEqual({
+      "@type": "PostalAddress",
+      addressLocality: "Zagreb",
+      addressCountry: "HR",
+    });
+  });
+
   it("izostavlja lokaciju kada koordinate nedostaju", () => {
     const { organization } = buildClubJsonLd({
       tenant: tenant(),

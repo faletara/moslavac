@@ -1,8 +1,9 @@
-import { idIzSluga, nasPolozaj, nazivNatjecanja, odlukaSlugaNatjecanja } from "@/lib/natjecanje";
+import { idIzSluga } from "@/lib/kanonski";
+import { nasPolozaj, nazivNatjecanja, odlukaSlugaNatjecanja } from "@/lib/natjecanje";
 import { karticaNatjecanja } from "@/lib/og/kartice";
 import { iliSlikaSajta, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og/okvir";
 import { oznakaSezone, sezonaIzNaziva } from "@/lib/sezona";
-import { natjecanje, podaciNatjecanja } from "@/lib/stranicaNatjecanja";
+import { idNatjecanjaSezone, natjecanje, podaciNatjecanja } from "@/lib/stranicaNatjecanja";
 
 export const size = OG_SIZE;
 
@@ -25,7 +26,7 @@ export default async function Image({ params }: { params: Promise<{ slug: string
     const id = idIzSluga(slug);
     const n = id == null ? null : await natjecanje(id);
 
-    if (!n || odlukaSlugaNatjecanja(slug, n).vrsta === "nema") return null;
+    if (!n || odlukaSlugaNatjecanja(slug, n, await idNatjecanjaSezone()).vrsta === "nema") return null;
 
     const podaci = await podaciNatjecanja(n);
     const { naziv, kategorija } = nazivNatjecanja(n);

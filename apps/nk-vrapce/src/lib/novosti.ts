@@ -1,8 +1,10 @@
 import { slugify } from "@/lib/helpers/slug";
 import type { Match } from "@/types/hns";
-import type { BreadcrumbListJsonLd, ListItemJsonLd, NewsArticleJsonLd, OrganizationJsonLd } from "@/types/jsonld";
+import type { BreadcrumbListJsonLd, NewsArticleJsonLd, OrganizationJsonLd } from "@/types/jsonld";
 import type { News } from "@/types/news";
-import { putanjaUtakmice, type OdlukaSluga } from "./utakmica";
+import { idIzSluga, odlukaSluga, type OdlukaSluga } from "./kanonski";
+import { apsolutniUrl, mrvice } from "./seo";
+import { putanjaUtakmice } from "./utakmica";
 
 /**
  * Model stranica novosti: čiste odluke iz domain tipova, bez dohvaćanja.
@@ -27,20 +29,12 @@ export function putanjaNovosti(n: ZaSlug): string {
  * s početne, `/novosti/43`) ili broj na kraju sluga iz naslova.
  */
 export function idIzAdreseNovosti(slug: string): number | null {
-  const zadnji = slug.split("-").at(-1) ?? "";
-
-  if (!/^\d+$/.test(zadnji)) return null;
-
-  const id = Number(zadnji);
-
-  return id > 0 ? id : null;
+  return idIzSluga(slug);
 }
 
 /** Što ruta radi s adresom kad zna novost: prikaz, 308 na kanonski slug ili 404. */
 export function odlukaSlugaNovosti(slug: string, n: ZaSlug | null): OdlukaSluga {
-  if (!n) return { vrsta: "nema" };
-
-  return slug === slugNovosti(n) ? { vrsta: "prikazi" } : { vrsta: "preusmjeri", putanja: putanjaNovosti(n) };
+  return odlukaSluga(slug, n, putanjaNovosti);
 }
 
 /** Novosti po stranici: istaknuta preko dva stupca i 14 kartica pune četiri reda od četiri stupca. */
@@ -115,10 +109,6 @@ export function utakmicaClanka(n: Pick<News, "sourceMatchId">, m: Match | null):
   return { utakmica: m, putanja: m.allowDetail === false ? null : putanjaUtakmice(m) };
 }
 
-function bezKose(baseUrl: string): string {
-  return baseUrl.replace(/\/+$/, "");
-}
-
 /**
  * `NewsArticle`. Novosti nemaju autora po imenu, pa je klub i autor i
  * izdavač. Slike su naslovna pa galerija, sve već apsolutne (R2).
@@ -127,9 +117,8 @@ export function newsArticleJsonLd(
   n: News,
   { baseUrl, klub, logo }: { baseUrl: string; klub: string; logo: string | null },
 ): NewsArticleJsonLd {
-  const base = bezKose(baseUrl);
-  const url = `${base}${putanjaNovosti(n)}`;
-  const izdavac: OrganizationJsonLd = { "@type": "SportsOrganization", name: klub, url: base };
+  const url = apsolutniUrl(baseUrl, putanjaNovosti(n));
+  const izdavac: OrganizationJsonLd = { "@type": "SportsOrganization", name: klub, url: apsolutniUrl(baseUrl, "") };
 
   if (logo) izdavac.logo = { "@type": "ImageObject", url: logo };
 
@@ -154,25 +143,14 @@ export function newsArticleJsonLd(
   return jsonLd;
 }
 
-function mrvice(baseUrl: string, zadnja: { name: string; putanja: string } | null): BreadcrumbListJsonLd {
-  const base = bezKose(baseUrl);
-
-  const stavke: ListItemJsonLd[] = [
-    { "@type": "ListItem", position: 1, name: "Početna", item: `${base}/` },
-    { "@type": "ListItem", position: 2, name: "Novosti", item: `${base}/novosti` },
-  ];
-
-  if (zadnja) stavke.push({ "@type": "ListItem", position: 3, name: zadnja.name, item: `${base}${zadnja.putanja}` });
-
-  return { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: stavke };
-}
+const NOVOSTI = { naziv: "Novosti", putanja: "/novosti" };
 
 /** Mrvice članka: Početna, Novosti, članak. */
 export function breadcrumbNovosti(n: News, baseUrl: string): BreadcrumbListJsonLd {
-  return mrvice(baseUrl, { name: n.title, putanja: putanjaNovosti(n) });
+  return mrvice(baseUrl, [NOVOSTI, { naziv: n.title, putanja: putanjaNovosti(n) }]);
 }
 
 /** Mrvice stranice liste; prva stranica je sama lista. */
 export function breadcrumbListe(broj: number, baseUrl: string): BreadcrumbListJsonLd {
-  return mrvice(baseUrl, broj > 1 ? { name: `Stranica ${broj}`, putanja: putanjaStranice(broj) } : null);
+  return mrvice(baseUrl, [NOVOSTI, ...(broj > 1 ? [{ naziv: `Stranica ${broj}`, putanja: putanjaStranice(broj) }] : [])]);
 }

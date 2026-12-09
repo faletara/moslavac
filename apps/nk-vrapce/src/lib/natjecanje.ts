@@ -1,10 +1,12 @@
 import { slugify } from "@/lib/helpers/slug";
 import { isFinished } from "@/lib/hns/matchStatus";
-import type { Competition, CompetitionPlayerStat, Match, MatchOutcome, Team, TeamRanking } from "@/types/hns";
-import type { BreadcrumbListJsonLd } from "@/types/jsonld";
-import { competitionLabel } from "./format";
+import type { Competition, CompetitionPlayerStat, Match, MatchOutcome, TeamRanking } from "@/types/hns";
+import type { BreadcrumbListJsonLd, SportsEventJsonLd } from "@/types/jsonld";
+import { competitionLabel, zagrebDayKey } from "./format";
+import { odlukaSluga, type OdlukaSluga } from "./kanonski";
+import { apsolutniUrl, mrvice } from "./seo";
 import { oznakaSezone, sezonaIzNaziva } from "./sezona";
-import { idIzSluga, type OdlukaSluga } from "./utakmica";
+import { putanjaUtakmice } from "./utakmica";
 
 /**
  * Model stranice natjecanja: čiste odluke iz domain tipova, bez dohvaćanja.
@@ -32,16 +34,19 @@ export function putanjaNatjecanja(natjecanje: Competition): string {
   return `/natjecanja/${slugNatjecanja(natjecanje)}`;
 }
 
-/** Što ruta radi sa slugom kad zna natjecanje iz njegovog ida: prikaz, 308 na kanonski ili 404. */
-export function odlukaSlugaNatjecanja(slug: string, natjecanje: Competition | null): OdlukaSluga {
-  if (!natjecanje || natjecanje.id == null) return { vrsta: "nema" };
+/**
+ * Što ruta radi sa slugom: stranicu ima samo natjecanje u kojem Vrapče igra
+ * aktivnu sezonu (po idu, jer naziv ne nosi uvijek sezonu); ostalo je 404.
+ */
+export function odlukaSlugaNatjecanja(
+  slug: string,
+  natjecanje: Competition | null,
+  natjecanjaSezone: ReadonlySet<number>,
+): OdlukaSluga {
+  const aktivno = natjecanje?.id != null && natjecanjaSezone.has(natjecanje.id) ? natjecanje : null;
 
-  return slug === slugNatjecanja(natjecanje)
-    ? { vrsta: "prikazi" }
-    : { vrsta: "preusmjeri", putanja: putanjaNatjecanja(natjecanje) };
+  return odlukaSluga(slug, aktivno, putanjaNatjecanja);
 }
-
-export { idIzSluga };
 
 /** Kup nema tablicu; HNS ga označi bez tablice ili ga zove kupom. */
 export function jeKup(natjecanje: Competition): boolean {
@@ -201,6 +206,24 @@ export function kartoniIgraca(zuti: CompetitionPlayerStat[], crveni: Competition
     .sort((a, b) => b.crveni - a.crveni || b.zuti - a.zuti || a.ime.localeCompare(b.ime, "hr"));
 }
 
+/**
+ * Strijelci i kartoni u kojima ime vodi na profil samo kad igrač ima profil:
+ * ostalima se `personId` briše, pa ostaju tekst (`ImeIgraca`).
+ */
+export function poveziSProfilima(
+  p: { strijelci: CompetitionPlayerStat[]; kartoni: KartoniIgraca[] },
+  profili: readonly number[],
+): { strijelci: CompetitionPlayerStat[]; kartoni: KartoniIgraca[] } {
+  const ima = (id: number | null | undefined) => id != null && profili.includes(id);
+
+  return {
+    strijelci: p.strijelci.map((s) =>
+      s.player && !ima(s.player.personId) ? { ...s, player: { ...s.player, personId: null } } : s,
+    ),
+    kartoni: p.kartoni.map((k) => (ima(k.personId) ? k : { ...k, personId: null })),
+  };
+}
+
 export type BezStrijelaca = "bez-utakmica" | "bez-golova" | "bez-evidencije";
 
 /** Zašto popis strijelaca ostaje prazan: prazno stanje kaže točan razlog. */
@@ -239,26 +262,56 @@ export function punNaziv(natjecanje: Competition): string {
 }
 
 export function breadcrumbNatjecanja(natjecanje: Competition, baseUrl: string): BreadcrumbListJsonLd {
-  const base = baseUrl.replace(/\/+$/, "");
+  return mrvice(baseUrl, [{ naziv: punNaziv(natjecanje), putanja: putanjaNatjecanja(natjecanje) }]);
+}
 
-  return {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Početna", item: `${base}/` },
-      { "@type": "ListItem", position: 2, name: punNaziv(natjecanje), item: `${base}${putanjaNatjecanja(natjecanje)}` },
-    ],
-  };
+/** Naslov stranice: kup nema tablicu, pa nudi utakmice i rezultate. */
+export function naslovNatjecanja(natjecanje: Competition): string {
+  return `${punNaziv(natjecanje)}: ${jeKup(natjecanje) ? "utakmice i rezultati" : "tablica i utakmice"}`;
+}
+
+export function opisNatjecanja(natjecanje: Competition): string {
+  const pocetak = sezonaIzNaziva(natjecanje.name);
+  const sezona = pocetak == null ? "" : `, ${oznakaSezone(pocetak).toLocaleLowerCase("hr")}`;
+  const sadrzaj = jeKup(natjecanje) ? "utakmice, strijelci i kartoni" : "tablica, utakmice, strijelci i kartoni";
+
+  return `${punNaziv(natjecanje)}${sezona}: ${sadrzaj} NK Vrapče.`;
 }
 
 /**
- * Kamo vodi klub iz tablice. Stranice protivnika dolaze kasnije (ticket
- * protivnika); dok ih nema, klub je običan tekst. Jedino mjesto za uključiti veze.
+ * `SportsEvent` sezone natjecanja, s našim utakmicama kao `subEvent`, od prve
+ * do zadnje po datumu. Organizator je klub iz JSON-LD-a layouta. `null` kad
+ * nijedna utakmica nema termin.
  */
-export function poveznicaKluba(team: Team | null): string | null {
-  void team;
+export function natjecanjeJsonLd(natjecanje: Competition, utakmice: Match[], baseUrl: string): SportsEventJsonLd | null {
+  const sTerminom = utakmice
+    .filter((m): m is Match & { kickoffAtUtcMs: number } => m.kickoffAtUtcMs != null)
+    .sort((a, b) => a.kickoffAtUtcMs - b.kickoffAtUtcMs);
 
-  return null;
+  if (sTerminom.length === 0) return null;
+
+  const pocetak = sezonaIzNaziva(natjecanje.name);
+  const naziv = punNaziv(natjecanje);
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "SportsEvent",
+    name: pocetak == null ? naziv : `${naziv}, ${oznakaSezone(pocetak).toLocaleLowerCase("hr")}`,
+    url: apsolutniUrl(baseUrl, putanjaNatjecanja(natjecanje)),
+    sport: "Football",
+    startDate: zagrebDayKey(sTerminom[0].kickoffAtUtcMs),
+    endDate: zagrebDayKey(sTerminom.at(-1)!.kickoffAtUtcMs),
+    eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+    organizer: { "@id": apsolutniUrl(baseUrl, "/#organization") },
+    subEvent: sTerminom
+      .filter((m) => m.id != null && m.allowDetail !== false)
+      .map((m) => ({
+        "@type": "SportsEvent",
+        name: `${m.homeTeam?.name ?? "Domaćin"} - ${m.awayTeam?.name ?? "Gost"}`,
+        url: apsolutniUrl(baseUrl, putanjaUtakmice(m)),
+        startDate: zagrebDayKey(m.kickoffAtUtcMs),
+      })),
+  };
 }
 
 function brojKola(m: Match): number | null {
@@ -297,12 +350,4 @@ export function nasPolozaj(prikaz: PrikazTablice, ourTeamId: number): NasPolozaj
   if (nas?.position == null) return null;
 
   return { mjesto: nas.position, bodovi: nas.points, forma: nas.form.slice(-5) };
-}
-
-/**
- * Indeksira se samo natjecanje aktivne sezone. Stranica prošle sezone ostaje
- * dostupna (stari linkovi), ali je `noindex` i nije u sitemapu.
- */
-export function indeksirati(natjecanje: Competition, aktivnaSezona: number | null): boolean {
-  return aktivnaSezona != null && sezonaIzNaziva(natjecanje.name) === aktivnaSezona;
 }

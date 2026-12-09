@@ -334,7 +334,6 @@ export interface PlayerCompetitionStats {
   matchesPlayed: number;
   fullMatchesPlayed: number;
   goals: number;
-  assists: number;
   penalties: number;
   ownGoals: number;
   yellowCards: number;
@@ -352,8 +351,8 @@ export interface CompetitionPlayerStat {
 /**
  * Igračeva statistika u jednom natjecanju, za profil igrača. Za razliku od
  * `PlayerCompetitionStats`, polje koje HNS ne šalje ostaje `null`, nikad 0:
- * minuta nema u ZNL natjecanjima mlađih kategorija, a asistencija u statistici
- * igrača zasad nema nigdje.
+ * minuta nema u ZNL natjecanjima mlađih kategorija. Asistencije se ne prikazuju
+ * nigdje (HNS ih u statistici igrača ne vodi), pa ih domain tip nema.
  */
 export interface PlayerCompetitionRecord {
   competition: Competition | null;
@@ -361,7 +360,6 @@ export interface PlayerCompetitionRecord {
   fullMatchesPlayed: number;
   minutesPlayed: number | null;
   goals: number;
-  assists: number | null;
   penalties: number;
   ownGoals: number;
   yellowCards: number;
@@ -371,13 +369,12 @@ export interface PlayerCompetitionRecord {
 
 /**
  * Jedan nastup igrača. `match.teamSide` i `match.teamResult` su iz perspektive
- * igračeve momčadi. Minute i asistencije su `null` kad ih HNS ne šalje.
+ * igračeve momčadi. Minute su `null` kad ih HNS ne šalje.
  */
 export interface PlayerAppearance {
   match: Match;
   minutesPlayed: number | null;
   goals: number;
-  assists: number | null;
   penalties: number;
   ownGoals: number;
   yellowCard: boolean;

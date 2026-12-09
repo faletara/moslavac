@@ -51,7 +51,7 @@ async function ucitajUtakmiceSezone(): Promise<Match[]> {
   if (pocetak == null) return bezDuplikata(klupske);
 
   const izUtakmica = klupske.flatMap((m) => (m.competition ? [m.competition] : []));
-  const natjecanja = natjecanjaSezone([...svaNatjecanja, ...izUtakmica], pocetak);
+  const natjecanja = natjecanjaSezone([...svaNatjecanja, ...izUtakmica], klupske, pocetak);
   const poNatjecanju = await Promise.allSettled(
     natjecanja.map((c) => fetchAllCompetitionMatches({ competitionId: c.id, revalidate: PAGE_TTL })),
   );

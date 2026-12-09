@@ -7,6 +7,7 @@ import {
   zagrebDate,
 } from "./format";
 import { kategorijaZaSlug, type Kategorija } from "./raspored";
+import { apsolutniUrl } from "./seo";
 import { adresaIgralista, putanjaUtakmice } from "./utakmica";
 
 /**
@@ -92,7 +93,7 @@ function dogadaj(match: Match, { baseUrl, sada }: Opcije): string[] | null {
 
   if (match.id == null || ms == null) return null;
 
-  const base = baseUrl.replace(/\/+$/, "");
+  const base = apsolutniUrl(baseUrl, "");
   const domacin = match.homeTeam
     ? shortTeamName(match.homeTeam.name)
     : "Domaćin";
@@ -211,7 +212,7 @@ export interface PoveznicePretplate {
 }
 
 export function pretplataNaKalendar(kategorija: Kategorija | null, baseUrl: string): PoveznicePretplate {
-  const https = `${baseUrl.replace(/\/+$/, "")}${putanjaKalendara(kategorija)}`;
+  const https = apsolutniUrl(baseUrl, putanjaKalendara(kategorija));
   const webcal = https.replace(/^https?:/, "webcal:");
 
   return {

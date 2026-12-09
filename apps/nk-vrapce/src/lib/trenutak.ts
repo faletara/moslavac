@@ -1,4 +1,4 @@
-import { isCalledOff, isFinished } from "@/lib/hns/matchStatus";
+import { isCalledOff, isFinished, isLive } from "@/lib/hns/matchStatus";
 import type { Match } from "@/types/hns";
 import { competitionLabel, zagrebDate, zagrebDayKey } from "./format";
 
@@ -89,7 +89,7 @@ export function stanjeHeroja({
   const kSljedece = sljedeca?.kickoffAtUtcMs ?? null;
   const kZadnje = zadnja?.kickoffAtUtcMs ?? null;
 
-  if (sljedeca && sljedeca.liveStatus === "RUNNING") return { vrsta: "uzivo", utakmica: sljedeca };
+  if (sljedeca && isLive(sljedeca)) return { vrsta: "uzivo", utakmica: sljedeca };
 
   if (sljedeca && kSljedece != null) {
     const dan = danUtakmice(kSljedece, nowMs) ?? (kSljedece <= nowMs ? "danas" : null);

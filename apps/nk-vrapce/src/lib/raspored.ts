@@ -5,6 +5,7 @@ import type { BreadcrumbListJsonLd } from "@/types/jsonld";
 import { competitionLabel, zagrebDate, zagrebDayKey } from "./format";
 import { jeKup } from "./natjecanje";
 import { aktivnaSezona, oznakaSezone, sezonaIzNaziva } from "./sezona";
+import { apsolutniUrl, mrvice } from "./seo";
 import { putanjaUtakmice } from "./utakmica";
 
 /**
@@ -151,7 +152,8 @@ export function rasporedStranice(
   { kategorija, nowMs }: { kategorija: string | null; nowMs: number },
 ): RasporedStranice {
   const pocetak = aktivnaSezona(sve);
-  const sezona = pocetak == null ? sve : sve.filter((m) => sezonaUtakmice(m) === pocetak);
+  // natjecanje bez sezone u nazivu ostaje: sezonu mu je dao popis sezone po idu (`natjecanjaSezone`)
+  const sezona = pocetak == null ? sve : sve.filter((m) => (sezonaUtakmice(m) ?? pocetak) === pocetak);
   const kategorije = kategorijeRasporeda(sezona);
   const utakmice = sezona.filter((m) => kategorija == null || kategorijaUtakmice(m)?.slug === kategorija);
   const danas = zagrebDayKey(nowMs);
@@ -230,24 +232,17 @@ export function rasporedJsonLd({
   utakmice: Match[];
   baseUrl: string;
 }): [BreadcrumbListJsonLd, ItemListJsonLd] {
-  const base = baseUrl.replace(/\/+$/, "");
-  const mrvice: BreadcrumbListJsonLd["itemListElement"] = [
-    { "@type": "ListItem", position: 1, name: "Početna", item: `${base}/` },
-    { "@type": "ListItem", position: 2, name: "Utakmice", item: `${base}/utakmice` },
-  ];
-
-  if (kategorija) {
-    mrvice.push({ "@type": "ListItem", position: 3, name: kategorija.naziv, item: `${base}${putanjaRasporeda(kategorija)}` });
-  }
-
   return [
-    { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: mrvice },
+    mrvice(baseUrl, [
+      { naziv: "Utakmice", putanja: "/utakmice" },
+      ...(kategorija ? [{ naziv: kategorija.naziv, putanja: putanjaRasporeda(kategorija) }] : []),
+    ]),
     {
       "@context": "https://schema.org",
       "@type": "ItemList",
       itemListElement: utakmice
         .filter((m) => m.id != null && m.allowDetail !== false)
-        .map((m, i) => ({ "@type": "ListItem", position: i + 1, url: `${base}${putanjaUtakmice(m)}` })),
+        .map((m, i) => ({ "@type": "ListItem", position: i + 1, url: apsolutniUrl(baseUrl, putanjaUtakmice(m)) })),
     },
   ];
 }
@@ -271,4 +266,24 @@ export function ligaKategorije(utakmice: Match[], kategorija: string): (Competit
   }
 
   return [...broj.values()].sort((a, b) => b.n - a.n)[0]?.liga ?? null;
+}
+
+/**
+ * Liga za poveznicu "Tablica": seniorska liga koju imenuje filtar tenanta
+ * (`hns.seniorCompetitionFilter`, npr. "Treća"), bez kupa. Bez filtra, ili kad
+ * mu ništa u sezoni ne odgovara (klub je promijenio rang), `ligaKategorije`.
+ */
+export function ligaTablice(utakmice: Match[], filter: string | null): (Competition & { id: number }) | null {
+  const trazeno = filter?.trim().toLocaleLowerCase("hr");
+  const poFiltru = trazeno
+    ? utakmice.find(
+        (m) =>
+          m.competition?.id != null &&
+          !jeKup(m.competition) &&
+          kategorijaUtakmice(m)?.slug === "seniori" &&
+          m.competition.name.toLocaleLowerCase("hr").includes(trazeno),
+      )?.competition
+    : null;
+
+  return poFiltru?.id != null ? { ...poFiltru, id: poFiltru.id } : ligaKategorije(utakmice, "seniori");
 }

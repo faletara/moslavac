@@ -2,7 +2,7 @@ import { odlukaSlugaIgraca } from "@/lib/igrac";
 import { karticaIgraca } from "@/lib/og/kartice";
 import { iliSlikaSajta, OG_CONTENT_TYPE, OG_SIZE } from "@/lib/og/okvir";
 import { igrac, podaciIgraca } from "@/lib/stranicaIgraca";
-import { idIzSluga } from "@/lib/utakmica";
+import { idIzSluga } from "@/lib/kanonski";
 
 export const size = OG_SIZE;
 
