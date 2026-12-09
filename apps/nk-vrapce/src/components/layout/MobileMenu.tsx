@@ -9,11 +9,12 @@ import {
   DrawerTrigger,
 } from "@ui-sdk/react/drawer";
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useRef, useState } from "react";
 import { KLUB } from "@/lib/club";
 import type { Sekcija } from "@/lib/home";
 import Crte from "./Crte";
-import { izbornik } from "./nav";
+import { hrefSidra, izbornik } from "./nav";
 
 /**
  * Izbornik ispod 1181 px: UI SDK Drawer s gornjeg ruba preko cijelog ekrana,
@@ -31,6 +32,7 @@ export default function MobileMenu({
 }) {
   const [open, setOpen] = useState(otvoren);
   const pendingHash = useRef<string | null>(null);
+  const naPocetnoj = usePathname() === "/";
 
   return (
     <Drawer
@@ -67,8 +69,10 @@ export default function MobileMenu({
               {izbornik(sekcije).map((link) => (
                 <li key={link.href}>
                   <a
-                    href={link.href}
+                    href={hrefSidra(link.href, naPocetnoj)}
                     onClick={(event) => {
+                      // Izvan početne poveznica normalno vodi na početnu.
+                      if (!naPocetnoj) return;
                       event.preventDefault();
                       pendingHash.current = link.href;
                       setOpen(false);

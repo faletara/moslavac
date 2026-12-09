@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Sekcija } from "@/lib/home";
 import Crte from "./Crte";
-import { glavnaNavigacija } from "./nav";
+import { glavnaNavigacija, hrefSidra } from "./nav";
 
 type Izbornik = (typeof import("./MobileMenu"))["default"];
 
@@ -20,6 +21,7 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
   const [skrolano, setSkrolano] = useState(false);
   const [skriveno, setSkriveno] = useState(false);
   const [aktivno, setAktivno] = useState<string | null>(null);
+  const naPocetnoj = usePathname() === "/";
   const [izbornik, setIzbornik] = useState<{ Drawer: Izbornik; otvoren: boolean } | null>(null);
   const kliknuto = useRef(false);
 
@@ -95,7 +97,7 @@ export default function Header({ sekcije }: { sekcije: Sekcija[] }) {
           {glavnaNavigacija(sekcije).map((link) => (
             <li key={link.href}>
               <a
-                href={link.href}
+                href={hrefSidra(link.href, naPocetnoj)}
                 className={aktivno === link.href ? "je-aktivno" : undefined}
                 aria-current={aktivno === link.href ? "location" : undefined}
               >

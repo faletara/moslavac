@@ -6,6 +6,7 @@ import type {
   HeadToHead,
   HeadToHeadSummary,
   LineupPlayer,
+  LiveMatch,
   Match,
   MatchEvent,
   MatchSide,
@@ -335,6 +336,55 @@ export function stavkeTijeka(dogadaji: MatchEvent[], match: Match): StavkaTijeka
   return stavke;
 }
 
+/**
+ * Tijek kako se prikazuje: dok utakmica traje najnoviji događaj je na vrhu,
+ * inače se čita kronološki, od početka do kraja.
+ */
+export function stavkeTijekaZaPrikaz(dogadaji: MatchEvent[], match: Match): StavkaTijeka[] {
+  const stavke = stavkeTijeka(dogadaji, match);
+
+  return isLive(match) ? stavke.reverse() : stavke;
+}
+
+/** Utakmica sa servera s dijelom koji se mijenja uživo (ADR 0003): rezultat, status, minuta. */
+export function uzivoUtakmica(match: Match, live: LiveMatch): Match {
+  return {
+    ...match,
+    score: live.score,
+    liveStatus: live.liveStatus,
+    minute: live.minute,
+    currentMinute: live.currentMinute,
+  };
+}
+
+const REDOSLIJED_TABOVA: TabUtakmice[] = ["najava", "tijek", "postave", "tablica"];
+
+/**
+ * Tabovi nakon osvježavanja uživo. Tab se samo dodaje, nikad ne nestaje dok
+ * je stranica otvorena: kad utakmica počne, Najava ostaje uz novi Tijek, pa
+ * navijaču koji je čita panel ne iščezne ispod ruke.
+ */
+export function spojiTabove(prije: TaboviUtakmice, sad: TaboviUtakmice): TaboviUtakmice {
+  const tabovi = REDOSLIJED_TABOVA.filter((t) => prije.tabovi.includes(t) || sad.tabovi.includes(t));
+
+  return { tabovi, zadani: sad.zadani, traka: tabovi.length > 1 };
+}
+
+/**
+ * Otvoreni tab nakon odgovora rute uživo. Zadani tab novog stanja primjenjuje
+ * se samo na prvi odgovor nakon učitavanja (HTML iz keša renderiran je prije
+ * početka) i samo dok navijač sam nije izabrao tab. Kasniji prijelaz
+ * najava → uživo → pregled ne mijenja ono što navijač gleda.
+ */
+export function tabNakonOsvjezenja(p: {
+  tab: TabUtakmice;
+  zadani: TabUtakmice;
+  izabran: boolean;
+  prviOdgovor: boolean;
+}): TabUtakmice {
+  return p.prviOdgovor && !p.izabran ? p.zadani : p.tab;
+}
+
 /** Natpis stanja ispod rezultata: "Najava", "Uživo 67'", "Kraj", "Otkazano". */
 export function natpisStanja(match: Match): string {
   const otkazano = calledOffLabel(match);
@@ -360,6 +410,19 @@ export function adresaIgralista(f: Facility): string {
     .filter(Boolean);
 
   return [...new Map(dijelovi.map((d) => [d.toLocaleLowerCase("hr"), d])).values()].join(", ");
+}
+
+/** Google karte s uputama do igrališta: koordinate kad ih HNS ima, inače naziv i adresa. */
+export function uputeDoIgralista(f: Facility): string | null {
+  if (f.latitude != null && f.longitude != null) {
+    return `https://www.google.com/maps/dir/?api=1&destination=${f.latitude},${f.longitude}`;
+  }
+
+  const adresa = [f.name, adresaIgralista(f)].filter(Boolean).join(", ");
+
+  return adresa
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresa)}`
+    : null;
 }
 
 /**

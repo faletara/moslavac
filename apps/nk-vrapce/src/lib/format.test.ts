@@ -19,4 +19,8 @@ describe("shortTeamName", () => {
     expect(shortTeamName("GNK Tigar Sveta Nedelja")).toBe("Tigar Sveta Nedelja");
     expect(shortTeamName("NK Zagorec (Kr)")).toBe("Zagorec (Kr)");
   });
+
+  it("hrvatski športski prefiks", () => {
+    expect(shortTeamName("HNŠK Moslavina")).toBe("Moslavina");
+  });
 });
