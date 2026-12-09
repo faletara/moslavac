@@ -1,9 +1,11 @@
 import type { MetadataRoute } from "next";
 import { buildSitemap, type SitemapSource } from "@/lib/app-shell/seo/sitemap";
 import { indeksirati, putanjaNatjecanja } from "@/lib/natjecanje";
+import { NOVOSTI_PO_STRANICI, putanjaNovosti, putanjaStranice } from "@/lib/novosti";
 import { BASE_URL } from "@/lib/siteUrl";
 import { putanjaRasporeda } from "@/lib/raspored";
 import { aktivnaSezonaKluba, natjecanjaSezone } from "@/lib/stranicaNatjecanja";
+import { kazaloNovosti } from "@/lib/stranicaNovosti";
 import { raspored, utakmiceSezone } from "@/lib/stranicaUtakmice";
 import { putanjaUtakmice } from "@/lib/utakmica";
 
@@ -41,6 +43,27 @@ const natjecanja: SitemapSource = async () => {
     }));
 };
 
+/** Lista novosti po stranicama i svaki članak na kanonskom slugu. */
+const novosti: SitemapSource = async () => {
+  const sve = await kazaloNovosti();
+  const stranica = Math.max(Math.ceil(sve.length / NOVOSTI_PO_STRANICI), 1);
+
+  return [
+    ...Array.from({ length: stranica }, (_, i) => ({
+      path: putanjaStranice(i + 1),
+      lastModified: i === 0 ? sve[0]?.date : undefined,
+      changeFrequency: "weekly" as const,
+      priority: i === 0 ? 0.8 : 0.4,
+    })),
+    ...sve.map((n) => ({
+      path: putanjaNovosti(n),
+      lastModified: n.updatedAt || n.date,
+      changeFrequency: "monthly" as const,
+      priority: 0.6,
+    })),
+  ];
+};
+
 export default function sitemap(): Promise<MetadataRoute.Sitemap> {
   return buildSitemap({
     baseUrl: BASE_URL,
@@ -48,6 +71,6 @@ export default function sitemap(): Promise<MetadataRoute.Sitemap> {
       { path: "/", changeFrequency: "daily", priority: 1 },
       { path: "/utakmice", changeFrequency: "daily", priority: 0.9 },
     ],
-    sources: [kategorije, utakmice, natjecanja],
+    sources: [kategorije, utakmice, natjecanja, novosti],
   });
 }

@@ -12,6 +12,7 @@ import {
   shortTeamName,
 } from "@/lib/format";
 import { calledOffLabel, isFinished, isLive } from "@/lib/hns/matchStatus";
+import { putanjaNovosti } from "@/lib/novosti";
 import {
   prikazaniDogadaji,
   redoviFormacije,
@@ -607,7 +608,7 @@ export function Zapisnik(props: {
       {novost && (
         <Link
           className="zapisnik__novost"
-          href={`/novosti/${novost.slug}`}
+          href={putanjaNovosti(novost)}
           prefetch={false}
         >
           <span className="uoci__lbl">Novost</span>
