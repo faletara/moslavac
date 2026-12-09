@@ -2,13 +2,14 @@ import "server-only";
 import { cache } from "react";
 import { ONE_DAY_TTL } from "@/lib/helpers/cacheTtl";
 import { fetchAllCompetitionMatches, fetchAllCompetitions } from "@/lib/hns/competitions";
+import { fetchHeadToHeadResult } from "@/lib/hns/headToHead";
 import { fetchAllMatches, fetchMatchEvents, fetchMatchInfo, fetchMatchLineups, fetchMatchReferees } from "@/lib/hns/matches";
 import { fetchTeamStandings } from "@/lib/hns/standings";
 import { fetchNewsByMatchId } from "@/lib/payload/getNews";
-import type { Lineups, Match, MatchEvent, MatchInfo, TeamRanking } from "@/types/hns";
+import type { HeadToHead, Lineups, Match, MatchEvent, MatchInfo, TeamRanking } from "@/types/hns";
 import type { News } from "@/types/news";
 import { aktivnaSezona, natjecanjaSezone } from "./sezona";
-import { susjedneUtakmice } from "./utakmica";
+import { stanjeUtakmice, susjedneUtakmice } from "./utakmica";
 
 /**
  * Rok keša HNS poziva stranice utakmice, isti kao njezin `revalidate`. Next
@@ -64,19 +65,32 @@ export interface PodaciUtakmice {
   prethodna: Match | null;
   sljedeca: Match | null;
   novost: News | null;
+  /** Međusobni susreti, samo prije utakmice; `null` kad se ne dohvaćaju ili dohvat ne uspije. */
+  h2h: HeadToHead | null;
+}
+
+async function h2hPrije(match: Match & { id: number }): Promise<HeadToHead | null> {
+  const stanje = stanjeUtakmice(match);
+
+  if (stanje !== "najava" && stanje !== "otkazana") return null;
+
+  const { headToHead, ok } = await fetchHeadToHeadResult({ matchId: match.id, revalidate: PAGE_TTL });
+
+  return ok ? headToHead : null;
 }
 
 export async function podaciUtakmice(match: Match & { id: number }): Promise<PodaciUtakmice> {
   const competitionId = match.competition?.showStandings === false ? null : (match.competition?.id ?? null);
 
-  const [dogadaji, postave, info, tablica, sezona, novost] = await Promise.all([
+  const [dogadaji, postave, info, tablica, sezona, novost, h2h] = await Promise.all([
     fetchMatchEvents({ matchId: match.id, revalidate: PAGE_TTL }),
     fetchMatchLineups({ matchId: match.id, revalidate: PAGE_TTL }),
     fetchMatchReferees({ matchId: match.id, revalidate: PAGE_TTL }),
     competitionId != null ? fetchTeamStandings({ competitionId, revalidate: PAGE_TTL }) : Promise.resolve([]),
     utakmiceSezone(),
     fetchNewsByMatchId({ matchId: match.id }),
+    h2hPrije(match),
   ]);
 
-  return { utakmica: match, dogadaji, postave, info, tablica, ...susjedneUtakmice(sezona, match), novost };
+  return { utakmica: match, dogadaji, postave, info, tablica, ...susjedneUtakmice(sezona, match), novost, h2h };
 }

@@ -247,44 +247,41 @@ describe("tijekPoFazama", () => {
 });
 
 describe("taboviUtakmice", () => {
-  const SVE = { imaDogadaje: true, pratiDogadaje: true, imaPostave: true, imaTablicu: true };
-  const NISTA = { imaDogadaje: false, pratiDogadaje: false, imaPostave: false, imaTablicu: false };
+  const SVE = { imaPostave: true, imaTablicu: true };
+  const NISTA = { imaPostave: false, imaTablicu: false };
 
-  it("odigrana seniorska utakmica: svi tabovi, otvara Pregled", () => {
+  it("odigrana utakmica: Tijek · Postave · Tablica, otvara Tijek", () => {
     expect(taboviUtakmice({ stanje: "pregled", ...SVE })).toEqual({
-      tabovi: ["tijek", "postave", "tablica", "pregled"],
-      zadani: "pregled",
+      tabovi: ["tijek", "postave", "tablica"],
+      zadani: "tijek",
       traka: true,
     });
   });
 
-  it("odigrana juniorska bez događaja, postava i tablice: samo Pregled, bez trake", () => {
+  it("odigrana bez postava i tablice: samo Tijek (sa zapisnikom), bez trake", () => {
     expect(taboviUtakmice({ stanje: "pregled", ...NISTA })).toEqual({
-      tabovi: ["pregled"],
-      zadani: "pregled",
+      tabovi: ["tijek"],
+      zadani: "tijek",
       traka: false,
     });
   });
 
-  it("najava otvara Najavu; tijek i postave još nemaju podataka", () => {
-    expect(taboviUtakmice({ stanje: "najava", ...NISTA, pratiDogadaje: true, imaTablicu: true })).toEqual({
+  it("najava otvara Najavu, s tablicom", () => {
+    expect(taboviUtakmice({ stanje: "najava", ...NISTA, imaTablicu: true })).toEqual({
       tabovi: ["najava", "tablica"],
       zadani: "najava",
       traka: true,
     });
   });
 
-  it("uživo otvara Tijek i prije prvog događaja, kad HNS prati događaje", () => {
-    expect(taboviUtakmice({ stanje: "uzivo", ...NISTA, pratiDogadaje: true })).toMatchObject({
-      tabovi: ["tijek", "pregled"],
-      zadani: "tijek",
-    });
+  it("najava s objavljenim postavama: Najava · Postave · Tablica", () => {
+    expect(taboviUtakmice({ stanje: "najava", ...SVE }).tabovi).toEqual(["najava", "postave", "tablica"]);
   });
 
-  it("uživo bez praćenja događaja otvara prvi tab koji postoji", () => {
+  it("uživo otvara Tijek i prije prvog događaja", () => {
     expect(taboviUtakmice({ stanje: "uzivo", ...NISTA })).toEqual({
-      tabovi: ["pregled"],
-      zadani: "pregled",
+      tabovi: ["tijek"],
+      zadani: "tijek",
       traka: false,
     });
   });

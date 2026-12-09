@@ -2,13 +2,24 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import Centar from "@/components/utakmica/Centar";
 import Heroj, { Mini } from "@/components/utakmica/Heroj";
-import { Najava, Panel, Postave, Tablica, Tijek, Zapisnik } from "@/components/utakmica/Paneli";
+import {
+  Najava,
+  Panel,
+  Postave,
+  Tablica,
+  Tijek,
+  Zapisnik,
+} from "@/components/utakmica/Paneli";
 import Strana from "@/components/utakmica/Strana";
 import { getHnsTeamId } from "@/lib/hns/client";
 import { getTenant } from "@/lib/payload/getTenant";
 import { formatDatum, shortTeamName } from "@/lib/format";
 import { BASE_URL } from "@/lib/siteUrl";
-import { podaciUtakmice, utakmica, utakmiceSezone } from "@/lib/stranicaUtakmice";
+import {
+  podaciUtakmice,
+  utakmica,
+  utakmiceSezone,
+} from "@/lib/stranicaUtakmice";
 import {
   breadcrumbJsonLd,
   idIzSluga,
@@ -32,7 +43,9 @@ export const revalidate = 86400;
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   const sezona = await utakmiceSezone();
 
-  return sezona.filter((m) => m.id != null && m.allowDetail !== false).map((m) => ({ slug: slugUtakmice(m) }));
+  return sezona
+    .filter((m) => m.id != null && m.allowDetail !== false)
+    .map((m) => ({ slug: slugUtakmice(m) }));
 }
 
 async function utakmicaZaSlug(slug: string): Promise<Match | null> {
@@ -46,7 +59,9 @@ function naslov(m: Match): string {
   const gost = m.awayTeam ? shortTeamName(m.awayTeam.name) : "Gost";
   const { home, away } = m.score;
 
-  return stanjeUtakmice(m) === "pregled" && home.current != null && away.current != null
+  return stanjeUtakmice(m) === "pregled" &&
+    home.current != null &&
+    away.current != null
     ? `${domacin} ${home.current}:${away.current} ${gost}`
     : `${domacin} - ${gost}`;
 }
@@ -83,18 +98,26 @@ export default async function UtakmicaPage({ params }: Props) {
   if (odluka.vrsta === "preusmjeri") permanentRedirect(odluka.putanja);
   if (odluka.vrsta === "nema" || m?.id == null) notFound();
 
-  const [podaci, tenant, teamId] = await Promise.all([podaciUtakmice({ ...m, id: m.id }), getTenant(), getHnsTeamId()]);
+  const [podaci, tenant, teamId] = await Promise.all([
+    podaciUtakmice({ ...m, id: m.id }),
+    getTenant(),
+    getHnsTeamId(),
+  ]);
   const ourTeamId = Number(teamId);
-  const { dogadaji, postave, info, tablica, prethodna, sljedeca, novost } = podaci;
+  const { dogadaji, postave, info, tablica, prethodna, sljedeca, novost, h2h } =
+    podaci;
   const stanje = stanjeUtakmice(m);
   const { tabovi, zadani, traka } = taboviUtakmice({
     stanje,
-    imaDogadaje: dogadaji.length > 0,
-    pratiDogadaje: m.showEvents,
-    imaPostave: Boolean(postave?.home?.players.length || postave?.away?.players.length),
+    imaPostave: Boolean(
+      postave?.home?.players.length || postave?.away?.players.length,
+    ),
     imaTablicu: tablica.length > 0,
   });
-  const jsonLd = [sportsEventJsonLd(m, { baseUrl: BASE_URL, klub: tenant.displayName }), breadcrumbJsonLd(m, BASE_URL)];
+  const jsonLd = [
+    sportsEventJsonLd(m, { baseUrl: BASE_URL, klub: tenant.displayName }),
+    breadcrumbJsonLd(m, BASE_URL),
+  ];
   const suci = info?.officials ?? [];
 
   return (
@@ -102,7 +125,11 @@ export default async function UtakmicaPage({ params }: Props) {
       {jsonLd.map(
         (node, i) =>
           node && (
-            <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }} />
+            <script
+              key={i}
+              type="application/ld+json"
+              dangerouslySetInnerHTML={{ __html: JSON.stringify(node) }}
+            />
           ),
       )}
 
@@ -113,11 +140,20 @@ export default async function UtakmicaPage({ params }: Props) {
         zadani={zadani}
         traka={traka}
         mini={<Mini m={m} stanje={stanje} ourTeamId={ourTeamId} />}
-        strana={<Strana m={m} suci={suci} prethodna={prethodna} sljedeca={sljedeca} ourTeamId={ourTeamId} />}
+        strana={
+          <Strana
+            zapisnik={
+              <Zapisnik m={m} dogadaji={dogadaji} suci={suci} novost={novost} />
+            }
+            prethodna={prethodna}
+            sljedeca={sljedeca}
+            ourTeamId={ourTeamId}
+          />
+        }
       >
         {tabovi.includes("najava") && (
           <Panel tab="najava" traka={traka}>
-            <Najava m={m} tablica={tablica} ourTeamId={ourTeamId} />
+            <Najava m={m} tablica={tablica} h2h={h2h} ourTeamId={ourTeamId} />
           </Panel>
         )}
         {tabovi.includes("tijek") && (
@@ -127,17 +163,17 @@ export default async function UtakmicaPage({ params }: Props) {
         )}
         {tabovi.includes("postave") && postave && (
           <Panel tab="postave" traka={traka}>
-            <Postave m={m} postave={postave} dogadaji={dogadaji} ourTeamId={ourTeamId} />
+            <Postave
+              m={m}
+              postave={postave}
+              dogadaji={dogadaji}
+              ourTeamId={ourTeamId}
+            />
           </Panel>
         )}
         {tabovi.includes("tablica") && (
           <Panel tab="tablica" traka={traka}>
             <Tablica m={m} tablica={tablica} ourTeamId={ourTeamId} />
-          </Panel>
-        )}
-        {tabovi.includes("pregled") && (
-          <Panel tab="pregled" traka={traka}>
-            <Zapisnik m={m} dogadaji={dogadaji} suci={suci} novost={novost} />
           </Panel>
         )}
       </Centar>

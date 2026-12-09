@@ -1,15 +1,36 @@
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
 import { TabsContent } from "@/components/ui/tabs";
-import { ISHOD, formatDatum, formatKickoff, formatRound, imaSatnicu, shortTeamName, zagrebDate } from "@/lib/format";
 import {
+  ISHOD,
+  competitionLabel,
+  formatDatum,
+  formatKickoff,
+  formatRound,
+  imaSatnicu,
+  shortTeamName,
+} from "@/lib/format";
+import { pluralForm } from "@/lib/helpers/plural";
+import { isFinished, isLive } from "@/lib/hns/matchStatus";
+import {
+  adresaIgralista,
   prikazaniDogadaji,
+  putanjaUtakmice,
   stavkeTijeka,
   stranaGola,
   type Rezultat,
   type TabUtakmice,
 } from "@/lib/utakmica";
-import type { Facility, Match, MatchEvent, MatchOfficial, Player, TeamLineup, TeamRanking } from "@/types/hns";
+import type {
+  Facility,
+  HeadToHead,
+  Match,
+  MatchEvent,
+  MatchOfficial,
+  Player,
+  TeamLineup,
+  TeamRanking,
+} from "@/types/hns";
 import type { News } from "@/types/news";
 import { Izmjena, Karton, Lopta, Pribadaca, Promasaj } from "./Ikone";
 
@@ -18,11 +39,18 @@ const NASLOV: Record<TabUtakmice, string> = {
   tijek: "Tijek",
   postave: "Postave",
   tablica: "Tablica",
-  pregled: "Zapisnik",
 };
 
 /** Panel taba: uvijek u HTML-u, neaktivni se skrivaju CSS-om. */
-export function Panel({ tab, traka, children }: { tab: TabUtakmice; traka: boolean; children: React.ReactNode }) {
+export function Panel({
+  tab,
+  traka,
+  children,
+}: {
+  tab: TabUtakmice;
+  traka: boolean;
+  children: React.ReactNode;
+}) {
   return (
     <TabsContent
       value={tab}
@@ -57,23 +85,29 @@ export function uputeDoIgralista(f: Facility): string | null {
 
   const adresa = [f.name, adresaIgralista(f)].filter(Boolean).join(", ");
 
-  return adresa ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresa)}` : null;
-}
-
-/** HNS adresa i mjesto ponavljaju dijelove (", Zagreb, Hrvatska" + "Zagreb"): svaki dio jednom. */
-export function adresaIgralista(f: Facility): string {
-  const dijelovi = [f.address, f.place].flatMap((s) => (s ?? "").split(",")).map((s) => s.trim()).filter(Boolean);
-
-  return [...new Map(dijelovi.map((d) => [d.toLocaleLowerCase("hr"), d])).values()].join(", ");
+  return adresa
+    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(adresa)}`
+    : null;
 }
 
 /* ---------------- Tijek ---------------- */
 
-function OpisDogadaja({ d, rezultat }: { d: MatchEvent; rezultat: Rezultat | null }) {
+function OpisDogadaja({
+  d,
+  rezultat,
+}: {
+  d: MatchEvent;
+  rezultat: Rezultat | null;
+}) {
   const igrac = imeIgraca(d.player) || d.teamOfficial?.name || "";
 
   if (d.kind === "goal" || d.kind === "own-goal") {
-    const vrsta = d.kind === "own-goal" ? "Autogol" : d.type.code?.startsWith("PENALTY") ? "Jedanaesterac" : null;
+    const vrsta =
+      d.kind === "own-goal"
+        ? "Autogol"
+        : d.type.code?.startsWith("PENALTY")
+          ? "Jedanaesterac"
+          : null;
 
     return (
       <>
@@ -93,7 +127,10 @@ function OpisDogadaja({ d, rezultat }: { d: MatchEvent; rezultat: Rezultat | nul
         <Karton boja={d.kind === "red" ? "crveni" : "zuti"} />
         <span className="dog__tekst">
           <b>{igrac}</b>
-          <span className="dog__pod">{d.type.name.trim() || (d.kind === "red" ? "Crveni karton" : "Žuti karton")}</span>
+          <span className="dog__pod">
+            {d.type.name.trim() ||
+              (d.kind === "red" ? "Crveni karton" : "Žuti karton")}
+          </span>
         </span>
       </>
     );
@@ -121,7 +158,11 @@ function OpisDogadaja({ d, rezultat }: { d: MatchEvent; rezultat: Rezultat | nul
 
   return (
     <>
-      {d.type.code === "PENALTY_FAILED" ? <Promasaj /> : <i className="dog__tocka" aria-hidden />}
+      {d.type.code === "PENALTY_FAILED" ? (
+        <Promasaj />
+      ) : (
+        <i className="dog__tocka" aria-hidden />
+      )}
       <span className="dog__tekst">
         <b>{igrac}</b>
         <span className="dog__pod">{d.type.name.trim()}</span>
@@ -140,12 +181,16 @@ export function Tijek({ m, dogadaji }: { m: Match; dogadaji: MatchEvent[] }) {
   };
 
   if (stavke.length === 0) {
-    return (
+    return isLive(m) ? (
       <p className="prazno">
         <span className="prazno__znak" aria-hidden>
           {"0'"}
         </span>
         Događaji se upisuju u zapisnik tijekom utakmice.
+      </p>
+    ) : (
+      <p className="prazno prazno--malo">
+        HNS za ovu utakmicu nije upisao događaje.
       </p>
     );
   }
@@ -160,7 +205,10 @@ export function Tijek({ m, dogadaji }: { m: Match; dogadaji: MatchEvent[] }) {
         {stavke.map((s, i) => {
           if (s.vrsta === "granica") {
             return (
-              <li key={`g${i}`} className={`granica${s.naziv === "Kraj" ? " granica--kraj" : ""}`}>
+              <li
+                key={`g${i}`}
+                className={`granica${s.naziv === "Kraj" ? " granica--kraj" : ""}`}
+              >
                 <span>
                   {s.naziv} {rez(s.rezultat)}
                 </span>
@@ -173,7 +221,10 @@ export function Tijek({ m, dogadaji }: { m: Match; dogadaji: MatchEvent[] }) {
           const zaKoga = stranaGola(d) ?? d.side;
 
           return (
-            <li key={d.id ?? `d${i}`} className={`dog dog--${strana} dog--${d.kind}`}>
+            <li
+              key={d.id ?? `d${i}`}
+              className={`dog dog--${strana} dog--${d.kind}`}
+            >
               <span className="dog__min">{minuta(d)}</span>
               <span className="dog__opis">
                 <OpisDogadaja d={d} rezultat={s.rezultat} />
@@ -189,13 +240,23 @@ export function Tijek({ m, dogadaji }: { m: Match; dogadaji: MatchEvent[] }) {
 
 /* ---------------- Postave ---------------- */
 
-type DogadajIgraca = { vrsta: "gol" | "autogol" | "zuti" | "crveni" | "ulaz" | "izlaz"; minuta: string };
+type DogadajIgraca = {
+  vrsta: "gol" | "autogol" | "zuti" | "crveni" | "ulaz" | "izlaz";
+  minuta: string;
+};
 
 function dogadajiIgraca(dogadaji: MatchEvent[]): Map<number, DogadajIgraca[]> {
   const mapa = new Map<number, DogadajIgraca[]>();
-  const dodaj = (p: Player | null, vrsta: DogadajIgraca["vrsta"], d: MatchEvent) => {
+  const dodaj = (
+    p: Player | null,
+    vrsta: DogadajIgraca["vrsta"],
+    d: MatchEvent,
+  ) => {
     if (p?.personId == null) return;
-    mapa.set(p.personId, [...(mapa.get(p.personId) ?? []), { vrsta, minuta: minuta(d) }]);
+    mapa.set(p.personId, [
+      ...(mapa.get(p.personId) ?? []),
+      { vrsta, minuta: minuta(d) },
+    ]);
   };
 
   for (const d of prikazaniDogadaji(dogadaji)) {
@@ -252,7 +313,13 @@ function Igrac({ p, dogadaji }: { p: Player; dogadaji: DogadajIgraca[] }) {
         )}
         {p.position === "G" && <span className="igr__poz">Vratar</span>}
       </span>
-      {dogadaji.length > 0 && <ul className="igr__dog">{dogadaji.map((e, i) => <ZnakDogadaja key={i} e={e} />)}</ul>}
+      {dogadaji.length > 0 && (
+        <ul className="igr__dog">
+          {dogadaji.map((e, i) => (
+            <ZnakDogadaja key={i} e={e} />
+          ))}
+        </ul>
+      )}
     </li>
   );
 }
@@ -268,14 +335,25 @@ function Postava({
   ourTeamId: number;
   dogadaji: Map<number, DogadajIgraca[]>;
 }) {
-  const igraci = [...(postava?.players ?? [])].sort((a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0));
+  const igraci = [...(postava?.players ?? [])].sort(
+    (a, b) => (a.orderNumber ?? 0) - (b.orderNumber ?? 0),
+  );
   const prvih = igraci.filter((p) => p.starting);
   const klupa = igraci.filter((p) => !p.starting);
   const ime = team ? shortTeamName(team.name) : "";
-  const red = (p: Player) => <Igrac key={p.personId ?? p.name} p={p} dogadaji={dogadaji.get(p.personId ?? -1) ?? []} />;
+  const red = (p: Player) => (
+    <Igrac
+      key={p.personId ?? p.name}
+      p={p}
+      dogadaji={dogadaji.get(p.personId ?? -1) ?? []}
+    />
+  );
 
   return (
-    <section className={`postava${team?.id === ourTeamId ? " postava--mi" : ""}`} aria-label={ime}>
+    <section
+      className={`postava${team?.id === ourTeamId ? " postava--mi" : ""}`}
+      aria-label={ime}
+    >
       <h3 className="postava__tim">
         <Crest team={team} ourTeamId={ourTeamId} size={40} />
         {ime}
@@ -289,7 +367,9 @@ function Postava({
           {klupa.length > 0 && (
             <>
               <h4 className="postava__h">Klupa</h4>
-              <ol className="postava__popis postava__popis--klupa">{klupa.map(red)}</ol>
+              <ol className="postava__popis postava__popis--klupa">
+                {klupa.map(red)}
+              </ol>
             </>
           )}
         </>
@@ -323,15 +403,33 @@ export function Postave({
 
   return (
     <div className="postave">
-      <Postava postava={postave.home} team={m.homeTeam} ourTeamId={ourTeamId} dogadaji={mapa} />
-      <Postava postava={postave.away} team={m.awayTeam} ourTeamId={ourTeamId} dogadaji={mapa} />
+      <Postava
+        postava={postave.home}
+        team={m.homeTeam}
+        ourTeamId={ourTeamId}
+        dogadaji={mapa}
+      />
+      <Postava
+        postava={postave.away}
+        team={m.awayTeam}
+        ourTeamId={ourTeamId}
+        dogadaji={mapa}
+      />
     </div>
   );
 }
 
 /* ---------------- Tablica ---------------- */
 
-export function Tablica({ m, tablica, ourTeamId }: { m: Match; tablica: TeamRanking[]; ourTeamId: number }) {
+export function Tablica({
+  m,
+  tablica,
+  ourTeamId,
+}: {
+  m: Match;
+  tablica: TeamRanking[];
+  ourTeamId: number;
+}) {
   const ids = [m.homeTeam?.id, m.awayTeam?.id];
 
   return (
@@ -401,7 +499,31 @@ export function Tablica({ m, tablica, ourTeamId }: { m: Match; tablica: TeamRank
           })}
         </tbody>
       </table>
+      {tablica.some((r) => r.form.length > 0) && (
+        <LegendaForme className="t-forma-legenda" />
+      )}
     </div>
+  );
+}
+
+/* ---------------- Forma ---------------- */
+
+/** Ključ slova forme; I je u monospaceu, pa se ne čita kao 1. */
+export function LegendaForme({ className = "" }: { className?: string }) {
+  return (
+    <dl
+      className={`legenda ${className}`}
+      aria-label="Forma, zadnjih pet utakmica"
+    >
+      {(["W", "D", "L"] as const).map((k) => (
+        <div key={k}>
+          <dt className={`mforma__k forma__k--${ISHOD[k].slovo}`}>
+            {ISHOD[k].slovo}
+          </dt>
+          <dd>{ISHOD[k].rijec}</dd>
+        </div>
+      ))}
+    </dl>
   );
 }
 
@@ -410,10 +532,18 @@ function Forma({ forma }: { forma: TeamRanking["form"] }) {
 
   return (
     <span className="mforma">
+      <span className="sr">Forma, zadnjih {forma.length}: </span>
       {forma.map((f, i) => (
-        <span key={i} className={`mforma__k forma__k--${ISHOD[f].slovo}`} title={ISHOD[f].rijec}>
+        <span
+          key={i}
+          className={`mforma__k forma__k--${ISHOD[f].slovo}`}
+          title={ISHOD[f].rijec}
+        >
           <span aria-hidden>{ISHOD[f].slovo}</span>
-          <span className="sr">{ISHOD[f].rijec}</span>
+          <span className="sr">
+            {ISHOD[f].rijec}
+            {i < forma.length - 1 ? ", " : ""}
+          </span>
         </span>
       ))}
     </span>
@@ -422,18 +552,159 @@ function Forma({ forma }: { forma: TeamRanking["form"] }) {
 
 /* ---------------- Najava ---------------- */
 
-const DANI = ["Nedjelja", "Ponedjeljak", "Utorak", "Srijeda", "Četvrtak", "Petak", "Subota"];
+function MedusobniRed({ m, ourTeamId }: { m: Match; ourTeamId: number }) {
+  const ishod = m.teamResult ? ISHOD[m.teamResult] : null;
+  const ms = m.kickoffAtUtcMs;
+  const label = competitionLabel(m.competition?.name ?? "");
+  const sadrzaj = (
+    <>
+      <span className="susret__datum mono">
+        {ms != null ? formatDatum(ms) : ""}
+      </span>
+      <span className="susret__par">
+        <span
+          className={`susret__klub susret__klub--d${m.homeTeam?.id === ourTeamId ? " mi" : ""}`}
+        >
+          {m.homeTeam ? shortTeamName(m.homeTeam.name) : "?"}
+          <Crest team={m.homeTeam} ourTeamId={ourTeamId} size={28} />
+        </span>
+        <span className="susret__rez">
+          {m.score.home.current}:{m.score.away.current}
+        </span>
+        <span
+          className={`susret__klub${m.awayTeam?.id === ourTeamId ? " mi" : ""}`}
+        >
+          <Crest team={m.awayTeam} ourTeamId={ourTeamId} size={28} />
+          {m.awayTeam ? shortTeamName(m.awayTeam.name) : "?"}
+        </span>
+      </span>
+      <span className="susret__natjecanje">{label.competition}</span>
+      {ishod && (
+        <span
+          className={`susret__ishod mforma__k forma__k--${ishod.slovo}`}
+          title={ishod.rijec}
+        >
+          <span aria-hidden>{ishod.slovo}</span>
+          <span className="sr">{ishod.rijec}</span>
+        </span>
+      )}
+    </>
+  );
+
+  return (
+    <li>
+      {m.id != null && m.allowDetail !== false ? (
+        <Link className="susret" href={putanjaUtakmice(m)} prefetch={false}>
+          {sadrzaj}
+        </Link>
+      ) : (
+        <span className="susret">{sadrzaj}</span>
+      )}
+    </li>
+  );
+}
+
+/** Međusobni susreti u kategoriji ove utakmice: zbroj i zadnjih pet. */
+function Medusobno({
+  h2h,
+  m,
+  ourTeamId,
+}: {
+  h2h: HeadToHead;
+  m: Match;
+  ourTeamId: number;
+}) {
+  const odigrane = h2h.matches
+    .filter(
+      (u) =>
+        u.id !== m.id &&
+        isFinished(u) &&
+        u.score.home.current != null &&
+        u.score.away.current != null,
+    )
+    .sort((a, b) => (b.kickoffAtUtcMs ?? 0) - (a.kickoffAtUtcMs ?? 0));
+  const { played, wins, draws, losses, goalsFor, goalsAgainst } = h2h.summary;
+
+  return (
+    <section className="medusobno" aria-labelledby="medusobno-naslov">
+      <h3 className="uoci__lbl" id="medusobno-naslov">
+        Međusobni susreti
+      </h3>
+      {played === 0 ? (
+        <p className="prazno prazno--h2h">
+          <span className="prazno__znak" aria-hidden>
+            0
+          </span>
+          Ovo je prvi susret ovih momčadi u HNS zapisnicima za ovu kategoriju.
+        </p>
+      ) : (
+        <>
+          <dl className="h2h">
+            <div className="h2h__ukupno">
+              <dt>
+                {pluralForm(played, {
+                  one: "susret",
+                  few: "susreta",
+                  many: "susreta",
+                })}
+              </dt>
+              <dd>{played}</dd>
+            </div>
+            <div className="h2h__p">
+              <dt>{ISHOD.W.rijec}</dt>
+              <dd>
+                {wins}
+                <span aria-hidden>{ISHOD.W.slovo}</span>
+              </dd>
+            </div>
+            <div className="h2h__n">
+              <dt>{ISHOD.D.rijec}</dt>
+              <dd>
+                {draws}
+                <span aria-hidden>{ISHOD.D.slovo}</span>
+              </dd>
+            </div>
+            <div className="h2h__i">
+              <dt>{ISHOD.L.rijec}</dt>
+              <dd>
+                {losses}
+                <span aria-hidden>{ISHOD.L.slovo}</span>
+              </dd>
+            </div>
+            <div className="h2h__gol">
+              <dt>golovi</dt>
+              <dd>
+                {goalsFor}:{goalsAgainst}
+              </dd>
+            </div>
+          </dl>
+          {odigrane.length > 0 && (
+            <>
+              <h4 className="postava__h">Zadnji susreti</h4>
+              <ol className="susreti">
+                {odigrane.slice(0, 5).map((u) => (
+                  <MedusobniRed key={u.id} m={u} ourTeamId={ourTeamId} />
+                ))}
+              </ol>
+            </>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
 
 export function Najava({
   m,
   tablica,
+  h2h,
   ourTeamId,
 }: {
   m: Match;
   tablica: TeamRanking[];
+  h2h: HeadToHead | null;
   ourTeamId: number;
 }) {
-  const ms = m.kickoffAtUtcMs;
   const f = m.facility;
   const upute = f ? uputeDoIgralista(f) : null;
   const redovi = [m.homeTeam, m.awayTeam].map((t) => ({
@@ -443,46 +714,43 @@ export function Najava({
 
   return (
     <div className="uoci">
-      <div className="uoci__par">
-        <section className="uoci__kartica uoci__kartica--kada" aria-labelledby="uoci-kada">
-          <h3 className="uoci__lbl" id="uoci-kada">
-            Kada
-          </h3>
-          {ms != null ? (
-            <>
-              <p className="uoci__dan">{DANI[zagrebDate(ms).weekday]}</p>
-              <p className="uoci__veliko">{formatDatum(ms)}</p>
-              {imaSatnicu(ms) ? (
-                <p className="uoci__sat">{formatKickoff(ms)}</p>
-              ) : (
-                <p className="uoci__bez-sata">Satnica nije objavljena</p>
-              )}
-            </>
-          ) : (
-            <p className="uoci__veliko">Termin nije objavljen</p>
-          )}
-        </section>
-        <section className="uoci__kartica uoci__kartica--gdje" aria-labelledby="uoci-gdje">
+      <section className="uoci__gdje" aria-labelledby="uoci-gdje">
+        <div className="uoci__mjesto">
           <h3 className="uoci__lbl" id="uoci-gdje">
-            Gdje
+            Igralište
           </h3>
-          {f ? (
-            <>
-              <p className="uoci__veliko">{f.name}</p>
-              <p className="uoci__adresa">{adresaIgralista(f)}</p>
-              {upute && (
-                <a className="gumb gumb--zlato gumb--malo uoci__gumb" href={upute} target="_blank" rel="noopener">
-                  <Pribadaca />
-                  Upute do igrališta
-                  <span className="sr"> (otvara Google karte)</span>
-                </a>
-              )}
-            </>
-          ) : (
-            <p className="uoci__veliko">Igralište nije objavljeno</p>
+          <p className="uoci__veliko">
+            {f?.name ?? "Igralište nije objavljeno"}
+          </p>
+          {f && adresaIgralista(f) && (
+            <p className="uoci__adresa">{adresaIgralista(f)}</p>
           )}
-        </section>
-      </div>
+        </div>
+        <div className="uoci__akcije">
+          {m.kickoffAtUtcMs != null && m.id != null && (
+            <a
+              className="gumb gumb--zlato gumb--malo"
+              href={`${putanjaUtakmice(m)}/kalendar.ics`}
+              download
+            >
+              <Kalendar />
+              Dodaj u kalendar
+            </a>
+          )}
+          {upute && (
+            <a
+              className="gumb gumb--obrub gumb--malo"
+              href={upute}
+              target="_blank"
+              rel="noopener"
+            >
+              <Pribadaca />
+              Upute do igrališta
+              <span className="sr"> (otvara Google karte)</span>
+            </a>
+          )}
+        </div>
+      </section>
 
       {redovi.some((r) => r.red) && (
         <section className="uoci__forma" aria-labelledby="uoci-forma">
@@ -491,7 +759,10 @@ export function Najava({
           </h3>
           <ul className="usporedba">
             {redovi.map(({ team, red }) => (
-              <li key={team?.id ?? team?.name} className={`usporedba__red${team?.id === ourTeamId ? " mi" : ""}`}>
+              <li
+                key={team?.id ?? team?.name}
+                className={`usporedba__red${team?.id === ourTeamId ? " mi" : ""}`}
+              >
                 <span className="usporedba__klub">
                   <Crest team={team} ourTeamId={ourTeamId} size={36} />
                   {team ? shortTeamName(team.name) : "?"}
@@ -512,8 +783,11 @@ export function Najava({
               </li>
             ))}
           </ul>
+          <LegendaForme />
         </section>
       )}
+
+      {h2h && <Medusobno h2h={h2h} m={m} ourTeamId={ourTeamId} />}
 
       <p className="uoci__napomena">
         <span className="uoci__lbl">Postave</span>
@@ -523,9 +797,15 @@ export function Najava({
   );
 }
 
-/* ---------------- Zapisnik (Pregled) ---------------- */
+/* ---------------- Zapisnik (desni stupac; na mobitelu kraj Tijeka) ---------------- */
 
-function Red({ naziv, children }: { naziv: string; children: React.ReactNode }) {
+function Red({
+  naziv,
+  children,
+}: {
+  naziv: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="zapisnik__red">
       <dt>{naziv}</dt>
@@ -535,8 +815,9 @@ function Red({ naziv, children }: { naziv: string; children: React.ReactNode }) 
 }
 
 /**
- * Završni činjenični blok kao kod St. Paulija: svaki red je jedna vrsta
- * podatka, a red bez podatka se ne prikazuje.
+ * Činjenični blok kao kod St. Paulija: svaki red je jedna vrsta podatka, a
+ * red bez podatka se ne prikazuje. Golovi i kartoni idu u retku, kao u
+ * zapisniku, jer ih tijek već pokazuje po minutama.
  */
 export function Zapisnik({
   m,
@@ -549,86 +830,137 @@ export function Zapisnik({
   suci: MatchOfficial[];
   novost: News | null;
 }) {
-  const { home, away } = m.score;
   const stavke = stavkeTijeka(dogadaji, m);
   const golovi = stavke.flatMap((s) =>
-    s.vrsta === "dogadaj" && stranaGola(s.dogadaj) ? [{ d: s.dogadaj, rezultat: s.rezultat }] : [],
+    s.vrsta === "dogadaj" && stranaGola(s.dogadaj)
+      ? [{ d: s.dogadaj, rezultat: s.rezultat }]
+      : [],
   );
-  const kartoni = (kind: "yellow" | "red") => prikazaniDogadaji(dogadaji).filter((d) => d.kind === kind);
-  const klub = (d: MatchEvent) => {
-    const t = d.side === "home" ? m.homeTeam : d.side === "away" ? m.awayTeam : null;
-
-    return t ? shortTeamName(t.name) : null;
-  };
-  const popisKartona = (lista: MatchEvent[]) =>
-    lista.map((d) => `${imeIgraca(d.player) || d.teamOfficial?.name || ""} (${[klub(d), minuta(d)].filter(Boolean).join(", ")})`).join(", ");
+  const kartoni = (kind: "yellow" | "red") =>
+    prikazaniDogadaji(dogadaji).filter((d) => d.kind === kind);
+  const prezime = (d: MatchEvent) =>
+    d.player?.shortName?.trim() ||
+    imeIgraca(d.player) ||
+    d.teamOfficial?.name ||
+    "";
+  const popis = (lista: MatchEvent[]) =>
+    lista
+      .map((d) => `${prezime(d)} (${minuta(d).replace("'", ".")})`)
+      .join(", ");
   const zuti = kartoni("yellow");
   const crveni = kartoni("red");
   const ms = m.kickoffAtUtcMs;
+  const f = m.facility;
+  const upute = f ? uputeDoIgralista(f) : null;
+  const prije = !isFinished(m) && !isLive(m);
 
   return (
-    <div className="zapisnik">
+    <section className="zapisnik" aria-labelledby="zapisnik-naslov">
+      <h2 className="zapisnik__naslov" id="zapisnik-naslov">
+        Zapisnik
+      </h2>
       <dl className="zapisnik__popis">
-        {home.current != null && away.current != null && (
-          <Red naziv="Rezultat">
-            <span className="zapisnik__rez">
-              {home.current}:{away.current}
-            </span>
-            {home.half != null && away.half != null && <span className="zapisnik__pol"> ({home.half}:{away.half})</span>}
-            {home.extra != null && away.extra != null && <span>, nakon produžetaka {home.extra}:{away.extra}</span>}
-            {home.penalties != null && away.penalties != null && (
-              <span>, jedanaesterci {home.penalties}:{away.penalties}</span>
-            )}
-          </Red>
-        )}
         {golovi.length > 0 && (
           <Red naziv="Golovi">
-            <ol className="zapisnik__golovi">
-              {golovi.map(({ d, rezultat }, i) => (
-                <li key={d.id ?? i}>
-                  {rezultat && <b>{rez(rezultat)}</b>} {imeIgraca(d.player) || "Nepoznat strijelac"}
-                  {d.kind === "own-goal" ? " (autogol)" : d.type.code?.startsWith("PENALTY") ? " (11 m)" : ""}{" "}
-                  <span className="zapisnik__min">{minuta(d)}</span>
-                </li>
-              ))}
-            </ol>
+            {golovi.map(({ d, rezultat }, i) => (
+              <span key={d.id ?? i} className="zapisnik__gol">
+                {rezultat && <b>{rez(rezultat)}</b>} {prezime(d)} (
+                {minuta(d).replace("'", ".")})
+                {d.kind === "own-goal"
+                  ? ", autogol"
+                  : d.type.code?.startsWith("PENALTY")
+                    ? ", 11 m"
+                    : ""}
+                {i < golovi.length - 1 ? ", " : ""}
+              </span>
+            ))}
           </Red>
         )}
-        {zuti.length > 0 && <Red naziv="Žuti kartoni">{popisKartona(zuti)}</Red>}
-        {crveni.length > 0 && <Red naziv="Crveni kartoni">{popisKartona(crveni)}</Red>}
+        {zuti.length > 0 && <Red naziv="Žuti kartoni">{popis(zuti)}</Red>}
+        {crveni.length > 0 && <Red naziv="Crveni kartoni">{popis(crveni)}</Red>}
         {suci.length > 0 && (
           <Red naziv="Suci">
             <ul className="zapisnik__suci">
               {suci.map((s, i) => (
                 <li key={`${s.personId ?? s.name}-${i}`}>
-                  {s.name}
-                  {s.role && <span className="zapisnik__uloga"> {s.role}</span>}
+                  <span>{s.name}</span>
+                  {s.role && <span className="zapisnik__uloga">{s.role}</span>}
                 </li>
               ))}
             </ul>
           </Red>
         )}
         {m.attendance != null && m.attendance > 0 && (
-          <Red naziv="Gledatelji">{m.attendance.toLocaleString("hr")}</Red>
+          <Red naziv="Gledatelji">
+            <span className="zapisnik__broj">
+              {m.attendance.toLocaleString("hr")}
+            </span>
+          </Red>
         )}
-        {m.facility && <Red naziv="Igralište">{[m.facility.name, m.facility.place].filter(Boolean).join(", ")}</Red>}
+        {f && !prije && (
+          <Red naziv="Igralište">
+            {[f.name, f.place].filter(Boolean).join(", ")}
+            {upute && (
+              <a
+                className="zapisnik__veza"
+                href={upute}
+                target="_blank"
+                rel="noopener"
+              >
+                <Pribadaca />
+                Upute
+                <span className="sr"> do igrališta (otvara Google karte)</span>
+              </a>
+            )}
+          </Red>
+        )}
         {m.competition && (
-          <Red naziv="Natjecanje">{[m.competition.name.trim(), formatRound(m.round)].filter(Boolean).join(", ")}</Red>
+          <Red naziv="Natjecanje">
+            {[m.competition.name.trim(), formatRound(m.round)]
+              .filter(Boolean)
+              .join(", ")}
+          </Red>
         )}
         {ms != null && (
-          <Red naziv="Datum">
+          <Red naziv="Početak">
             {formatDatum(ms)}
             {imaSatnicu(ms) ? `, ${formatKickoff(ms)}` : ""}
           </Red>
         )}
       </dl>
       {novost && (
-        <Link className="zapisnik__novost" href={`/novosti/${novost.slug}`} prefetch={false}>
+        <Link
+          className="zapisnik__novost"
+          href={`/novosti/${novost.slug}`}
+          prefetch={false}
+        >
           <span className="uoci__lbl">Novost</span>
           {novost.title}
           <span aria-hidden> →</span>
         </Link>
       )}
-    </div>
+    </section>
+  );
+}
+
+function Kalendar() {
+  return (
+    <svg className="ikona" viewBox="0 0 20 20" aria-hidden focusable="false">
+      <rect
+        x="2.5"
+        y="4"
+        width="15"
+        height="13.5"
+        rx="1.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+      <path
+        d="M2.5 8.5h15M6.5 2v4M13.5 2v4"
+        stroke="currentColor"
+        strokeWidth="1.6"
+      />
+    </svg>
   );
 }

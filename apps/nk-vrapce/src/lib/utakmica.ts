@@ -1,7 +1,7 @@
 import { slugify } from "@/lib/helpers/slug";
 import { getCometImageUrl } from "@/lib/hns/imageUrl";
 import { calledOffLabel, isCalledOff, isFinished, isLive, liveMinute } from "@/lib/hns/matchStatus";
-import type { Match, MatchEvent, MatchSide } from "@/types/hns";
+import type { Facility, Match, MatchEvent, MatchSide } from "@/types/hns";
 import type { BreadcrumbListJsonLd, PostalAddressJsonLd, SportsEventJsonLd, SportsTeamJsonLd } from "@/types/jsonld";
 import { competitionLabel, formatDatum, shortTeamName, zagrebDayKey } from "./format";
 
@@ -63,10 +63,7 @@ function kategorija(match: Match): string | null {
  * Prethodna i sljedeća utakmica iste kategorije (liga i kup zajedno) po
  * početku. Utakmice bez stranice (HNS je uskraćuje) se preskaču.
  */
-export function susjedneUtakmice(
-  sezona: Match[],
-  match: Match,
-): { prethodna: Match | null; sljedeca: Match | null } {
+export function susjedneUtakmice(sezona: Match[], match: Match): { prethodna: Match | null; sljedeca: Match | null } {
   const nasa = kategorija(match);
   const niz = sezona
     .filter((m) => m.allowDetail !== false && m.kickoffAtUtcMs != null && kategorija(m) === nasa)
@@ -98,8 +95,14 @@ export function sportsEventJsonLd(
   if (match.kickoffAtUtcMs == null) return null;
 
   const base = baseUrl.replace(/\/+$/, "");
-  const domacin: SportsTeamJsonLd = { "@type": "SportsTeam", name: match.homeTeam?.name ?? "Domaćin" };
-  const gost: SportsTeamJsonLd = { "@type": "SportsTeam", name: match.awayTeam?.name ?? "Gost" };
+  const domacin: SportsTeamJsonLd = {
+    "@type": "SportsTeam",
+    name: match.homeTeam?.name ?? "Domaćin",
+  };
+  const gost: SportsTeamJsonLd = {
+    "@type": "SportsTeam",
+    name: match.awayTeam?.name ?? "Gost",
+  };
   const natjecanje = match.competition?.name.trim() || null;
   const status = match.liveStatus === "CANCELED" || match.liveStatus === "POSTPONED" ? match.liveStatus : null;
 
@@ -127,7 +130,10 @@ export function sportsEventJsonLd(
   const igraliste = match.facility;
 
   if (igraliste?.name) {
-    const address: PostalAddressJsonLd = { "@type": "PostalAddress", addressCountry: "HR" };
+    const address: PostalAddressJsonLd = {
+      "@type": "PostalAddress",
+      addressCountry: "HR",
+    };
 
     if (igraliste.address) address.streetAddress = igraliste.address;
     if (igraliste.place) address.addressLocality = igraliste.place;
@@ -154,8 +160,18 @@ export function breadcrumbJsonLd(match: Match, baseUrl: string): BreadcrumbListJ
     "@type": "BreadcrumbList",
     itemListElement: [
       { "@type": "ListItem", position: 1, name: "Početna", item: `${base}/` },
-      { "@type": "ListItem", position: 2, name: "Utakmice", item: `${base}/utakmice` },
-      { "@type": "ListItem", position: 3, name: nazivUtakmice(match), item: `${base}${putanjaUtakmice(match)}` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Utakmice",
+        item: `${base}/utakmice`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: nazivUtakmice(match),
+        item: `${base}${putanjaUtakmice(match)}`,
+      },
     ],
   };
 }
@@ -187,47 +203,34 @@ export function tijekPoFazama(dogadaji: MatchEvent[]): FazaTijeka[] {
   return faze;
 }
 
-export type TabUtakmice = "najava" | "tijek" | "postave" | "tablica" | "pregled";
-
-const ZADANI_TAB: Record<StanjeUtakmice, TabUtakmice> = {
-  najava: "najava",
-  otkazana: "najava",
-  uzivo: "tijek",
-  pregled: "pregled",
-};
+export type TabUtakmice = "najava" | "tijek" | "postave" | "tablica";
 
 export interface TaboviUtakmice {
   /** Redom kojim se prikazuju; tab postoji samo kad ima podataka. */
   tabovi: TabUtakmice[];
+  /** Prvi tab: Najava prije utakmice, Tijek od početka. */
   zadani: TabUtakmice;
   /** S jednim tabom nema trake s tabovima. */
   traka: boolean;
 }
 
 /**
- * Tabovi stranice utakmice. Tijek uživo postoji i prije prvog događaja ako
- * HNS za tu utakmicu prati događaje, jer stižu tijekom utakmice.
+ * Tabovi stranice utakmice. Od početka utakmice Tijek uvijek postoji, jer
+ * završava zapisnikom (rezultat, suci, gledatelji), pa i utakmica bez
+ * događaja ima što pokazati. Postave i tablica postoje samo s podacima.
  */
 export function taboviUtakmice(p: {
   stanje: StanjeUtakmice;
-  imaDogadaje: boolean;
-  pratiDogadaje: boolean;
   imaPostave: boolean;
   imaTablicu: boolean;
 }): TaboviUtakmice {
   const prije = p.stanje === "najava" || p.stanje === "otkazana";
-  const tabovi = (
-    [
-      ["najava", prije],
-      ["tijek", p.imaDogadaje || (p.stanje === "uzivo" && p.pratiDogadaje)],
-      ["postave", p.imaPostave],
-      ["tablica", p.imaTablicu],
-      ["pregled", !prije],
-    ] as const
-  ).flatMap(([tab, ima]) => (ima ? [tab] : []));
-  const zeljeni = ZADANI_TAB[p.stanje];
+  const tabovi: TabUtakmice[] = [prije ? "najava" : "tijek"];
 
-  return { tabovi, zadani: tabovi.includes(zeljeni) ? zeljeni : tabovi[0], traka: tabovi.length > 1 };
+  if (p.imaPostave) tabovi.push("postave");
+  if (p.imaTablicu) tabovi.push("tablica");
+
+  return { tabovi, zadani: tabovi[0], traka: tabovi.length > 1 };
 }
 
 /** Rezultat u nekom trenutku, `[domaćin, gost]`. */
@@ -283,22 +286,38 @@ export function stavkeTijeka(dogadaji: MatchEvent[], match: Match): StavkaTijeka
 
     // Bez događaja u prvom poluvremenu tijek ipak počinje poluvremenom.
     if (i === 0 && kod === "SECOND_HALF") {
-      stavke.push({ vrsta: "granica", naziv: "Poluvrijeme", rezultat: poluvrijeme ?? (tocno ? trenutni : null) });
+      stavke.push({
+        vrsta: "granica",
+        naziv: "Poluvrijeme",
+        rezultat: poluvrijeme ?? (tocno ? trenutni : null),
+      });
     }
 
     for (const d of faza.dogadaji) {
       const strana = stranaGola(d);
 
       if (strana) trenutni = strana === "home" ? [trenutni[0] + 1, trenutni[1]] : [trenutni[0], trenutni[1] + 1];
-      stavke.push({ vrsta: "dogadaj", dogadaj: d, rezultat: strana && tocno ? trenutni : null });
+      stavke.push({
+        vrsta: "dogadaj",
+        dogadaj: d,
+        rezultat: strana && tocno ? trenutni : null,
+      });
     }
 
     const sljedeca = faze[i + 1];
 
     if (sljedeca && kod === "FIRST_HALF") {
-      stavke.push({ vrsta: "granica", naziv: "Poluvrijeme", rezultat: poluvrijeme ?? (tocno ? trenutni : null) });
+      stavke.push({
+        vrsta: "granica",
+        naziv: "Poluvrijeme",
+        rezultat: poluvrijeme ?? (tocno ? trenutni : null),
+      });
     } else if (sljedeca && faza.faza) {
-      stavke.push({ vrsta: "granica", naziv: `Kraj: ${faza.faza}`, rezultat: tocno ? trenutni : null });
+      stavke.push({
+        vrsta: "granica",
+        naziv: `Kraj: ${faza.faza}`,
+        rezultat: tocno ? trenutni : null,
+      });
     }
   });
 
@@ -322,4 +341,14 @@ export function natpisStanja(match: Match): string {
   }
 
   return stanje === "pregled" ? "Kraj" : "Najava";
+}
+
+/** HNS adresa i mjesto ponavljaju dijelove (", Zagreb, Hrvatska" + "Zagreb"): svaki dio jednom. */
+export function adresaIgralista(f: Facility): string {
+  const dijelovi = [f.address, f.place]
+    .flatMap((s) => (s ?? "").split(","))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  return [...new Map(dijelovi.map((d) => [d.toLocaleLowerCase("hr"), d])).values()].join(", ");
 }

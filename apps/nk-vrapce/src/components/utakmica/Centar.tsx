@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { TabUtakmice } from "@/lib/utakmica";
 
@@ -9,7 +15,6 @@ const NAZIV_TABA: Record<TabUtakmice, string> = {
   tijek: "Tijek",
   postave: "Postave",
   tablica: "Tablica",
-  pregled: "Pregled",
 };
 
 /** Varijanta se čita iz adrese jednom; ne mijenja se bez nove stranice. */
@@ -42,7 +47,10 @@ export default function Centar({
   const [sazeto, setSazeto] = useState(false);
   const varijanta = useSyncExternalStore(
     bezPretplate,
-    () => (new URLSearchParams(window.location.search).get("varijanta") === "a" ? "a" : "b"),
+    () =>
+      new URLSearchParams(window.location.search).get("varijanta") === "a"
+        ? "a"
+        : "b",
     () => "b",
   );
   const trakaRef = useRef<HTMLDivElement>(null);
@@ -68,7 +76,8 @@ export default function Centar({
     if (!semafor) return;
 
     const promatrac = new IntersectionObserver(
-      ([u]) => setSazeto(!u.isIntersecting && u.boundingClientRect.top < visina),
+      ([u]) =>
+        setSazeto(!u.isIntersecting && u.boundingClientRect.top < visina),
       { rootMargin: `-${visina}px 0px 0px 0px` },
     );
 
@@ -106,17 +115,19 @@ export default function Centar({
         </div>
         {traka && (
           <div className="traka__tabovi">
-            <TabsList className="tabovi omot" aria-label="Dijelovi utakmice">
-              {tabovi.map((t) => (
-                <TabsTrigger key={t} value={t} className="tabovi__tab">
-                  {NAZIV_TABA[t]}
-                </TabsTrigger>
-              ))}
-            </TabsList>
+            <div className="omot mreza">
+              <TabsList className="tabovi" aria-label="Dijelovi utakmice">
+                {tabovi.map((t) => (
+                  <TabsTrigger key={t} value={t} className="tabovi__tab">
+                    {NAZIV_TABA[t]}
+                  </TabsTrigger>
+                ))}
+              </TabsList>
+            </div>
           </div>
         )}
       </div>
-      <div className="omot centar__tijelo" ref={tijeloRef}>
+      <div className="omot mreza centar__tijelo" ref={tijeloRef}>
         <div className="centar__paneli">{children}</div>
         {strana}
       </div>
