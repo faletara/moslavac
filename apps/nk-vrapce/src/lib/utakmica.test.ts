@@ -16,8 +16,12 @@ import {
   stanjeUtakmice,
   stavkeTijeka,
   susjedneUtakmice,
+  spojiTabove,
+  stavkeTijekaZaPrikaz,
+  tabNakonOsvjezenja,
   taboviUtakmice,
   tijekPoFazama,
+  uzivoUtakmica,
 } from "./utakmica";
 
 function utakmica(polja: Partial<Match> = {}): Match {
@@ -443,5 +447,95 @@ describe("redoviFormacije (HNS postave 114648690)", () => {
         players: postave.home!.players.map((p) => (p.formationPositionId === 8 ? { ...p, formationPositionId: null } : p)),
       }),
     ).toBeNull();
+  });
+});
+
+describe("uzivoUtakmica", () => {
+  it("rezultat, status i minuta dolaze iz LiveMatcha, ostalo ostaje sa servera", () => {
+    const m = utakmica({ liveStatus: null, score: { home: { current: null }, away: { current: null } } as Match["score"] });
+    const sad = uzivoUtakmica(m, {
+      matchId: 114648775,
+      score: { home: { current: 1, half: 1 }, away: { current: 0, half: 0 } } as Match["score"],
+      liveStatus: "RUNNING",
+      minute: 52,
+      currentMinute: "52'",
+      events: [],
+      lineups: null,
+    });
+
+    expect(stanjeUtakmice(sad)).toBe("uzivo");
+    expect(natpisStanja(sad)).toBe("Uživo 52'");
+    expect(sad.score.home.current).toBe(1);
+    expect(sad.homeTeam?.name).toBe("NK Vrapče");
+    expect(sad.competition?.name).toBe("Treća NL Centar 26/27");
+  });
+});
+
+describe("stavkeTijekaZaPrikaz", () => {
+  const PRVO = { id: 1, name: "1. poluvrijeme", code: "FIRST_HALF" };
+  const DRUGO = { id: 2, name: "2. poluvrijeme", code: "SECOND_HALF" };
+  const gol = (id: number, minute: number, phase: MatchEvent["phase"], side: MatchEvent["side"]) =>
+    ({
+      id,
+      minute,
+      phase,
+      kind: "goal",
+      side,
+      orderNumber: id,
+      type: { id: null, name: "Pogodak", code: "GOAL" },
+      player: { name: `Igrač ${id}` },
+    }) as MatchEvent;
+  const dogadaji = [gol(1, 12, PRVO, "home"), gol(2, 60, DRUGO, "away")];
+  const sazetak = (stavke: ReturnType<typeof stavkeTijekaZaPrikaz>) =>
+    stavke.map((s) => (s.vrsta === "granica" ? s.naziv : `${s.dogadaj.minute}'`));
+
+  it("uživo je najnoviji događaj na vrhu, a poluvrijeme ostaje između svojih golova", () => {
+    const m = utakmica({
+      liveStatus: "RUNNING",
+      score: { home: { current: 1, half: 1 }, away: { current: 1, half: 0 } } as Match["score"],
+    });
+
+    expect(sazetak(stavkeTijekaZaPrikaz(dogadaji, m))).toEqual(["60'", "Poluvrijeme", "12'"]);
+  });
+
+  it("odigrana utakmica čita se kronološki, s krajem na dnu", () => {
+    const m = utakmica({
+      score: { home: { current: 1, half: 1 }, away: { current: 1, half: 0 } } as Match["score"],
+    });
+
+    expect(sazetak(stavkeTijekaZaPrikaz(dogadaji, m))).toEqual(["12'", "Poluvrijeme", "60'", "Kraj"]);
+  });
+});
+
+describe("spojiTabove", () => {
+  it("utakmica počne dok je stranica otvorena: Tijek se doda, Najava ostaje", () => {
+    const prije = taboviUtakmice({ stanje: "najava", imaPostave: false, imaTablicu: true });
+    const sad = taboviUtakmice({ stanje: "uzivo", imaPostave: true, imaTablicu: true });
+
+    expect(spojiTabove(prije, sad)).toEqual({
+      tabovi: ["najava", "tijek", "postave", "tablica"],
+      zadani: "tijek",
+      traka: true,
+    });
+  });
+
+  it("bez promjene ostaje isto", () => {
+    const t = taboviUtakmice({ stanje: "uzivo", imaPostave: false, imaTablicu: false });
+
+    expect(spojiTabove(t, t)).toEqual(t);
+  });
+});
+
+describe("tabNakonOsvjezenja", () => {
+  it("prvi odgovor nakon učitavanja prebaci na novi zadani tab (HTML iz keša prethodi početku)", () => {
+    expect(tabNakonOsvjezenja({ tab: "najava", zadani: "tijek", izabran: false, prviOdgovor: true })).toBe("tijek");
+  });
+
+  it("tab koji je navijač izabrao ostaje", () => {
+    expect(tabNakonOsvjezenja({ tab: "najava", zadani: "tijek", izabran: true, prviOdgovor: true })).toBe("najava");
+  });
+
+  it("kasniji prijelaz stanja ne mijenja tab", () => {
+    expect(tabNakonOsvjezenja({ tab: "najava", zadani: "tijek", izabran: false, prviOdgovor: false })).toBe("najava");
   });
 });
