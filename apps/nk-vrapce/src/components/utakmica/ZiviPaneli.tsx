@@ -1,10 +1,10 @@
 "use client";
 
+import { TabsPanel } from "@/components/sdk/tabs";
 import { useState } from "react";
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
 import ImeIgraca from "@/components/igrac/ImeIgraca";
-import { TabsContent } from "@/components/ui/tabs";
 import {
   formatDatum,
   formatKickoff,
@@ -43,7 +43,8 @@ const NASLOV: Record<TabUtakmice, string> = {
 };
 
 /**
- * Panel taba: uvijek u HTML-u, neaktivni se skrivaju CSS-om. Unutar `Uzivo`
+ * Panel taba: uvijek u HTML-u (`keepMounted`), neaktivni s atributom `hidden`.
+ * Bez trake tabova panel imenuje njegov naslov. Unutar `Uzivo`
  * panel postoji samo dok postoji i njegov tab, pa se Tijek i Postave pojave
  * kad ih ruta uživo donese.
  */
@@ -62,17 +63,17 @@ export function Panel({
   if (uzivo && !uzivo.tabovi.tabovi.includes(tab)) return null;
 
   return (
-    <TabsContent
+    <TabsPanel
       value={tab}
-      forceMount
+      keepMounted
       className={`panel panel--${tab}`}
-      aria-labelledby={traka ? undefined : `${tab}-naslov`}
+      {...(traka ? {} : { "aria-labelledby": `${tab}-naslov` })}
     >
       <h2 className="panel__naslov" id={`${tab}-naslov`}>
         {NASLOV[tab]}
       </h2>
       {children}
-    </TabsContent>
+    </TabsPanel>
   );
 }
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import { pozuriSdk } from "@/components/sdk/lijeno";
+import { Tabs, TabsList, TabsTab } from "@/components/sdk/tabs";
 
 type Tab = "vijest" | "galerija";
 
@@ -12,7 +13,7 @@ const NAZIV: Record<Tab, string> = { vijest: "Vijest", galerija: "Galerija" };
 /**
  * Sticky traka VIJEST · GALERIJA ispod heroja članka, u jeziku tabova
  * utakmice. Postoji samo kad članak ima galeriju; paneli dolaze sa servera
- * i svi su u HTML-u (`forceMount`), CSS skriva neaktivni. Aktivni tab je u
+ * i svi su u HTML-u (`keepMounted`), neaktivni s atributom `hidden`. Aktivni tab je u
  * hashu, pa i link `#galerija` iz teksta otvara galeriju.
  */
 export default function TaboviClanka({ children }: { children: React.ReactNode }) {
@@ -35,7 +36,9 @@ export default function TaboviClanka({ children }: { children: React.ReactNode }
       const novi = TABOVI.find((t) => t === h);
 
       if (!novi) return;
-      setTab(novi);
+      // Tranzicija: tabovi se možda još hidriraju (vidi `components/sdk/lijeno.tsx`).
+      pozuriSdk();
+      startTransition(() => setTab(novi));
       naVrh();
     };
 
@@ -46,9 +49,7 @@ export default function TaboviClanka({ children }: { children: React.ReactNode }
   }, [naVrh]);
 
   const promijeni = useCallback(
-    (novi: string) => {
-      const t = TABOVI.find((x) => x === novi);
-
+    (t: Tab | null) => {
       if (!t) return;
       setTab(t);
       window.history.replaceState(null, "", t === "vijest" ? window.location.pathname : `#${t}`);
@@ -64,9 +65,9 @@ export default function TaboviClanka({ children }: { children: React.ReactNode }
           <div className="omot">
             <TabsList className="tabovi clanak__tabovi" aria-label="Dijelovi članka">
               {TABOVI.map((t) => (
-                <TabsTrigger key={t} value={t} className="tabovi__tab">
+                <TabsTab key={t} value={t} className="tabovi__tab">
                   {NAZIV[t]}
-                </TabsTrigger>
+                </TabsTab>
               ))}
             </TabsList>
           </div>

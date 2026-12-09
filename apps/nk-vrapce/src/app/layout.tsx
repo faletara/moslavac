@@ -4,6 +4,7 @@ import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import Pokret from "@/components/pokret/Pokret";
 import Uvod from "@/components/pokret/Uvod";
+import PredUcitaj from "@/components/sdk/PredUcitaj";
 import { getNavSekcije } from "@/lib/home";
 import ClubRootShell from "@/lib/app-shell/shell/ClubRootShell";
 import { clubMetadataRoute } from "@/lib/app-shell/shell/clubRoutes";
@@ -85,6 +86,7 @@ export default async function RootLayout({
       <main id="sadrzaj">{children}</main>
       <Footer sekcije={sekcije} />
       <Pokret />
+      <PredUcitaj />
     </ClubRootShell>
   );
 }

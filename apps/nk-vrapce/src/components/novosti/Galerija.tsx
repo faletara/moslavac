@@ -1,21 +1,28 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
-import { useCallback, useState } from "react";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useCallback, useRef, useState } from "react";
+
+const ucitajSvjetlo = () => import("./Svjetlo");
+
+const Svjetlo = dynamic(ucitajSvjetlo, { ssr: false });
 
 /**
  * Galerija članka: mreža kvadratnih sličica, a klik otvara fotografiju
- * cijelu u dijalogu (shadcn) s prethodnom i sljedećom, i strelicama na
- * tipkovnici.
+ * cijelu u svjetlu (UI SDK Dialog) s prethodnom i sljedećom, i strelicama na
+ * tipkovnici. Svjetlo se učita tek kad navijač krene prema sličici, pa ne
+ * opterećuje prvo učitavanje članka.
  */
 export default function Galerija({ slike, naslov }: { slike: string[]; naslov: string }) {
-  const [otvorena, setOtvorena] = useState<number | null>(null);
+  const [indeks, setIndeks] = useState(0);
+  const [otvoreno, setOtvoreno] = useState(false);
+  const [pokrenuto, setPokrenuto] = useState(false);
+  const slicica = useRef<HTMLButtonElement | null>(null);
   const ukupno = slike.length;
 
   const pomak = useCallback(
-    (koliko: number) => setOtvorena((i) => (i == null ? i : (i + koliko + ukupno) % ukupno)),
+    (koliko: number) => setIndeks((i) => (i + koliko + ukupno) % ukupno),
     [ukupno],
   );
 
@@ -28,7 +35,14 @@ export default function Galerija({ slike, naslov }: { slike: string[]; naslov: s
               type="button"
               className="galerija__gumb"
               aria-label={`Otvori fotografiju ${i + 1} od ${ukupno}`}
-              onClick={() => setOtvorena(i)}
+              onPointerEnter={ucitajSvjetlo}
+              onFocus={ucitajSvjetlo}
+              onClick={(e) => {
+                slicica.current = e.currentTarget;
+                setIndeks(i);
+                setOtvoreno(true);
+                setPokrenuto(true);
+              }}
             >
               <Image src={src} alt="" fill sizes="(min-width: 1024px) 25vw, 50vw" />
             </button>
@@ -36,57 +50,17 @@ export default function Galerija({ slike, naslov }: { slike: string[]; naslov: s
         ))}
       </ul>
 
-      <Dialog open={otvorena != null} onOpenChange={(o) => !o && setOtvorena(null)}>
-        <DialogContent
-          showCloseButton={false}
-          className="svjetlo"
-          onKeyDown={(e) => {
-            if (e.key === "ArrowLeft") pomak(-1);
-
-            if (e.key === "ArrowRight") pomak(1);
-          }}
-        >
-          <DialogTitle className="sr">{naslov}</DialogTitle>
-          <DialogDescription className="svjetlo__brojac mono">
-            Fotografija {(otvorena ?? 0) + 1} od {ukupno}
-          </DialogDescription>
-          {otvorena != null && (
-            <div className="svjetlo__okvir">
-              <Image
-                key={slike[otvorena]}
-                src={slike[otvorena]}
-                alt={`${naslov}, fotografija ${otvorena + 1}`}
-                fill
-                sizes="100vw"
-                className="svjetlo__slika"
-              />
-            </div>
-          )}
-          {ukupno > 1 && (
-            <>
-              <button
-                type="button"
-                className="svjetlo__gumb svjetlo__gumb--prethodna"
-                aria-label="Prethodna fotografija"
-                onClick={() => pomak(-1)}
-              >
-                <ChevronLeft aria-hidden />
-              </button>
-              <button
-                type="button"
-                className="svjetlo__gumb svjetlo__gumb--sljedeca"
-                aria-label="Sljedeća fotografija"
-                onClick={() => pomak(1)}
-              >
-                <ChevronRight aria-hidden />
-              </button>
-            </>
-          )}
-          <DialogClose className="svjetlo__gumb svjetlo__zatvori" aria-label="Zatvori">
-            <X aria-hidden />
-          </DialogClose>
-        </DialogContent>
-      </Dialog>
+      {pokrenuto && (
+        <Svjetlo
+          slike={slike}
+          naslov={naslov}
+          indeks={indeks}
+          otvoreno={otvoreno}
+          zatvori={() => setOtvoreno(false)}
+          pomak={pomak}
+          slicica={() => slicica.current}
+        />
+      )}
     </>
   );
 }

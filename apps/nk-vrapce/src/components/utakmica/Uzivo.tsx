@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext, useDeferredValue, useMemo } from "react";
 import { useLiveMatch } from "@/components/ui/use-live-match";
 import {
   spojiTabove,
@@ -48,7 +48,9 @@ export default function Uzivo({
   tabovi: TaboviUtakmice;
   children: React.ReactNode;
 }) {
-  const live = useLiveMatch(pocetno, sServera.kickoffAtUtcMs);
+  // Odgođeno: novi odgovor ne smije stići u tabove dok se još hidriraju
+  // (vidi `components/sdk/lijeno.tsx`).
+  const live = useDeferredValue(useLiveMatch(pocetno, sServera.kickoffAtUtcMs));
 
   const vrijednost = useMemo((): UtakmicaUzivo => {
     const m = uzivoUtakmica(sServera, live);

@@ -1,13 +1,15 @@
 "use client";
 
 import {
+  startTransition,
   useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
 } from "react";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { pozuriSdk } from "@/components/sdk/lijeno";
+import { Tabs, TabsList, TabsTab } from "@/components/sdk/tabs";
 import { tabNakonOsvjezenja, type TabUtakmice } from "@/lib/utakmica";
 import { useUzivo } from "./Uzivo";
 
@@ -20,9 +22,9 @@ const NAZIV_TABA: Record<TabUtakmice, string> = {
 
 /**
  * Match centre ispod heroja: sticky traka (sažeti rezultat i tabovi) i
- * paneli. Paneli dolaze sa servera i svi su u HTML-u (`forceMount`); CSS
- * skriva neaktivne. Aktivni tab je u hashu. Kad semafor heroja izađe ispod
- * trake, traka pokaže grbove i rezultat.
+ * paneli (UI SDK Tabs). Paneli dolaze sa servera i svi su u HTML-u
+ * (`keepMounted`), neaktivni s atributom `hidden`. Aktivni tab je u hashu.
+ * Kad semafor heroja izađe ispod trake, traka pokaže grbove i rezultat.
  *
  * Unutar `Uzivo` tabovi prate rutu uživo: novi tab se pojavi, a zadani tab
  * novog stanja otvori se samo na prvi odgovor nakon učitavanja, dok navijač
@@ -74,9 +76,13 @@ export default function Centar({
     const izHasha = () => {
       const h = window.location.hash.slice(1) as TabUtakmice;
 
+      // Tranzicija: tabovi se možda još hidriraju (vidi `components/sdk/lijeno.tsx`).
       if (tabovi.includes(h)) {
-        setTab(h);
-        setIzabran(true);
+        pozuriSdk();
+        startTransition(() => {
+          setTab(h);
+          setIzabran(true);
+        });
       }
     };
 
@@ -94,7 +100,9 @@ export default function Centar({
 
     const promatrac = new IntersectionObserver(
       ([u]) =>
-        setSazeto(!u.isIntersecting && u.boundingClientRect.top < visina),
+        startTransition(() =>
+          setSazeto(!u.isIntersecting && u.boundingClientRect.top < visina),
+        ),
       { rootMargin: `-${visina}px 0px 0px 0px` },
     );
 
@@ -130,10 +138,11 @@ export default function Centar({
   }, []);
 
   const promijeni = useCallback(
-    (novi: string) => {
+    (novi: TabUtakmice | null) => {
+      if (!novi) return;
       pozicije.current.set(tab, window.scrollY);
-      povratak.current = pozicije.current.get(novi as TabUtakmice) ?? null;
-      setTab(novi as TabUtakmice);
+      povratak.current = pozicije.current.get(novi) ?? null;
+      setTab(novi);
       setIzabran(true);
       window.history.replaceState(null, "", `#${novi}`);
     },
@@ -179,9 +188,9 @@ export default function Centar({
             <div className="omot mreza">
               <TabsList className="tabovi" aria-label="Dijelovi utakmice">
                 {tabovi.map((t) => (
-                  <TabsTrigger key={t} value={t} className="tabovi__tab">
+                  <TabsTab key={t} value={t} className="tabovi__tab">
                     {NAZIV_TABA[t]}
-                  </TabsTrigger>
+                  </TabsTab>
                 ))}
               </TabsList>
             </div>

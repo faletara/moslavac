@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { TabsContent } from "@/components/ui/tabs";
+import { TabsPanel } from "@/components/sdk/tabs";
 import { Semafor, VrhDvoboja } from "@/components/utakmica/Heroj";
 import { formatDatum, naslovVijesti } from "@/lib/format";
 import { pluralForm } from "@/lib/helpers/plural";
@@ -110,13 +110,13 @@ export default function Clanak({ n, podaci, logo }: { n: News; podaci: PodaciCla
       {imaGaleriju ? (
         <TaboviClanka>
           <div className="omot clanak__tijelo">
-            <TabsContent value="vijest" forceMount className="panel">
+            <TabsPanel value="vijest" keepMounted className="panel">
               <Vijest n={n} podaci={podaci} />
-            </TabsContent>
-            <TabsContent value="galerija" forceMount className="panel">
+            </TabsPanel>
+            <TabsPanel value="galerija" keepMounted className="panel">
               <h2 className="sr">Galerija</h2>
               <Galerija slike={n.imagePaths} naslov={naslovVijesti(n.title)} />
-            </TabsContent>
+            </TabsPanel>
           </div>
         </TaboviClanka>
       ) : (

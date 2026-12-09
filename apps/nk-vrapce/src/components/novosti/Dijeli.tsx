@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Button } from "@/components/sdk/button";
 import { Check, Link2 } from "lucide-react";
+import { useState } from "react";
 import { FaFacebookF, FaWhatsapp } from "react-icons/fa6";
-import { Button } from "@/components/ui/button";
 
 /** Dijeljenje na kraju članka: WhatsApp, Facebook i kopiranje linka. */
 export default function Dijeli({ url, naslov }: { url: string; naslov: string }) {
@@ -27,25 +27,29 @@ export default function Dijeli({ url, naslov }: { url: string; naslov: string })
         Podijeli
       </h2>
       <div className="dijeli__gumbi">
-        <Button asChild variant="ghost" className="dijeli__gumb">
-          <a href={`https://wa.me/?text=${tekst}`} target="_blank" rel="noopener">
-            <FaWhatsapp aria-hidden />
-            WhatsApp
-            <span className="sr"> (otvara novi prozor)</span>
-          </a>
+        <Button
+          className="dijeli__gumb"
+          render={<a href={`https://wa.me/?text=${tekst}`} target="_blank" rel="noopener" />}
+        >
+          <FaWhatsapp aria-hidden />
+          WhatsApp
+          <span className="sr"> (otvara novi prozor)</span>
         </Button>
-        <Button asChild variant="ghost" className="dijeli__gumb">
-          <a
-            href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
-            target="_blank"
-            rel="noopener"
-          >
-            <FaFacebookF aria-hidden />
-            Facebook
-            <span className="sr"> (otvara novi prozor)</span>
-          </a>
+        <Button
+          className="dijeli__gumb"
+          render={
+            <a
+              href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}`}
+              target="_blank"
+              rel="noopener"
+            />
+          }
+        >
+          <FaFacebookF aria-hidden />
+          Facebook
+          <span className="sr"> (otvara novi prozor)</span>
         </Button>
-        <Button type="button" variant="ghost" className="dijeli__gumb" onClick={kopiraj}>
+        <Button className="dijeli__gumb" onClick={kopiraj}>
           {stanje === "kopirano" ? <Check aria-hidden /> : <Link2 aria-hidden />}
           {stanje === "kopirano" ? "Kopirano" : stanje === "nije" ? "Kopirajte iz adresne trake" : "Kopiraj link"}
         </Button>
