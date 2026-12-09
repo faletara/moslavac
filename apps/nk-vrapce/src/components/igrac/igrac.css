@@ -86,10 +86,6 @@
     content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
     background: var(--plava-2); mix-blend-mode: lighten;
   }
-  .prf-heroj--foto .prf-okvir::before {
-    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
-    background: linear-gradient(160deg, transparent 58%, var(--zlato) 58.2%, var(--zlato) 59.4%, transparent 59.6%);
-  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .prf-okvir { animation: prf-okvir .8s cubic-bezier(.2,.8,.2,1) both; }

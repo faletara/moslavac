@@ -292,3 +292,33 @@ export async function karticaNovosti({ naslov, datum, slika }: { naslov: string;
     </Okvir>,
   );
 }
+
+/** Igrač: ime i kategorija, a nastupi i golovi prvog natjecanja na pločicama. */
+export async function karticaIgraca({
+  ime,
+  kategorija,
+  natjecanje,
+}: {
+  ime: string;
+  kategorija: string;
+  natjecanje: { naziv: string; sezona: string | null; nastupi: number; golovi: number } | null;
+}) {
+  const grb = await nasGrb();
+
+  return kartica(
+    <Okvir grb={grb}>
+      <div style={{ display: "flex", flex: 1, alignItems: "center" }}>
+        <Naslov naziv={ime} oznaka={kategorija} stavke={natjecanje?.sezona ? [natjecanje.sezona] : []} />
+        {natjecanje && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 22 }}>
+            <Labela boja={BOJE.zlato}>{natjecanje.naziv}</Labela>
+            <div style={{ display: "flex", gap: 36 }}>
+              <Broj broj={natjecanje.nastupi} labela="Nastupi" mi />
+              <Broj broj={natjecanje.golovi} labela="Golovi" />
+            </div>
+          </div>
+        )}
+      </div>
+    </Okvir>,
+  );
+}

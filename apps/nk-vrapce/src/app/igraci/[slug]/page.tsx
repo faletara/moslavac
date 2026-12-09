@@ -47,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     // indeksira se igrač koji je nastupio u aktivnoj sezoni
     robots: prvi ? undefined : { index: false, follow: true },
     alternates: { canonical: putanjaIgraca(o) },
-    openGraph: { type: "profile", title: `${title} | NK Vrapče`, description, images: podaci.fotka ? [podaci.fotka] : undefined },
+    openGraph: { type: "profile", title: `${title} | NK Vrapče`, description },
     twitter: { card: "summary_large_image", title: `${title} | NK Vrapče`, description },
   };
 }
