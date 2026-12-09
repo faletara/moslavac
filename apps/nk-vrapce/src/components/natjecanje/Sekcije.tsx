@@ -29,7 +29,7 @@ function Klub({ team, className }: { team: Team | null; className?: string }) {
   );
 }
 
-function Pilula({ ishod, className = "" }: { ishod: MatchOutcome; className?: string }) {
+export function Pilula({ ishod, className = "" }: { ishod: MatchOutcome; className?: string }) {
   const { slovo, rijec } = ISHOD[ishod];
 
   return (
@@ -142,7 +142,10 @@ export function Tablica({
                             <span className="lj-mi__ime">Vrapče</span>
                           </span>
                         ) : (
-                          <Klub team={r.team} className="lj-ime" />
+                          <span className="lj-klub__redak">
+                            <Crest team={r.team} ourTeamId={ourTeamId} size={20} className="lj-grb" />
+                            <Klub team={r.team} className="lj-ime" />
+                          </span>
                         )}
                       </th>
                       <td className="lj-ut">{r.played}</td>

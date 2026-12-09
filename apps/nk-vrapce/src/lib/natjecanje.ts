@@ -103,11 +103,21 @@ function odigranoKolo(tablica: TeamRanking[], utakmice: Match[]): number {
   return Math.max(0, ...nase, ...tablica.map((r) => r.played));
 }
 
-/** Svi su odigrali dvokružnu ligu, a nama nije ostala nijedna utakmica. */
-function odigranaCijela(tablica: TeamRanking[], utakmice: Match[]): boolean {
-  const ukupno = 2 * (tablica.length - 1);
+/** Utakmica koja se još čeka: nije odigrana ni otkazana (odgođena se čeka). */
+function preostala(m: Match): boolean {
+  return !isFinished(m) && m.liveStatus !== "CANCELED";
+}
 
-  return ukupno > 0 && tablica.every((r) => r.played >= ukupno) && utakmice.every(isFinished);
+/**
+ * Natjecanje je završeno kad nema nijedne preostale utakmice. HNS raspored
+ * proljeća objavljuje tek zimi, pa u zimskoj stanci također nema preostalih;
+ * zato tablica ima zadnju riječ: dok neki klub nije odigrao dvokružnu ligu
+ * (2 × (klubova − 1) utakmica), kola ostaju i sezona nije završena.
+ */
+function zavrseno(tablica: TeamRanking[], utakmice: Match[]): boolean {
+  const kola = 2 * (tablica.length - 1);
+
+  return utakmice.length > 0 && !utakmice.some(preostala) && tablica.every((r) => r.played >= kola);
 }
 
 /**
@@ -126,7 +136,7 @@ export function prikazTablice(p: {
   const n = odigranoKolo(p.tablica, p.utakmice);
 
   if (n > 0 && p.tablica.length > 0) {
-    return odigranaCijela(p.tablica, p.utakmice)
+    return zavrseno(p.tablica, p.utakmice)
       ? { vrsta: "zavrsena", naslov: "Završena sezona", sezona: sezona(p.natjecanje), tablica: p.tablica, natjecanje: p.natjecanje }
       : { vrsta: "tekuca", naslov: `Nakon ${n}. kola`, sezona: sezona(p.natjecanje), tablica: p.tablica };
   }
@@ -268,4 +278,22 @@ export function poKolima(utakmice: Match[]): Match[] {
       (brojKola(a) ?? Infinity) - (brojKola(b) ?? Infinity) ||
       (a.kickoffAtUtcMs ?? Infinity) - (b.kickoffAtUtcMs ?? Infinity),
   );
+}
+
+export interface NasPolozaj {
+  mjesto: number;
+  bodovi: number;
+  /** Zadnjih do pet ishoda, najstariji prvi. */
+  forma: MatchOutcome[];
+}
+
+/** Naš red u prikazanoj tablici, za semafor heroja. */
+export function nasPolozaj(prikaz: PrikazTablice, ourTeamId: number): NasPolozaj | null {
+  if (prikaz.vrsta !== "tekuca" && prikaz.vrsta !== "zavrsena") return null;
+
+  const nas = prikaz.tablica.find((r) => r.team?.id === ourTeamId);
+
+  if (nas?.position == null) return null;
+
+  return { mjesto: nas.position, bodovi: nas.points, forma: nas.form.slice(-5) };
 }

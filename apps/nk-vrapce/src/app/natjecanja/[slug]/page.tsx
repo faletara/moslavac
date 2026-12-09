@@ -1,23 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { Fragment } from "react";
 import { notFound, permanentRedirect } from "next/navigation";
-import { Kartoni, NaseUtakmice, Strijelci, Tablica } from "@/components/natjecanje/Sekcije";
-import TrakaSidara from "@/components/natjecanje/TrakaSidara";
+import Natjecanje from "@/components/natjecanje/Natjecanje";
 import {
-  breadcrumbNatjecanja,
   idIzSluga,
-  nazivNatjecanja,
   odlukaSlugaNatjecanja,
   punNaziv,
   putanjaNatjecanja,
-  sidraNatjecanja,
   slugNatjecanja,
 } from "@/lib/natjecanje";
 import { oznakaSezone, sezonaIzNaziva } from "@/lib/sezona";
-import { BASE_URL } from "@/lib/siteUrl";
 import { natjecanje, natjecanjaSezone, podaciNatjecanja } from "@/lib/stranicaNatjecanja";
-import "../natjecanje.css";
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -70,49 +62,5 @@ export default async function NatjecanjePage({ params }: Props) {
   if (odluka.vrsta === "preusmjeri") permanentRedirect(odluka.putanja);
   if (odluka.vrsta === "nema" || !n) notFound();
 
-  const { ourTeamId, tablica, utakmice, strijelci, kartoni } = await podaciNatjecanja(n);
-  const { naziv, kategorija } = nazivNatjecanja(n);
-  const sezona = sezonaNatjecanja(n.name);
-  const sidra = sidraNatjecanja({ imaTablicu: tablica.vrsta !== "nema" });
-
-  return (
-    <article className="natj">
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbNatjecanja(n, BASE_URL)) }}
-      />
-
-      <header className="natj-heroj">
-        <div className="omot natj-heroj__omot">
-          <p className="natj-heroj__vrh">
-            <Link href="/" className="natj-heroj__put">
-              Početna
-            </Link>
-            <span className="oznaka natj-heroj__kategorija">{kategorija}</span>
-            {sezona && <span className="natj-heroj__sezona">{sezona}</span>}
-          </p>
-          <h1 className="natj-heroj__naslov">
-            {/* riječ se ne lomi na crtici ("ZNS-a") */}
-            {naziv.split(" ").map((rijec, i) => (
-              <Fragment key={i}>
-                {i > 0 && " "}
-                <span className="natj-heroj__rijec">{rijec}</span>
-              </Fragment>
-            ))}
-          </h1>
-        </div>
-      </header>
-
-      <TrakaSidara sidra={sidra} />
-
-      {tablica.vrsta !== "nema" && <Tablica prikaz={tablica} ourTeamId={ourTeamId} natjecanje={punNaziv(n)} />}
-      <NaseUtakmice utakmice={utakmice} ourTeamId={ourTeamId} />
-      <div className="natj-sekcija natj-statistika">
-        <div className="omot natj-statistika__mreza">
-          <Strijelci strijelci={strijelci} utakmice={utakmice} ourTeamId={ourTeamId} />
-          <Kartoni kartoni={kartoni} utakmice={utakmice} />
-        </div>
-      </div>
-    </article>
-  );
+  return <Natjecanje natjecanje={n} podaci={await podaciNatjecanja(n)} />;
 }

@@ -5,6 +5,7 @@ import {
   breadcrumbNatjecanja,
   kartoniIgraca,
   nasIshod,
+  nasPolozaj,
   nazivNatjecanja,
   odlukaSlugaNatjecanja,
   poKolima,
@@ -127,6 +128,28 @@ describe("prikazTablice", () => {
     const prikaz = prikazTablice({ natjecanje: LIGA, tablica: tablica(0), utakmice: [], prethodno: null });
 
     expect(prikaz).toEqual({ vrsta: "prazno", sezona: "Sezona 2026./27." });
+  });
+
+  it("natjecanje bez ijedne preostale utakmice je završeno; otkazana se ne čeka", () => {
+    const prikaz = prikazTablice({
+      natjecanje: LIGA,
+      tablica: tablica(6),
+      utakmice: [nasa("5", "CANCELED"), nasa("6", "PLAYED")],
+      prethodno: null,
+    });
+
+    expect(prikaz).toMatchObject({ vrsta: "zavrsena", naslov: "Završena sezona", sezona: "Sezona 2026./27." });
+  });
+
+  it("zimska stanka: sve objavljene utakmice odigrane, ali tablica pokazuje da kola ostaju", () => {
+    const prikaz = prikazTablice({
+      natjecanje: LIGA,
+      tablica: tablica(3),
+      utakmice: [nasa("1", "PLAYED"), nasa("2", "PLAYED"), nasa("3", "PLAYED")],
+      prethodno: null,
+    });
+
+    expect(prikaz).toMatchObject({ vrsta: "tekuca", naslov: "Nakon 3. kola" });
   });
 
   it("odigrana cijela dvokružna liga je završena sezona", () => {
@@ -298,5 +321,26 @@ describe("poKolima", () => {
     ]);
 
     expect(kola.map((m) => m.round)).toEqual(["1/16F", "1/8F"]);
+  });
+});
+
+describe("nasPolozaj", () => {
+  it("mjesto, bodovi i forma našeg reda iz prikazane tablice", () => {
+    const redovi = tablica(5);
+
+    redovi[1] = { ...redovi[1], form: ["W", "D", "L", "W", "W"] };
+
+    const prikaz = prikazTablice({ natjecanje: LIGA, tablica: redovi, utakmice: [nasa("5", "PLAYED")], prethodno: null });
+
+    expect(nasPolozaj(prikaz, VRAPCE)).toEqual({ mjesto: 2, bodovi: 7, forma: ["W", "D", "L", "W", "W"] });
+  });
+
+  it("bez tablice ili bez našeg reda nema položaja", () => {
+    expect(nasPolozaj({ vrsta: "nema" }, VRAPCE)).toBeNull();
+    expect(nasPolozaj({ vrsta: "prazno", sezona: "Sezona 2026./27." }, VRAPCE)).toBeNull();
+
+    const prikaz = prikazTablice({ natjecanje: LIGA, tablica: tablica(5), utakmice: [nasa("5", "PLAYED")], prethodno: null });
+
+    expect(nasPolozaj(prikaz, 999)).toBeNull();
   });
 });
