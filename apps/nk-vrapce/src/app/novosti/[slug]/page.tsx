@@ -26,7 +26,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const title = naslovVijesti(n.title);
   const description = n.excerpt || htmlToMetaDescription(n.content) || undefined;
-  const slike = n.thumbnailPath ? [{ url: n.thumbnailPath, alt: title }] : undefined;
 
   return {
     title,
@@ -39,13 +38,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: n.date,
       modifiedTime: n.updatedAt || n.date,
       section: "Novosti",
-      images: slike,
     },
     twitter: {
       card: "summary_large_image",
       title: `${title} | NK Vrapče`,
       description,
-      images: n.thumbnailPath ? [n.thumbnailPath] : undefined,
     },
   };
 }
