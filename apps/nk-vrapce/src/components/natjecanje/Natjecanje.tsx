@@ -158,7 +158,17 @@ export default function Natjecanje({ natjecanje, podaci }: { natjecanje: Competi
               {naziv.split(" ").map((rijec, i) => (
                 <Fragment key={i}>
                   {i > 0 && " "}
-                  <span className="natj-heroj__rijec">{rijec}</span>
+                  <span className="natj-heroj__rijec">
+                    {/* padežni nastavak kratice ostaje malim slovom ("ZNS-a") */}
+                    {rijec.match(/^(.*[A-ZČĆĐŠŽ]-)([a-zčćđšž]+)$/u) ? (
+                      <>
+                        {rijec.replace(/-[a-zčćđšž]+$/u, "-")}
+                        <span className="natj-heroj__nastavak">{rijec.split("-").pop()}</span>
+                      </>
+                    ) : (
+                      rijec
+                    )}
+                  </span>
                 </Fragment>
               ))}
             </h1>

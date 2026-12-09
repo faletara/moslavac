@@ -327,3 +327,5 @@ a.nu-red:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 .natj-polozaj--kup .natj-polozaj__stavka { flex-direction: column-reverse; align-items: flex-start; gap: 8px; }
 /* prazna pločica poravna jednoznamenkasti broj s dvoznamenkastim */
 .plocica--prazna { opacity: .35; }
+
+.natj-heroj__nastavak { text-transform: none; }
