@@ -9,6 +9,7 @@
 export interface PostalAddressJsonLd {
   "@type": "PostalAddress";
   streetAddress?: string;
+  postalCode?: string;
   addressLocality?: string;
   addressRegion?: string;
   addressCountry: "HR";
@@ -52,10 +53,17 @@ export interface OrganizationJsonLd {
   geo?: GeoCoordinatesJsonLd;
 }
 
+/** Veza na čvor opisan drugdje na stranici (npr. `#organization` iz layouta). */
+export interface RefJsonLd {
+  "@id": string;
+}
+
 export interface SportsTeamJsonLd {
   "@context"?: "https://schema.org";
   "@type": "SportsTeam";
+  "@id"?: string;
   name: string;
+  parentOrganization?: RefJsonLd;
   sport?: "Football";
   url?: string;
   logo?: string;
@@ -69,7 +77,7 @@ export interface PersonJsonLd {
   name: string;
   image?: string;
   jobTitle?: string;
-  memberOf?: SportsTeamJsonLd;
+  memberOf?: SportsTeamJsonLd | RefJsonLd;
   url?: string;
 }
 
@@ -94,8 +102,9 @@ export interface SportsEventJsonLd {
   homeTeam?: SportsTeamJsonLd;
   awayTeam?: SportsTeamJsonLd;
   performer?: SportsTeamJsonLd[];
-  organizer?: OrganizationJsonLd;
+  organizer?: OrganizationJsonLd | RefJsonLd;
   superEvent?: { "@type": "SportsEvent"; name: string };
+  subEvent?: SportsEventJsonLd[];
   homeScore?: QuantitativeValueJsonLd;
   awayScore?: QuantitativeValueJsonLd;
 }

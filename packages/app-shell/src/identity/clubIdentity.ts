@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { FrontendTenant } from "@/lib/payload/types";
 import type { Facility } from "@/types/hns";
 import { z } from "zod";
+import { hnsAddressParts } from "@/lib/helpers/address";
 
 /**
  * Projection of a Tenant into the identity a search engine sees: page metadata
@@ -38,6 +39,7 @@ type PlaceJsonLd = {
 type PostalAddress = {
   "@type": "PostalAddress";
   streetAddress?: string;
+  postalCode?: string;
   addressLocality?: string;
   addressRegion?: string;
   addressCountry: "HR";
@@ -148,8 +150,7 @@ function clubVenue(facility: Facility | null | undefined): PlaceJsonLd | null {
 
   if (!coords.success) return null;
 
-  const street = facility.address?.trim();
-  const place = facility.place?.trim();
+  const parts = hnsAddressParts(facility.address, facility.place);
 
   const venue: PlaceJsonLd = {
     "@type": "Place",
@@ -161,17 +162,9 @@ function clubVenue(facility: Facility | null | undefined): PlaceJsonLd | null {
     },
   };
 
-  if (street || place) {
-    const address: PostalAddress = {
-      "@type": "PostalAddress",
-      addressCountry: "HR",
-    };
-
-    if (street) address.streetAddress = street;
-
-    if (place) address.addressLocality = place;
-
-    venue.address = address;
+  // HNS adresu piše kao "<ulica>, <mjesto>, <država>": svaki dio u svoje polje.
+  if (Object.keys(parts).length > 0) {
+    venue.address = { "@type": "PostalAddress", addressCountry: "HR", ...parts };
   }
 
   return venue;
