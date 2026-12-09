@@ -1,4 +1,4 @@
-import type { Competition, TeamRanking } from "@/types/hns";
+import type { Competition, Match, TeamRanking } from "@/types/hns";
 import { competitionLabel, zagrebDate } from "./format";
 
 /**
@@ -83,6 +83,31 @@ export function odaberiSezonu<T extends { pocetak: number; odigrano: number }>(k
   if (najnovija.odigrano > 0 || !prethodna || prethodna.odigrano === 0) return najnovija;
 
   return prethodna;
+}
+
+/**
+ * Aktivna sezona svih kategorija: najnovija sezona u kojoj klub ima utakmicu.
+ * Nova sezona postaje aktivna čim HNS objavi njezinu prvu utakmicu.
+ */
+export function aktivnaSezona(utakmice: Match[]): number | null {
+  const sezone = utakmice.flatMap((m) => {
+    const pocetak = m.competition ? sezonaIzNaziva(m.competition.name) : null;
+
+    return pocetak == null ? [] : [pocetak];
+  });
+
+  return sezone.length > 0 ? Math.max(...sezone) : null;
+}
+
+/** Natjecanja svih kategorija koja nose zadanu sezonu, svako jednom. */
+export function natjecanjaSezone(natjecanja: Competition[], pocetak: number): (Competition & { id: number })[] {
+  const poId = new Map<number, Competition & { id: number }>();
+
+  for (const c of natjecanja) {
+    if (c.id != null && !poId.has(c.id) && sezonaIzNaziva(c.name) === pocetak) poId.set(c.id, { ...c, id: c.id });
+  }
+
+  return [...poId.values()];
 }
 
 function nasRed(tablica: TeamRanking[], ourTeamId: number): TeamRanking | null {

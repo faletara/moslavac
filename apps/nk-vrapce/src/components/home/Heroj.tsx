@@ -6,6 +6,7 @@ import type { Facility, Match } from "@/types/hns";
 import { formatDanKratko, formatKickoff, formatMatchDay, imaSatnicu, shortTeamName } from "@/lib/format";
 import type { Sekcija } from "@/lib/home";
 import type { StanjeHeroja } from "@/lib/trenutak";
+import { putanjaUtakmice } from "@/lib/utakmica";
 import Crest from "./Crest";
 import Meta from "./Meta";
 
@@ -143,13 +144,13 @@ function Semafor({
   );
 }
 
-/** Poveznica na stranicu utakmice (`/utakmice/[matchId]`, kao u ostalim klubovima). */
+/** Poveznica na stranicu utakmice, kanonskim slugom. */
 function Detalji({ match }: { match: Match }) {
   if (match.id == null) return null;
 
   return (
     <p className="ploha__akcija">
-      <Link className="gumb gumb--zlato" href={`/utakmice/${match.id}`} prefetch={false}>
+      <Link className="gumb gumb--zlato" href={putanjaUtakmice(match)} prefetch={false}>
         Detalji utakmice <span aria-hidden>→</span>
       </Link>
     </p>
