@@ -2,6 +2,7 @@ import type { Tally } from "@/lib/helpers/seasonStats";
 import { pluralForm } from "@/lib/helpers/plural";
 import { ISHOD, shortTeamName } from "@/lib/format";
 import type { PrikazSezone } from "@/lib/home";
+import Link from "next/link";
 import Crest from "./Crest";
 
 const BOD = { one: "Bod", few: "Boda", many: "Bodova" };
@@ -44,10 +45,13 @@ export default function Sezona({
       id="sezona"
       aria-labelledby="sezona-naslov"
     >
-      <header className="glava">
+      <header className="glava glava--sve">
         <h2 className="glava__naslov" id="sezona-naslov" data-p="naslov">
           {sezona.oznaka}
         </h2>
+        <Link className="vrpca__sve" href={sezona.putanja} prefetch={false} data-p="gore">
+          Sve <span className="sr">o natjecanju {sezona.liga}</span> <span aria-hidden>→</span>
+        </Link>
       </header>
 
       <div className="sezona__lijevo">

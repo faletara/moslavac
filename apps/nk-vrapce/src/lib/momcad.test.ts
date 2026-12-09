@@ -34,6 +34,15 @@ describe("igraci", () => {
     expect(lista[2]).toMatchObject({ prezime: "Tomšić", kapetan: true });
   });
 
+  it("kartica vodi na profil igrača kad ima HNS personId, ime u redu ime pa prezime", () => {
+    // SAFETY: igraci() čita samo polja koja `r` postavlja i personId.
+    const sHns = { ...r(1, "MARIĆ Luka", "vratar", 1), personId: 210819 } as RosterEntry;
+    // SAFETY: kao gore.
+    const bezHns = { ...r(2, "Novi Igrač", "vratar", 2), personId: 0 } as RosterEntry;
+
+    expect(igraci([sHns, bezHns]).map((i) => i.putanja)).toEqual(["/igraci/luka-maric-210819", null]);
+  });
+
   it("fotka iz HNS-a ima prednost, inače CMS, inače null", () => {
     const oboje = { ...r(1, "Ana Oboje", "vratar", 1), personId: 11, photo: { cardUrl: "https://cdn/ana.jpg" } } as RosterEntry;
     const cms = { ...r(2, "Iva Cms", "vratar", 2), personId: 22, photo: { cardUrl: "https://cdn/iva.jpg" } } as RosterEntry;

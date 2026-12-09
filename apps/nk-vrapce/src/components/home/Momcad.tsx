@@ -1,9 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Igrac } from "@/lib/momcad";
 import Vrpca from "./Vrpca";
 
 function Kartica({ igrac }: { igrac: Igrac }) {
-  return (
+  const kartica = (
     <article className={`igrac${igrac.kapetan ? " igrac--kap" : ""}`}>
       <div className="igrac__foto">
         {igrac.fotka ? (
@@ -28,6 +29,14 @@ function Kartica({ igrac }: { igrac: Igrac }) {
       </div>
     </article>
   );
+
+  if (!igrac.putanja) return kartica;
+
+  return (
+    <Link href={igrac.putanja} className="igrac__veza" prefetch={false} draggable={false}>
+      {kartica}
+    </Link>
+  );
 }
 
 /**
@@ -49,6 +58,9 @@ export default function Momcad({ igraci }: { igraci: Igrac[] }) {
               <h2 className="glava__naslov" id="momcad-naslov" data-p="naslov">
                 Momčad
               </h2>
+              <Link className="vrpca__sve" href="/momcad" prefetch={false} data-p="gore">
+                Sve <span className="sr">igrače</span> <span aria-hidden>→</span>
+              </Link>
             </header>
           }
         >

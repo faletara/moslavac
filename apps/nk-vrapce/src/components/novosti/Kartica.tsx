@@ -8,7 +8,14 @@ function Slika({ n, sizes, priority }: { n: News; sizes: string; priority: boole
   return (
     <div className={`kartica__slika${n.thumbnailPath ? "" : " kartica__slika--grb"}`}>
       {n.thumbnailPath ? (
-        <Image src={n.thumbnailPath} alt="" fill sizes={sizes} preload={priority} />
+        <Image
+          src={n.thumbnailPath}
+          alt=""
+          fill
+          sizes={sizes}
+          preload={priority}
+          fetchPriority={priority ? "high" : undefined}
+        />
       ) : (
         <Image src="/grb-336.webp" alt="" width={336} height={340} sizes="120px" />
       )}

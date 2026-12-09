@@ -30,11 +30,12 @@ describe("prepareHnsImage", () => {
     expect(image.bytes.equals(await crest())).toBe(true);
   });
 
-  it("scales a transparent crest down to the asked width and keeps it a PNG with alpha", async () => {
+  it("scales a transparent crest down to the asked width as a WebP that keeps alpha", async () => {
     const image = await serve("?transparent=1&w=96");
     const meta = await sharp(image.bytes).metadata();
 
-    expect(image.contentType).toBe("image/png");
+    expect(image.contentType).toBe("image/webp");
+    expect(meta.format).toBe("webp");
     expect(meta.width).toBe(96);
     expect(meta.hasAlpha).toBe(true);
   });

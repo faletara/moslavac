@@ -14,6 +14,25 @@
  * Pokret vodi `components/pokret/Pokret.tsx` (GSAP); bez JS-a ili uz
  * smanjen pokret sve stoji na mjestu i vidljivo je.
  */
+
+/*
+ * Zamjena za naslove (--disp: verzal, 700) dok Space Grotesk ne stigne.
+ * Zamjena iz next/font mjeri se na običnom tekstu, pa je verzal u njoj 20 %
+ * širi: "TREĆA NL CENTAR" se prelomi u dva retka i po dolasku pisma vrati u
+ * jedan (CLS 0,17 na ligi). Omjer širina verzala SG/Arial Bold je ~0,90;
+ * metrike su SG-ove podijeljene s tim omjerom.
+ */
+@font-face {
+  font-family: "Space Grotesk Naslov";
+  src: local("Arial Bold"), local("Arial-BoldMT");
+  /* lice je već podebljano; bez raspona bi preglednik još jednom podebljao */
+  font-weight: 100 900;
+  size-adjust: 90%;
+  ascent-override: 109.3%;
+  descent-override: 32.4%;
+  line-gap-override: 0%;
+}
+
 :root {
   /* Paleta iz smjera C: kraljevska plava u slojevima, topla žuta kao jedini akcent, hladni papir */
   --papir: #F4F3EE;
@@ -33,7 +52,7 @@
   --dubina: radial-gradient(120% 90% at 68% 0%, #2B4AAE 0%, #1F3790 28%, #142668 60%, #0B1846 100%);
   --dubina-dolje: radial-gradient(130% 100% at 30% 100%, #1F3790 0%, #142668 45%, #0B1846 100%);
 
-  --disp: var(--font-tekst), "Space Grotesk", "Helvetica Neue", sans-serif;
+  --disp: "Space Grotesk", "Space Grotesk Naslov", var(--font-tekst), "Helvetica Neue", sans-serif;
   --tekst: var(--font-tekst), "Space Grotesk", "Helvetica Neue", sans-serif;
   --ruka: var(--font-caveat), "Caveat Brush", cursive;
   --mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
@@ -535,7 +554,7 @@ tbody tr.mi .t-klub span { font: 700 1.35rem/1 var(--disp); text-transform: uppe
   color: var(--papir);
 }
 .vijest--glavna .vijest__datum { background: var(--zlato); color: var(--tinta); padding: 6px 8px 5px; }
-.vijest--glavna .vijest__naslov { font-size: clamp(2rem, 4.2vw, 3.8rem); line-height: .95; max-width: 16ch; }
+.vijest--glavna .vijest__naslov { font-size: clamp(2rem, 4.2vw, 3.8rem); line-height: .95; max-width: 10.4em; }
 .vijest--glavna .vijest__veza:hover .vijest__naslov { color: var(--zlato); }
 
 /* male: fotka lijevo, datum i naslov desno */
@@ -700,7 +719,8 @@ tbody tr.mi .t-klub span { font: 700 1.35rem/1 var(--disp); text-transform: uppe
    Prigušenje je na h1, jer animacija ulaska postavlja opacity samih slova na 1. */
 .uvod--b .uvod__rijec { opacity: .28; }
 .uvod--b .uvod__slova {
-  background: url("/stadion.jpg") 50% 62% / cover no-repeat, #8FA3E8;
+  /* luminosity uzme samo svjetlinu fotke, pa je dovoljna siva WebP (19 / 63 kB umjesto 319 kB JPG-a) */
+  background: url("/stadion-slova-1280.webp") 50% 62% / cover no-repeat, #8FA3E8;
   background-blend-mode: luminosity;
   -webkit-background-clip: text; background-clip: text;
   filter: none;
@@ -714,6 +734,7 @@ tbody tr.mi .t-klub span { font: 700 1.35rem/1 var(--disp); text-transform: uppe
   /* visina po sadržaju (bez praznog pojasa): slova gore, semafor odmah ispod njih, pa gumb */
   .uvod--b .uvod__scena { min-height: auto; padding-bottom: 64px; }
   .uvod--b .uvod__rijec { top: calc(var(--zaglavlje) + 28px); opacity: .6; }
+  .uvod--b .uvod__slova { background-image: url("/stadion-slova-640.webp"); }
   .uvod--b .uvod__ploha-omot { margin-block: 0; padding-top: var(--slova); }
 }
 
@@ -746,6 +767,24 @@ html { overflow-x: clip; }
 .najava__dan { font: 700 clamp(2.2rem, 4.4vw, 4rem)/.9 var(--disp); text-transform: uppercase; color: var(--zlato); }
 .najava__gdje { color: var(--na-plavoj); }
 .uvod__prazno { display: flex; justify-content: center; }
+/* koja je ovo utakmica: mono redak iznad semafora */
+.ploha__kontekst { text-align: center; color: var(--na-plavoj); text-wrap: balance; }
+.ploha__stavka { white-space: nowrap; }
+
+/* glava sekcije s jednim "Sve →" (poveznica izgleda kao u Shopu) */
+.glava--sve { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }
+.vikend .vrpca__sve:hover, .momcad .vrpca__sve:hover { color: var(--zlato); }
+.igrac__veza { display: block; height: 100%; color: inherit; text-decoration: none; }
+
+/* 375 px: "Lokomotiva" uz grb ne stane u pola retka, pa grb ide iznad imena (kao na semaforu) */
+.ut__par { grid-template-columns: minmax(0, 1fr) 76px minmax(0, 1fr); }
+@media (max-width: 560px) {
+  .ut__par { gap: 8px; }
+  .ut__klub, .ut__klub--doma { flex-direction: column; gap: 6px; text-align: center; justify-self: center; overflow-wrap: anywhere; }
+  /* "Dinamo Odranski Obrež" bez prijeloma je prelazio preko brojki tablice */
+  .sezona tbody .t-klub { white-space: normal; }
+  .sezona tbody .t-klub span { display: inline-block; width: calc(100% - 34px); vertical-align: middle; line-height: 1.15; }
+}
 
 /* =========================================================================
    Detalj utakmice, "match centre"
