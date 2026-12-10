@@ -14,9 +14,12 @@ import type { MatchEvent } from "@/types/hns";
 import type { News } from "@/types/news";
 import { idIzAdreseNovosti, josNovosti, NOVOSTI_PO_STRANICI, utakmicaClanka, type UtakmicaClanka } from "./novosti";
 
-/** Jedna stranica liste, najnovije prvo. */
+/**
+ * Jedna stranica liste, najnovije prvo. Pad CMS-a baca grešku umjesto prazne
+ * liste, da se u keš ne upiše "nema novosti" nego ostane zadnja dobra stranica.
+ */
 export const stranicaNovosti = cache((broj: number) =>
-  fetchNewsPaginated({ page: broj, size: NOVOSTI_PO_STRANICI }),
+  fetchNewsPaginated({ page: broj, size: NOVOSTI_PO_STRANICI, throwOnError: true }),
 );
 
 /** Sve novosti bez sadržaja: statični parametri i sitemap. */
@@ -24,16 +27,17 @@ export const kazaloNovosti = cache(() => fetchNewsIndex());
 
 /**
  * Novost iz adrese: prvo po slugu iz CMS-a, pa po idu (stari linkovi
- * `/novosti/43` i slug iz naslova za novost bez sluga).
+ * `/novosti/43` i slug iz naslova za novost bez sluga). Pad CMS-a baca
+ * grešku, da se u keš ne upiše 404 za postojeću novost.
  */
 export const novostZaAdresu = cache(async (slug: string): Promise<News | null> => {
-  const poSlugu = await fetchNewsBySlug({ slug });
+  const poSlugu = await fetchNewsBySlug({ slug, throwOnError: true });
 
   if (poSlugu) return poSlugu;
 
   const id = idIzAdreseNovosti(slug);
 
-  return id == null ? null : fetchNewsById({ id: String(id) });
+  return id == null ? null : fetchNewsById({ id: String(id), throwOnError: true });
 });
 
 export interface PodaciClanka {

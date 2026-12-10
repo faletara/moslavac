@@ -108,6 +108,8 @@
 .prf-brojke--heroj .prf-brojka { padding: 2px 14px 0; border-left: 1px solid var(--crta-n); }
 .prf-brojke--heroj .prf-brojka:first-child { padding-left: 0; border-left: 0; }
 .prf-brojke--heroj .prf-brojka__v { color: var(--zlato); }
+/* Pet brojki (s kartonom) u 720px: manji broj da "1.252" ne uđe u susjedni stupac. */
+.prf-brojke--heroj:has(> :nth-child(5)) .prf-brojka__v { font-size: clamp(2rem, 3vw, 2.5rem); }
 .prf-brojke--heroj .prf-brojka--nema .prf-brojka__v { color: rgba(246, 206, 31, .5); }
 @media (max-width: 520px) {
   /* četiri stupca su preuski za "1.170": dva po dva */

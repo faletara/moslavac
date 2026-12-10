@@ -80,6 +80,7 @@ export const fetchLatestNews = (): Promise<News[]> =>
 export const fetchNewsPaginated = (params: {
   page: number;
   size: number;
+  throwOnError?: boolean;
 }): Promise<PaginatedNews> =>
   fetchPage<PayloadNews, News>({
     collection: "news",
@@ -87,16 +88,19 @@ export const fetchNewsPaginated = (params: {
     sort: "-publishedAt",
     page: params.page,
     size: params.size,
+    throwOnError: params.throwOnError,
     adapt: (doc) => adaptNews(doc),
   });
 
 export const fetchNewsBySlug = (params: {
   slug: string;
+  throwOnError?: boolean;
 }): Promise<News | null> =>
   fetchOne<PayloadNews, News>({
     collection: "news",
     schema: newsSchema,
     where: { "where[slug][equals]": params.slug },
+    throwOnError: params.throwOnError,
     adapt: (doc) => adaptNews(doc),
   });
 
@@ -113,11 +117,12 @@ export const fetchNewsByMatchId = (params: {
     adapt: (doc) => adaptNews(doc),
   }).then((news) => news[0] ?? null);
 
-export const fetchNewsById =(params: { id: string }): Promise<News | null> =>
+export const fetchNewsById =(params: { id: string; throwOnError?: boolean }): Promise<News | null> =>
   fetchOne<PayloadNews, News>({
     collection: "news",
     schema: newsSchema,
     where: { "where[id][equals]": params.id },
+    throwOnError: params.throwOnError,
     adapt: (doc) => adaptNews(doc),
   });
 

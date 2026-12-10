@@ -2,13 +2,16 @@
 
 import { Button } from "@/components/sdk/button";
 import { Check, Link2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { FaFacebookF, FaWhatsapp } from "react-icons/fa6";
 
 /** Dijeljenje na kraju članka: WhatsApp, Facebook i kopiranje linka. */
 export default function Dijeli({ url, naslov }: { url: string; naslov: string }) {
   const [stanje, setStanje] = useState<"miruje" | "kopirano" | "nije">("miruje");
   const tekst = encodeURIComponent(`${naslov} ${url}`);
+  const povratak = useRef<number | undefined>(undefined);
+
+  useEffect(() => () => window.clearTimeout(povratak.current), []);
 
   async function kopiraj() {
     // Preglednik bez dozvole za međuspremnik odbije upis; tada to i kažemo.
@@ -18,7 +21,8 @@ export default function Dijeli({ url, naslov }: { url: string; naslov: string })
     );
 
     setStanje(uspjeh ? "kopirano" : "nije");
-    window.setTimeout(() => setStanje("miruje"), 2500);
+    window.clearTimeout(povratak.current);
+    povratak.current = window.setTimeout(() => setStanje("miruje"), 2500);
   }
 
   return (

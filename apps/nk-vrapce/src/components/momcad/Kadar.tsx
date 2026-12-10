@@ -169,7 +169,7 @@ function RasporedKadra({ podaci }: { podaci: PodaciKadra }) {
             {zadnja && <LegendaForme className="kdr-raspored__legenda" />}
           </>
         ) : (
-          <Prazno znak="–">
+          <Prazno znak="0">
             <p>HNS nije objavio raspored ove kategorije.</p>
           </Prazno>
         )}
@@ -246,9 +246,9 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
                   {oznakaS && <span>{oznakaS}</span>}
                 </p>
               )}
-              {grupe.map((g) => (
-                <section key={g.naziv} className="kdr-grupa" aria-labelledby={`grupa-${g.naziv}`}>
-                  <h2 id={`grupa-${g.naziv}`} className="glava__naslov kdr-grupa__naslov">
+              {grupe.map((g, i) => (
+                <section key={g.naziv} className="kdr-grupa" aria-labelledby={`grupa-${i}`}>
+                  <h2 id={`grupa-${i}`} className="glava__naslov kdr-grupa__naslov">
                     {g.naziv}
                   </h2>
                   <ol className="kdr-mreza">
