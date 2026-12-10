@@ -43,14 +43,14 @@ describe("igraci", () => {
     expect(igraci([sHns, bezHns]).map((i) => i.putanja)).toEqual(["/igraci/luka-maric-210819", null]);
   });
 
-  it("fotka iz HNS-a ima prednost, inače CMS, inače null", () => {
+  it("fotka iz CMS-a ima prednost, inače HNS, inače null", () => {
     const oboje = { ...r(1, "Ana Oboje", "vratar", 1), personId: 11, photo: { cardUrl: "https://cdn/ana.jpg" } } as RosterEntry;
-    const cms = { ...r(2, "Iva Cms", "vratar", 2), personId: 22, photo: { cardUrl: "https://cdn/iva.jpg" } } as RosterEntry;
+    const hns = { ...r(2, "Iva Hns", "vratar", 2), personId: 22, photo: null } as RosterEntry;
     const bez = { ...r(3, "Eva Bez", "vratar", 3), personId: 33, photo: null } as RosterEntry;
 
-    expect(igraci([oboje, cms, bez], { 11: "uuid-a" }).map((i) => i.fotka)).toEqual([
-      "/api/images/uuid-a",
-      "https://cdn/iva.jpg",
+    expect(igraci([oboje, hns, bez], { 11: "uuid-a", 22: "uuid-b" }).map((i) => i.fotka)).toEqual([
+      "https://cdn/ana.jpg",
+      "/api/images/uuid-b",
       null,
     ]);
   });

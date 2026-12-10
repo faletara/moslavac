@@ -170,7 +170,8 @@ function stalniBrojevi(postave: NastupUPostavi[], zauzeti: Map<number, number>):
 }
 
 /**
- * Kadar kategorije po grupama. Pozicija je iz CMS-a; HNS zna samo vratara,
+ * Kadar kategorije po grupama. Pozicija i fotka su iz CMS-a (fotka iz HNS-a
+ * kad je CMS nema); HNS zna samo vratara,
  * pa bez CMS-a ostaju Vratari i Igrači. Igrač samo s klupe (0 nastupa) nije u
  * kadru. Unutar grupe više nastupa prvo, zatim prezime.
  */
@@ -217,7 +218,8 @@ export function spojiKadar(p: {
         broj: r?.jerseyNumber ?? brojevi.get(personId) ?? null,
         pozicija: GRUPE[grupa].oznaka,
         kapetan: r?.captain ?? false,
-        fotka: p.osobe[personId]?.fotka || r?.photo?.cardUrl || null,
+        // CMS prvi: u CMS-u su obrađeni HNS portreti; sirova HNS fotka je zamjena.
+        fotka: r?.photo?.cardUrl || p.osobe[personId]?.fotka || null,
         brojke,
         putanja: putanjaIgraca({ personId, ime }),
         samoCms: false,
@@ -240,7 +242,7 @@ export function spojiKadar(p: {
         broj: r.jerseyNumber,
         pozicija: GRUPE[grupa].oznaka,
         kapetan: r.captain,
-        fotka: (r.personId > 0 && p.osobe[r.personId]?.fotka) || r.photo?.cardUrl || null,
+        fotka: r.photo?.cardUrl || (r.personId > 0 && p.osobe[r.personId]?.fotka) || null,
         brojke: null,
         putanja: r.personId > 0 ? putanjaIgraca({ personId: r.personId, ime }) : null,
         samoCms: true,
