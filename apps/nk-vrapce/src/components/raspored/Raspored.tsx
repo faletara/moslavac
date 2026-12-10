@@ -80,7 +80,7 @@ export default function Raspored({
           <div className="rvrh__glava">
             <h1 className="rvrh__naslov" id="raspored-naslov">
               {kategorija ? kategorija.naziv : "Utakmice"}
-              <span className="sr"> — raspored i rezultati</span>
+              <span className="sr">: raspored i rezultati</span>
             </h1>
             <Meta className="rvrh__pod mono" stavke={["Raspored i rezultati", sezona]} />
             <div className="rvrh__akcije">
@@ -385,7 +385,7 @@ function Kartica({ m, ourTeamId, velika = false }: { m: Match; ourTeamId: number
       {!velika && (
         <span className="kar__imena">
           <span className={m.homeTeam?.id === ourTeamId ? "mi" : undefined}>{ime(m.homeTeam)}</span>
-          <span aria-hidden> – </span>
+          <span aria-hidden> - </span>
           <span className="sr"> - </span>
           <span className={m.awayTeam?.id === ourTeamId ? "mi" : undefined}>{ime(m.awayTeam)}</span>
         </span>

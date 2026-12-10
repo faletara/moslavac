@@ -145,19 +145,7 @@ function Semafor({
 
 /** Mono redak iznad semafora; stavka se ne lomi ("Sub 28. 11." ostaje u jednom retku). */
 function Kontekst({ stavke }: { stavke: string[] }) {
-  return (
-    <p className="ploha__kontekst mono">
-      {stavke.map((s, i) => (
-        <span key={s}>
-          {i > 0 && " "}
-          <span className="ploha__stavka">
-            {s}
-            {i < stavke.length - 1 && " ·"}
-          </span>
-        </span>
-      ))}
-    </p>
-  );
+  return <Meta stavke={stavke} className="ploha__kontekst mono" />;
 }
 
 /** Poveznica na stranicu utakmice, kanonskim slugom. */

@@ -42,7 +42,13 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   /* plakat je širok koliko treba da zadnji red nema rupu (ostatak broja kartica pri dijeljenju s 4) */
   .nov-mreza[data-ostatak="2"] .kartica--istaknuta { grid-column: span 3; }
   .nov-mreza[data-ostatak="1"] .kartica--istaknuta { grid-column: 1 / -1; }
-  .nov-mreza[data-ostatak="0"] .kartica--istaknuta { grid-row: span 2; }
+  /* djeljivo s 4: plakat preko cijelog reda ostavlja 3 u zadnjem redu, pa zadnja kartica uzima dva stupca */
+  .nov-mreza[data-ostatak="0"] .kartica--istaknuta { grid-column: 1 / -1; }
+  .nov-mreza[data-ostatak="0"] .kartica:last-child { grid-column: span 2; }
+}
+/* tablet: plakat zauzme cijeli red, pa paran broj kartica ostavi jednu samu; zadnja se raširi */
+@media (min-width: 640px) and (max-width: 1023px) {
+  .nov-mreza:is([data-ostatak="0"], [data-ostatak="2"]) .kartica:last-child:not(.kartica--istaknuta) { grid-column: span 2; }
 }
 
 /* ---------- Kartica ---------- */

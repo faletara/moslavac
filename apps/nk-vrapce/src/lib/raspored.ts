@@ -231,7 +231,7 @@ export function metaRasporeda(
 ): { title: string; description: string; canonical: string } {
   if (!kategorija) {
     return {
-      title: "Utakmice — raspored i rezultati",
+      title: "Utakmice: raspored i rezultati",
       description: ["Raspored i rezultati svih kategorija NK Vrapče, od seniora do limača.", sezona]
         .filter(Boolean)
         .join(" "),
@@ -240,7 +240,7 @@ export function metaRasporeda(
   }
 
   return {
-    title: `${kategorija.naziv} — raspored i rezultati`,
+    title: `${kategorija.naziv}: raspored i rezultati`,
     description: [
       `Raspored i rezultati ${GENITIV.get(kategorija.naziv)} NK Vrapče: datum, satnica, igralište i ishod svake utakmice.`,
       sezona,

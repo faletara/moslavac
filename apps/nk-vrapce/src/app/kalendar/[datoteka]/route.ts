@@ -26,7 +26,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ datotek
   const ics = icsKalendara(utakmice, {
     baseUrl: BASE_URL,
     klub: tenant.displayName,
-    naziv: `${tenant.displayName} — ${kategorija ? kategorija.naziv : "utakmice"}`,
+    naziv: `${tenant.displayName}: ${kategorija ? kategorija.naziv : "utakmice"}`,
     sada: Date.now(),
   });
 

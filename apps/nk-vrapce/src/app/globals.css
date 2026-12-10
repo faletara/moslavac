@@ -86,7 +86,7 @@ ul, ol { padding: 0; list-style: none; }
 abbr { text-decoration: none; }
 ::selection { background: var(--zlato); color: var(--tinta); }
 :focus-visible { outline: 3px solid var(--kralj); outline-offset: 3px; border-radius: 2px; }
-.momcad :focus-visible, .vikend :focus-visible, .povijest :focus-visible, .podnozje :focus-visible, .izbornik :focus-visible, .ploha :focus-visible, .blok--tinta:focus-visible { outline-color: var(--zlato); }
+.momcad :focus-visible, .vikend :focus-visible, .povijest :focus-visible, .podnozje :focus-visible, .izbornik :focus-visible, .ploha :focus-visible, .dodi :focus-visible, .blok--tinta:focus-visible { outline-color: var(--zlato); }
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .omot { width: 100%; max-width: var(--max); margin-inline: auto; padding-inline: var(--gut); }
@@ -387,8 +387,8 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
 /* forma: tanka traka kolo po kolo, detalji u title i za čitač ekrana */
 .forma { display: flex; align-items: center; gap: 12px 20px; flex-wrap: wrap; }
 .forma__naslov { font: 700 .85rem/1 var(--tekst); letter-spacing: .08em; text-transform: uppercase; color: var(--siva); }
-.forma__niz { display: flex; gap: 4px; flex: 1 1 320px; min-width: 0; }
-.forma__k { flex: 1 1 0; min-width: 0; max-width: 44px; aspect-ratio: 1; display: grid; place-items: center; font: 700 clamp(.95rem, 1.6vw, 1.3rem)/1 var(--disp); cursor: default; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
+.forma__niz { display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 320px; min-width: 0; }
+.forma__k { flex: 1 1 0; min-width: 24px; max-width: 44px; aspect-ratio: 1; display: grid; place-items: center; font: 700 clamp(.95rem, 1.6vw, 1.3rem)/1 var(--disp); cursor: default; transition: transform .2s cubic-bezier(.2,.8,.2,1); }
 .forma__k:hover { transform: translateY(-3px); }
 .forma__k--P { background: var(--zlato); color: var(--tinta); }
 .forma__k--N { background: var(--papir-3); color: var(--tinta); }
@@ -408,9 +408,9 @@ body:has(.uvod--b) .zaglavlje:not(.je-skrolano) :focus-visible { outline-color: 
   .ut { grid-template-columns: 180px 260px 1fr auto; grid-template-areas: "vrijeme uzrast par detalji"; column-gap: 28px; padding: 20px 16px; }
   .ut:hover { background: rgba(246,206,31,.25); }
 }
-.ut__vrijeme { grid-area: vrijeme; display: flex; align-items: baseline; gap: 12px; }
-.ut__dan { font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--siva); order: 2; }
-.ut__sat { font: 700 2.3rem/1 var(--disp); font-variant-numeric: tabular-nums; }
+.ut__vrijeme { grid-area: vrijeme; display: flex; align-items: center; gap: 12px; }
+.ut__dan { white-space: nowrap; font-weight: 700; font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--siva); order: 2; }
+.ut__sat { min-width: 5ch; font: 700 2.3rem/1 var(--disp); font-variant-numeric: tabular-nums; }
 .ut__uzrast { grid-area: uzrast; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
 .ut__liga { font-size: .88rem; font-weight: 600; color: var(--siva); }
 /* domaćin | rezultat | gost: rezultati svih redova u istom stupcu */
@@ -768,8 +768,8 @@ html { overflow-x: clip; }
 .najava__gdje { color: var(--na-plavoj); }
 .uvod__prazno { display: flex; justify-content: center; }
 /* koja je ovo utakmica: mono redak iznad semafora */
-.ploha__kontekst { text-align: center; color: var(--na-plavoj); text-wrap: balance; }
-.ploha__stavka { white-space: nowrap; }
+.ploha__kontekst { justify-content: center; color: var(--na-plavoj); }
+.ploha__kontekst > span { white-space: nowrap; }
 
 /* glava sekcije s jednim "Sve →" (poveznica izgleda kao u Shopu) */
 .glava--sve { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px 32px; }

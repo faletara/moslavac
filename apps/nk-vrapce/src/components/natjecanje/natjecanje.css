@@ -267,10 +267,10 @@ a.nu-red:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 
 .st { border-top: 2px solid var(--tinta); }
 .st-red {
-  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "mjesto ime broj" "mjesto traka broj";
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; grid-template-areas: "mjesto ime broj" ". traka broj";
   align-items: center; gap: 8px 14px; padding: 14px 0; border-bottom: 2px solid var(--crta-lj);
 }
-.st-mjesto { grid-area: mjesto; align-self: start; padding-top: 2px; font: 700 1rem/1 var(--tekst); color: var(--siva); font-variant-numeric: tabular-nums; }
+.st-mjesto { grid-area: mjesto; font: 700 1rem/1 var(--tekst); color: var(--siva); font-variant-numeric: tabular-nums; }
 .st-ime { grid-area: ime; font-weight: 700; overflow-wrap: break-word; }
 .st-traka { grid-area: traka; height: 6px; background: rgba(11, 18, 48, .07); border-radius: 3px; overflow: hidden; }
 .st-traka span { display: block; height: 100%; background: var(--kralj); border-radius: 3px; transform-origin: left; }

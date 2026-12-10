@@ -186,12 +186,12 @@ describe("rasporedStranice", () => {
 describe("naslov, opis i JSON-LD", () => {
   it("naslov i opis nose ključni pojam kategorije", () => {
     expect(metaRasporeda(null, "Sezona 2026./27.")).toEqual({
-      title: "Utakmice — raspored i rezultati",
+      title: "Utakmice: raspored i rezultati",
       description: "Raspored i rezultati svih kategorija NK Vrapče, od seniora do limača. Sezona 2026./27.",
       canonical: "/utakmice",
     });
     expect(metaRasporeda({ slug: "juniori", naziv: "Juniori" }, null)).toEqual({
-      title: "Juniori — raspored i rezultati",
+      title: "Juniori: raspored i rezultati",
       description: "Raspored i rezultati juniora NK Vrapče: datum, satnica, igralište i ishod svake utakmice.",
       canonical: "/utakmice/juniori",
     });
