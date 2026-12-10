@@ -1,0 +1,11 @@
+/* Plutajući birač smjera, samo u prototipu. */
+.proto-birac {
+  position: fixed; z-index: 60; right: 12px; bottom: 12px; display: flex; gap: 4px; padding: 4px;
+  background: var(--tinta); border-radius: 999px; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6);
+}
+.proto-birac a {
+  display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  font: 700 .9rem/1 var(--disp); color: var(--papir); text-decoration: none;
+}
+.proto-birac a[aria-current="page"] { background: var(--zlato); color: var(--tinta); }
+.proto-birac a:focus-visible { outline: 3px solid var(--zlato); outline-offset: 2px; }

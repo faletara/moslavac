@@ -120,7 +120,7 @@ describe("spojiKadar", () => {
         [11, { liga: "Treća NL Centar", nastupi: 12, golovi: 0, minute: 1080, uKadru: true }],
       ]),
       roster: [roster(10, "MARIĆ Luka", { position: "napadac", jerseyNumber: 9, captain: true, photo: { cardUrl: "/m/luka.webp" } as RosterEntry["photo"] })],
-      osobe: {},
+      osobe: { 10: { ime: "Luka Marić", fotka: "/api/images/sirova" } },
     });
 
     expect(grupe.map((g) => g.naziv)).toEqual(["Vratari", "Napad"]);
@@ -153,7 +153,7 @@ describe("spojiKadar", () => {
     ]);
   });
 
-  it("igrač samo s klupe nije u kadru, igrač samo iz kupa jest; HNS fotka ima prednost", () => {
+  it("igrač samo s klupe nije u kadru, igrač samo iz kupa jest; bez CMS-a fotka je iz HNS-a", () => {
     const grupe = spojiKadar({
       postave: [postava(30, "Marko Novak"), postava(31, "Klupa Samo")],
       brojke: new Map([

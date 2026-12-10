@@ -188,11 +188,53 @@ function Utakmica({ m, oznaka, ourTeamId }: { m: Match; oznaka: string; ourTeamI
   );
 }
 
+/** Zadnja i sljedeća utakmica kategorije s vezama na raspored i tablicu. */
+export function RasporedKadra({ podaci }: { podaci: PodaciKadra }) {
+  const { kategorija, zadnja, sljedeca, ourTeamId } = podaci;
+  const liga = kategorija.natjecanja.find((n) => !jeKup(n)) ?? null;
+
+  if (kategorija.natjecanja.length === 0) return null;
+
+  return (
+    <section className="kdr-raspored" aria-labelledby="raspored-naslov">
+      <div className="omot">
+        <div className="kdr-raspored__glava">
+          <h2 id="raspored-naslov" className="natj-h2">
+            Utakmice
+          </h2>
+          <p className="kdr-raspored__veze">
+            <Link href={putanjaRasporeda(kategorija)} className="kdr-raspored__veza" prefetch={false}>
+              Raspored i rezultati <span aria-hidden>→</span>
+            </Link>
+            {liga && (
+              <Link href={putanjaNatjecanja(liga)} className="kdr-raspored__veza" prefetch={false}>
+                Tablica <span aria-hidden>→</span>
+              </Link>
+            )}
+          </p>
+        </div>
+        {zadnja || sljedeca ? (
+          <>
+            <div className="kdr-raspored__par">
+              {zadnja && <Utakmica m={zadnja} oznaka="Zadnja odigrana" ourTeamId={ourTeamId} />}
+              {sljedeca && <Utakmica m={sljedeca} oznaka="Sljedeća" ourTeamId={ourTeamId} />}
+            </div>
+            {zadnja && <LegendaForme className="kdr-raspored__legenda" />}
+          </>
+        ) : (
+          <Prazno znak="–">
+            <p>HNS nije objavio raspored ove kategorije.</p>
+          </Prazno>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kategorije: KategorijaKadra[] }) {
-  const { kategorija, grupe, odigrano, sezona, zadnja, sljedeca, ourTeamId } = podaci;
+  const { kategorija, grupe, odigrano, sezona } = podaci;
   const broj = grupe.reduce((s, g) => s + g.clanovi.length, 0);
   const oznakaS = sezona != null ? oznakaSezone(sezona) : null;
-  const liga = kategorija.natjecanja.find((n) => !jeKup(n)) ?? null;
   const ligaKadra = najcescaLiga(grupe.flatMap((g) => g.clanovi));
 
   return (
@@ -263,40 +305,7 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
         </div>
       </section>
 
-      {kategorija.natjecanja.length > 0 && (
-        <section className="kdr-raspored" aria-labelledby="raspored-naslov">
-          <div className="omot">
-            <div className="kdr-raspored__glava">
-              <h2 id="raspored-naslov" className="natj-h2">
-                Utakmice
-              </h2>
-              <p className="kdr-raspored__veze">
-                <Link href={putanjaRasporeda(kategorija)} className="kdr-raspored__veza" prefetch={false}>
-                  Raspored i rezultati <span aria-hidden>→</span>
-                </Link>
-                {liga && (
-                  <Link href={putanjaNatjecanja(liga)} className="kdr-raspored__veza" prefetch={false}>
-                    Tablica <span aria-hidden>→</span>
-                  </Link>
-                )}
-              </p>
-            </div>
-            {zadnja || sljedeca ? (
-              <>
-                <div className="kdr-raspored__par">
-                  {zadnja && <Utakmica m={zadnja} oznaka="Zadnja odigrana" ourTeamId={ourTeamId} />}
-                  {sljedeca && <Utakmica m={sljedeca} oznaka="Sljedeća" ourTeamId={ourTeamId} />}
-                </div>
-                {zadnja && <LegendaForme className="kdr-raspored__legenda" />}
-              </>
-            ) : (
-              <Prazno znak="–">
-                <p>HNS nije objavio raspored ove kategorije.</p>
-              </Prazno>
-            )}
-          </div>
-        </section>
-      )}
+      <RasporedKadra podaci={podaci} />
     </article>
   );
 }
