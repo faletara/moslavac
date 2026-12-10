@@ -1,9 +1,9 @@
 /* =========================================================================
-   Momčad, smjer A "St. Pauli kartice": noćnoplavi heroj kao natjecanje,
-   sticky čipovi kategorija, pa kadar kao bijele kartice na kraljevsko plavoj
-   teksturi (St. Pauli smeđa). Kartica radi i bez fotke: inicijali i grb na
-   plavoj plohi, a brojke na dnu nose sadržaj. Ispod je zadnja i sljedeća
-   utakmica kategorije (Club Brugge NXT).
+   Momčad: noćnoplavi heroj kao natjecanje, sticky čipovi kategorija, pa
+   kadar na plohi sekcije Momčad s početne (.momcad) s karticama s početne
+   (.igrac, zajednicko/KarticaIgraca) u mreži po linijama. Ovdje su samo
+   raspored, naslovi linija i red brojki; izgled kartice je onaj s početne.
+   Ispod je zadnja i sljedeća utakmica kategorije (Club Brugge NXT).
    ========================================================================= */
 .kdr { background: var(--kralj) var(--tekstura); }
 
@@ -21,81 +21,51 @@
 }
 
 /* ---------- Kadar ---------- */
-.kdr-kadar { padding-block: clamp(40px, 6vw, 88px); color: var(--papir); }
+.kdr-kadar { padding: clamp(40px, 6vw, 88px) 0 var(--zrak); }
 .kdr :focus-visible { outline-color: var(--zlato); }
-.kdr-grupa + .kdr-grupa { margin-top: clamp(48px, 6vw, 80px); }
+.kdr-grupa + .kdr-grupa { margin-top: clamp(56px, 7vw, 104px); }
 .kdr-grupa { scroll-margin-top: calc(var(--chipovi-h) + 12px); }
-.kdr-grupa__naslov { margin-bottom: 18px; font: 700 clamp(1.5rem, 2.6vw, 2.1rem)/1 var(--disp); text-transform: uppercase; letter-spacing: -.01em; padding-top: .06em; }
-.kdr-mreza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 760px) { .kdr-mreza { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; } }
-@media (min-width: 1024px) { .kdr-mreza { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; } }
-@media (min-width: 1280px) { .kdr-mreza { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 20px; } }
-.kdr-mreza__stavka { display: flex; }
+/* naslov sekcije s početne (.glava__naslov), smanjen za liniju */
+.kdr-grupa__naslov { font-size: clamp(2.2rem, 4.6vw, 4rem); margin: 0 0 clamp(20px, 2.6vw, 32px); }
 
-.kdr-kartica {
-  --kdr-k: clamp(12px, 1.6vw, 20px);
-  position: relative; display: flex; flex-direction: column; gap: 12px; width: 100%;
-  padding: var(--kdr-k); background: var(--bijela); color: var(--tinta); text-decoration: none;
-  box-shadow: 0 24px 40px -30px rgba(11, 18, 48, .9);
-  transition: transform .25s cubic-bezier(.2,.8,.2,1), box-shadow .25s;
-}
-a.kdr-kartica:hover { transform: translateY(-4px); box-shadow: 0 30px 50px -30px rgba(11, 18, 48, 1); }
-a.kdr-kartica:focus-visible { outline: 3px solid var(--zlato); outline-offset: 3px; }
-@media (hover: none) { a.kdr-kartica:hover { transform: none; } }
-.kdr-kartica__vrh { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; min-height: 2.5em; }
-.kdr-kartica__ime { display: grid; font: 500 clamp(.92rem, 1.4vw, 1.15rem)/1.08 var(--tekst); min-width: 0; overflow-wrap: anywhere; }
-.kdr-kartica__ime b { font: 700 1.12em/1 var(--disp); letter-spacing: -.01em; }
-.kdr-kartica__broj { display: grid; justify-items: end; gap: 3px; flex: none; text-align: right; }
-.kdr-kartica__broj b { font: 700 clamp(1.5rem, 2.4vw, 2.1rem)/.85 var(--disp); letter-spacing: -.03em; color: var(--kralj); }
-.kdr-kartica__broj span { font: 600 .75rem/1 var(--tekst); letter-spacing: .06em; text-transform: uppercase; color: var(--siva); }
+/* razmak kao vrpca na početnoj (14 px) */
+.kdr-mreza { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (min-width: 760px) { .kdr-mreza { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .kdr-mreza { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.kdr-mreza__stavka { container-type: inline-size; }
 
-.kdr-kartica__foto {
-  position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 5 / 4; margin-inline: calc(var(--kdr-k) * -.35);
-  background: var(--plava-2) var(--tekstura);
-}
-.kdr-kartica__foto img:not(.kdr-kartica__grb) { object-fit: cover; object-position: 50% 15%; }
-.kdr-kartica__foto--bez { background: linear-gradient(160deg, transparent 62%, rgba(246,206,31,.85) 62.2%, rgba(246,206,31,.85) 63.6%, transparent 63.8%), var(--plava-2) var(--tekstura); }
-.kdr-kartica__grb { position: absolute; z-index: -1; right: -22%; top: -12%; width: 92%; height: auto; opacity: .14; }
-.kdr-kartica__inicijali {
-  position: absolute; inset: 0; display: grid; place-items: center;
-  font: 700 clamp(3.4rem, 7vw, 5.6rem)/1 var(--disp); letter-spacing: -.05em; color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 243, 238, .78);
-  transition: transform .35s cubic-bezier(.2,.8,.2,1);
-}
-a.kdr-kartica:hover .kdr-kartica__inicijali { transform: scale(1.06); }
-.kdr-kartica__kap { position: absolute; left: 8px; bottom: 10px; --rot: -5deg; font-size: .75rem; }
-
-.kdr-kartica__liga { margin-bottom: -6px; font: 600 .75rem/1.2 var(--tekst); letter-spacing: .04em; text-transform: uppercase; color: var(--siva); }
 .kdr-kadar__liga {
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: clamp(20px, 3vw, 32px);
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: clamp(28px, 4vw, 48px);
   font: 600 .8rem/1.3 var(--tekst); letter-spacing: .1em; text-transform: uppercase; color: var(--na-plavoj);
 }
 .kdr-kadar__liga b { color: var(--papir); }
 .kdr-kadar__liga span { font-family: var(--mono); letter-spacing: .02em; text-transform: none; }
-.kdr-kartica__brojke { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 4px; margin-top: auto; padding-top: 4px; }
-.kdr-brojka { display: flex; flex-direction: column-reverse; gap: 4px; }
-.kdr-brojka dt { font: 600 .75rem/1 var(--tekst); letter-spacing: .02em; color: var(--siva); }
-.kdr-brojka dd { font: 700 clamp(1.3rem, 2vw, 1.75rem)/.9 var(--disp); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.kdr-brojka:nth-child(2) { align-items: center; text-align: center; }
-.kdr-brojka:nth-child(3) { align-items: flex-end; text-align: right; }
-.kdr-brojka--nema dd { color: var(--siva); }
-.kdr-brojka__kratko { display: none; }
-@media (max-width: 420px) {
-  .kdr-kartica { gap: 10px; }
-  .kdr-kartica__ime { font-size: .86rem; }
-  .kdr-kartica__broj b { font-size: 1.35rem; }
-  .kdr-kartica__broj span { font-size: .75rem; }
-  .kdr-brojka dt { font-size: .75rem; }
-  .kdr-brojka dd { font-size: 1rem; }
-  .kdr-brojka__puno { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .kdr-brojka__kratko { display: inline; }
+
+/* tihi red brojki lige ispod imena, u plavom (kod kapetana zlatnom) bloku */
+.igrac__brojke {
+  grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 1.1em; margin-top: 10px;
+  font: 500 .75rem/1.3 var(--mono); color: var(--na-plavoj); font-variant-numeric: tabular-nums;
 }
-@media (prefers-reduced-motion: no-preference) {
-  .kdr-mreza__stavka { animation: kdr-uvod .5s cubic-bezier(.2,.8,.2,1) both; }
-  .kdr-mreza__stavka:nth-child(2) { animation-delay: .04s; }
-  .kdr-mreza__stavka:nth-child(3) { animation-delay: .08s; }
-  .kdr-mreza__stavka:nth-child(n+4) { animation-delay: .12s; }
+.igrac__brojke > span { white-space: nowrap; }
+.igrac__brojke .igrac__liga { font-family: var(--tekst); white-space: normal; }
+.igrac--kap .igrac__brojke { color: var(--tinta); }
+
+/* sirova HNS fotka: ista podloga i izrez, samo blagi prijelaz u plavi blok */
+.igrac__foto--sirova::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, transparent 72%, rgba(31, 55, 144, .22));
 }
+
+/* dvije kartice u redu na mobitelu: broj i ime manji da kartica ostane ista */
+@container (max-width: 230px) {
+  .igrac__info { column-gap: 10px; padding: 12px 12px 14px; }
+  .igrac__broj { font-size: 2.6rem; }
+  .igrac__ime { font-size: .85rem; }
+  .igrac__ime b { font-size: .95rem; letter-spacing: -.03em; }
+  .igrac__kap { top: 10px; right: 8px; font-size: .75rem; }
+  .igrac__brojke { margin-top: 8px; column-gap: .8em; }
+}
+
 
 /* ---------- Prazno ---------- */
 .kdr-prazno {

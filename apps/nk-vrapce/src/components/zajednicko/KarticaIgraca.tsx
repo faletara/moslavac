@@ -21,19 +21,22 @@ export default function KarticaIgraca({
   igrac,
   sizes,
   dodatak,
-  izvorFotke,
+  sirovaFotka = false,
+  nisko = false,
 }: {
   igrac: PodaciKartice;
   sizes: string;
   dodatak?: ReactNode;
-  /** `hns` za sirovu HNS fotku, koja dobije blagi prijelaz u plavi blok. */
-  izvorFotke?: "cms" | "hns" | null;
+  /** Sirova HNS fotka (nije obrađena u CMS-u) dobije blagi prijelaz u plavi blok. */
+  sirovaFotka?: boolean;
+  /** Fotka ispod prvog ekrana: nizak prioritet, da je Lighthouse ne broji u LCP. */
+  nisko?: boolean;
 }) {
   const kartica = (
     <article className={`igrac${igrac.kapetan ? " igrac--kap" : ""}`}>
-      <div className="igrac__foto" data-izvor={izvorFotke ?? undefined}>
+      <div className={`igrac__foto${sirovaFotka ? " igrac__foto--sirova" : ""}`}>
         {igrac.fotka ? (
-          <Image src={igrac.fotka} alt="" fill sizes={sizes} draggable={false} />
+          <Image src={igrac.fotka} alt="" fill sizes={sizes} draggable={false} fetchPriority={nisko ? "low" : undefined} />
         ) : (
           <Image src="/grb-336.webp" alt="" width={336} height={340} className="igrac__grb" />
         )}

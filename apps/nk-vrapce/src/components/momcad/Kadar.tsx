@@ -1,9 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import Crest from "@/components/home/Crest";
 import "@/components/natjecanje/natjecanje.css";
 import { Pilula } from "@/components/natjecanje/Sekcije";
 import { LegendaForme } from "@/components/zajednicko/Forma";
+import KarticaIgraca from "@/components/zajednicko/KarticaIgraca";
 import Mrvice from "@/components/zajednicko/Mrvice";
 import TaboviKategorija from "@/components/zajednicko/TaboviKategorija";
 import {
@@ -15,6 +15,7 @@ import {
   shortTeamName,
 } from "@/lib/format";
 import { pluralForm } from "@/lib/helpers/plural";
+import { R2_IZVOR } from "@/lib/cmsSlikaIzvor";
 import { calledOffLabel, isFinished } from "@/lib/hns/matchStatus";
 import { putanjaKadra, type ClanKadra, type KategorijaKadra } from "@/lib/kadar";
 import { jeKup, nasIshod, nazivNatjecanja, putanjaNatjecanja } from "@/lib/natjecanje";
@@ -40,86 +41,32 @@ function Kategorije({ kategorije, aktivna }: { kategorije: KategorijaKadra[]; ak
   );
 }
 
-function Brojka({ naziv, kratko, vrijednost }: { naziv: string; kratko: string; vrijednost: number | null }) {
-  return (
-    <div className={`kdr-brojka${vrijednost == null ? " kdr-brojka--nema" : ""}`}>
-      <dt>
-        <span className="kdr-brojka__puno">{naziv}</span>
-        {/* uska kartica na mobitelu: kratica, puni naziv ostaje čitaču ekrana */}
-        <span className="kdr-brojka__kratko" aria-hidden>
-          {kratko}
-        </span>
-      </dt>
-      <dd>
-        {vrijednost?.toLocaleString("hr") ?? (
-          <>
-            <span aria-hidden>–</span>
-            <span className="sr">nije poznato</span>
-          </>
-        )}
-      </dd>
-    </div>
-  );
-}
-
 /**
- * Kartica St. Paulija: ime gore lijevo, broj gore desno, fotka ili inicijali,
- * tri brojke lige; cijela kartica vodi na profil. Kad je liga igrača drukčija od lige kategorije
- * (druga liga godišta, samo kup), kartica je imenuje.
+ * Tihi red brojki lige u plavom bloku kartice: nastupi, golovi i minute (kad
+ * ih liga vodi). Igrač bez brojki lige nema red; igrač koji broji u drugoj
+ * ligi kategorije (godišta) ima njen naziv.
  */
-function Kartica({ c, liga }: { c: ClanKadra; liga: string | null }) {
-  const inicijali = `${c.ime.charAt(0)}${c.prezime.charAt(0)}`.toLocaleUpperCase("hr");
+function Brojke({ c, liga }: { c: ClanKadra; liga: string | null }) {
   const b = c.brojke?.liga ? c.brojke : null;
-  const svoja = c.brojke && c.brojke.liga !== liga ? (c.brojke.liga ?? "Samo kup") : null;
-  const sadrzaj = (
-    <>
-      <div className="kdr-kartica__vrh">
-        <h3 className="kdr-kartica__ime">
-          <span>{c.ime}</span> <b>{c.prezime}</b>
-        </h3>
-        {/* pozicija je naslov skupine u kojoj kartica stoji, pa se na kartici ne ponavlja */}
-        {c.broj != null && (
-          <p className="kdr-kartica__broj">
-            <b>
-              <span className="sr">Broj </span>
-              {c.broj}
-            </b>
-          </p>
-        )}
-      </div>
-      <div className={`kdr-kartica__foto${c.fotka ? "" : " kdr-kartica__foto--bez"}`}>
-        {c.fotka ? (
-          // fotke nisu LCP (to je heroj); bez niskog prioriteta Lighthouse ih broji u LCP
-          <Image src={c.fotka} alt="" fill sizes="(min-width: 1440px) 300px, (min-width: 1024px) 22vw, (min-width: 760px) 30vw, 46vw" fetchPriority="low" />
-        ) : (
-          <>
-            <Image src="/grb-336.webp" alt="" width={336} height={340} className="kdr-kartica__grb" />
-            <span className="kdr-kartica__inicijali" aria-hidden>
-              {inicijali}
-            </span>
-          </>
-        )}
-        {c.kapetan && <span className="naljepnica naljepnica--zlato kdr-kartica__kap">Kapetan</span>}
-      </div>
-      {svoja && <p className="kdr-kartica__liga">{svoja}</p>}
-      <dl className="kdr-kartica__brojke">
-        <Brojka naziv="Nastupi" kratko="Nast." vrijednost={b?.nastupi ?? null} />
-        <Brojka naziv="Golovi" kratko="Gol." vrijednost={b?.golovi ?? null} />
-        <Brojka naziv="Minute" kratko="Min." vrijednost={b?.minute ?? null} />
-      </dl>
-    </>
-  );
+
+  if (!b) return null;
+
+  const dijelovi: [number, string, string][] = [
+    [b.nastupi, "nast.", "nastupa"],
+    [b.golovi, "gol.", "golova"],
+    ...(b.minute != null ? [[b.minute, "min.", "minuta"] as [number, string, string]] : []),
+  ];
 
   return (
-    <li className="kdr-mreza__stavka">
-      {c.putanja ? (
-        <Link href={c.putanja} className="kdr-kartica" prefetch={false}>
-          {sadrzaj}
-        </Link>
-      ) : (
-        <article className="kdr-kartica">{sadrzaj}</article>
-      )}
-    </li>
+    <p className="igrac__brojke">
+      {dijelovi.map(([v, kratko, puno], i) => (
+        <span key={puno}>
+          {v.toLocaleString("hr")} <span aria-hidden>{kratko}</span>
+          <span className="sr">{` ${puno}${i < dijelovi.length - 1 ? "," : ""}`}</span>
+        </span>
+      ))}
+      {b.liga !== liga && <span className="igrac__liga">{b.liga}</span>}
+    </p>
   );
 }
 
@@ -278,7 +225,7 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
 
       <Kategorije kategorije={kategorije} aktivna={kategorija.slug} />
 
-      <section className="kdr-kadar" aria-label={`Kadar, ${kategorija.naziv}`}>
+      <section className="momcad kdr-kadar" aria-label={`Kadar, ${kategorija.naziv}`}>
         <div className="omot">
           {broj === 0 ? (
             <Prazno znak={odigrano ? "?" : "0"}>
@@ -293,24 +240,32 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
             </Prazno>
           ) : (
             <>
-            {ligaKadra && (
-              <p className="kdr-kadar__liga">
-                Nastupi, golovi i minute: <b>{ligaKadra}</b>
-                {oznakaS && <span>{oznakaS}</span>}
-              </p>
-            )}
-            {grupe.map((g) => (
-              <section key={g.naziv} className="kdr-grupa" aria-labelledby={`grupa-${g.naziv}`}>
-                <h2 id={`grupa-${g.naziv}`} className="kdr-grupa__naslov">
-                  {g.naziv}
-                </h2>
-                <ol className="kdr-mreza">
-                  {g.clanovi.map((c) => (
-                    <Kartica key={c.kljuc} c={c} liga={ligaKadra} />
-                  ))}
-                </ol>
-              </section>
-            ))}
+              {ligaKadra && (
+                <p className="kdr-kadar__liga">
+                  Nastupi, golovi i minute: <b>{ligaKadra}</b>
+                  {oznakaS && <span>{oznakaS}</span>}
+                </p>
+              )}
+              {grupe.map((g) => (
+                <section key={g.naziv} className="kdr-grupa" aria-labelledby={`grupa-${g.naziv}`}>
+                  <h2 id={`grupa-${g.naziv}`} className="glava__naslov kdr-grupa__naslov">
+                    {g.naziv}
+                  </h2>
+                  <ol className="kdr-mreza">
+                    {g.clanovi.map((c) => (
+                      <li key={c.kljuc} className="kdr-mreza__stavka">
+                        <KarticaIgraca
+                          igrac={c}
+                          sizes="(min-width: 1440px) 330px, (min-width: 1024px) 23vw, (min-width: 760px) 30vw, 46vw"
+                          sirovaFotka={!!c.fotka && !c.fotka.startsWith(`${R2_IZVOR}/`)}
+                          nisko
+                          dodatak={<Brojke c={c} liga={ligaKadra} />}
+                        />
+                      </li>
+                    ))}
+                  </ol>
+                </section>
+              ))}
             </>
           )}
         </div>
