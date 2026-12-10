@@ -79,7 +79,7 @@ function najcescaLiga(clanovi: ClanKadra[]): string | null {
   return [...broj].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
-export function Prazno({ znak, children }: { znak: string; children: React.ReactNode }) {
+function Prazno({ znak, children }: { znak: string; children: React.ReactNode }) {
   return (
     <div className="kdr-prazno">
       <span className="kdr-prazno__znak" aria-hidden>
@@ -136,7 +136,7 @@ function Utakmica({ m, oznaka, ourTeamId }: { m: Match; oznaka: string; ourTeamI
 }
 
 /** Zadnja i sljedeća utakmica kategorije s vezama na raspored i tablicu. */
-export function RasporedKadra({ podaci }: { podaci: PodaciKadra }) {
+function RasporedKadra({ podaci }: { podaci: PodaciKadra }) {
   const { kategorija, zadnja, sljedeca, ourTeamId } = podaci;
   const liga = kategorija.natjecanja.find((n) => !jeKup(n)) ?? null;
 
@@ -179,7 +179,7 @@ export function RasporedKadra({ podaci }: { podaci: PodaciKadra }) {
 }
 
 /** Noćnoplavi heroj kadra kao na natjecanju: mrvice, sezona, naziv kategorije i broj igrača. */
-export function HerojKadra({ podaci }: { podaci: PodaciKadra }) {
+function HerojKadra({ podaci }: { podaci: PodaciKadra }) {
   const { kategorija, grupe, sezona } = podaci;
   const broj = grupe.reduce((s, g) => s + g.clanovi.length, 0);
   const oznakaS = sezona != null ? oznakaSezone(sezona) : null;

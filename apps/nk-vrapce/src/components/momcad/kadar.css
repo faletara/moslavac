@@ -8,7 +8,8 @@
 .kdr { background: var(--kralj) var(--tekstura); }
 
 /* ---------- Heroj ---------- */
-.kdr-heroj__naslov { max-width: none; }
+/* naziv kategorije u jednom retku dok stane; dugačka riječ se prelomi umjesto da izađe iz ekrana */
+.kdr-heroj__naslov { max-width: none; overflow-wrap: anywhere; }
 .kdr-heroj__broj { display: flex; align-items: baseline; gap: 12px; color: var(--na-plavoj); font: 700 .78rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; }
 .kdr-heroj__broj b { font: 700 clamp(3rem, 6vw, 5.4rem)/.9 var(--disp); letter-spacing: -.03em; color: var(--zlato); }
 @media (min-width: 1024px) { .kdr-heroj__broj { flex-direction: column; align-items: flex-end; } }
