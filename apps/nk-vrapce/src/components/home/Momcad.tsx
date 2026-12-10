@@ -4,7 +4,7 @@ import type { Igrac } from "@/lib/momcad";
 import Vrpca from "./Vrpca";
 
 /**
- * Seniorska momčad iz CMS-a s fotkama (HNS, inače CMS) u vrpci kartica. Kartica
+ * Seniorska momčad iz CMS-a s fotkama (CMS, inače HNS) u vrpci kartica. Kartica
  * je fotka na svijetloj podlozi i plavi blok s brojem i imenom (kao Hajduk);
  * kapetan ima zlatni blok i naljepnicu na fotki.
  */

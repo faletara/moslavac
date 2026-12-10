@@ -11,7 +11,7 @@ export interface Igrac {
   /** Oznaka na kartici samo za vratare ("Vratar"); ostali igrači je nemaju. */
   pozicija: string | null;
   kapetan: boolean;
-  /** Fotka iz HNS-a (Comet UUID kroz `/api/images`), inače iz CMS-a; bez nje `null`. */
+  /** Obrađena fotka iz CMS-a, inače sirova iz HNS-a (Comet UUID kroz `/api/images`); bez nje `null`. */
   fotka: string | null;
   /** Profil igrača; igrač bez HNS `personId` (samo u CMS-u) ga nema. */
   putanja: string | null;
@@ -53,8 +53,9 @@ export function razdvojiIme(puno: string): { ime: string; prezime: string } {
 
 /**
  * Igrači seniorske momčadi po liniji (vratari prvi), unutar linije po broju.
- * `hnsFotke` je `personId` → Comet UUID iz `fetchPlayerPhotos`. HNS fotka ima
- * prednost: službena je i ista za sve, a u CMS-u zna stajati prazna silueta.
+ * `hnsFotke` je `personId` → Comet UUID iz `fetchPlayerPhotos`. CMS fotka ima
+ * prednost: u CMS-u su obrađeni HNS portreti (izrezani, poravnati, prozirna
+ * pozadina). Sirova HNS fotka je zamjena za igrača kojem fotka još nije obrađena.
  */
 export function igraci(roster: RosterEntry[], hnsFotke: Record<number, string> = {}): Igrac[] {
   return roster
@@ -78,7 +79,7 @@ export function igraci(roster: RosterEntry[], hnsFotke: Record<number, string> =
         ...ime,
         pozicija: poz.naziv,
         kapetan: r.captain,
-        fotka: (hnsFotke[r.personId] ? getCometImageUrl(hnsFotke[r.personId]) : null) || r.photo?.cardUrl || null,
+        fotka: r.photo?.cardUrl || (hnsFotke[r.personId] ? getCometImageUrl(hnsFotke[r.personId]) : null) || null,
         // HNS piše ime pa prezime; CMS zna prezime staviti prvo, a krivi slug bi značio 308.
         putanja: r.personId > 0 ? putanjaIgraca({ personId: r.personId, ime: `${ime.ime} ${ime.prezime}` }) : null,
       };
