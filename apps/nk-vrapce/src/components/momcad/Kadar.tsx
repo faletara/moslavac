@@ -132,7 +132,7 @@ function najcescaLiga(clanovi: ClanKadra[]): string | null {
   return [...broj].sort((a, b) => b[1] - a[1])[0]?.[0] ?? null;
 }
 
-function Prazno({ znak, children }: { znak: string; children: React.ReactNode }) {
+export function Prazno({ znak, children }: { znak: string; children: React.ReactNode }) {
   return (
     <div className="kdr-prazno">
       <span className="kdr-prazno__znak" aria-hidden>
@@ -231,6 +231,41 @@ export function RasporedKadra({ podaci }: { podaci: PodaciKadra }) {
   );
 }
 
+/** Noćnoplavi heroj kadra kao na natjecanju: mrvice, sezona, naziv kategorije i broj igrača. */
+export function HerojKadra({ podaci }: { podaci: PodaciKadra }) {
+  const { kategorija, grupe, sezona } = podaci;
+  const broj = grupe.reduce((s, g) => s + g.clanovi.length, 0);
+  const oznakaS = sezona != null ? oznakaSezone(sezona) : null;
+
+  return (
+    <header className="natj-heroj kdr-heroj">
+      <div className="omot natj-heroj__omot">
+        <div className="natj-heroj__glavno">
+          <Mrvice
+            stavke={[
+              { naziv: "Početna", href: "/" },
+              ...(kategorija.slug === "seniori"
+                ? [{ naziv: "Momčad" }]
+                : [{ naziv: "Momčad", href: "/momcad" }, { naziv: kategorija.naziv }]),
+            ]}
+          />
+          {oznakaS && <p className="natj-heroj__sezona mono">{oznakaS}</p>}
+          <h1 className="natj-heroj__naslov kdr-heroj__naslov">
+            <span className="sr">Momčad, </span>
+            {kategorija.naziv}
+          </h1>
+        </div>
+        {broj > 0 && (
+          <p className="kdr-heroj__broj">
+            <b>{broj}</b>
+            <span>{pluralForm(broj, IGRAC)}</span>
+          </p>
+        )}
+      </div>
+    </header>
+  );
+}
+
 export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kategorije: KategorijaKadra[] }) {
   const { kategorija, grupe, odigrano, sezona } = podaci;
   const broj = grupe.reduce((s, g) => s + g.clanovi.length, 0);
@@ -239,31 +274,7 @@ export default function Kadar({ podaci, kategorije }: { podaci: PodaciKadra; kat
 
   return (
     <article className="kdr">
-      <header className="natj-heroj kdr-heroj">
-        <div className="omot natj-heroj__omot">
-          <div className="natj-heroj__glavno">
-            <Mrvice
-              stavke={[
-                { naziv: "Početna", href: "/" },
-                ...(kategorija.slug === "seniori"
-                  ? [{ naziv: "Momčad" }]
-                  : [{ naziv: "Momčad", href: "/momcad" }, { naziv: kategorija.naziv }]),
-              ]}
-            />
-            {oznakaS && <p className="natj-heroj__sezona mono">{oznakaS}</p>}
-            <h1 className="natj-heroj__naslov kdr-heroj__naslov">
-              <span className="sr">Momčad, </span>
-              {kategorija.naziv}
-            </h1>
-          </div>
-          {broj > 0 && (
-            <p className="kdr-heroj__broj">
-              <b>{broj}</b>
-              <span>{pluralForm(broj, IGRAC)}</span>
-            </p>
-          )}
-        </div>
-      </header>
+      <HerojKadra podaci={podaci} />
 
       <Kategorije kategorije={kategorije} aktivna={kategorija.slug} />
 

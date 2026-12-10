@@ -6,6 +6,7 @@ import { NAZIV_SMJERA, PRAZNO, putanjaProto, SMJEROVI, type Smjer } from "./mode
 import SmjerA from "./SmjerA";
 import SmjerB from "./SmjerB";
 import SmjerC from "./SmjerC";
+import SmjerD from "./SmjerD";
 import "./proto.css";
 
 export interface PropsSmjera {
@@ -62,7 +63,7 @@ function BiracSmjera({ smjer, slug }: { smjer: Smjer; slug: string }) {
 }
 
 export default function ProtoMomcad(p: PropsSmjera) {
-  const Smjer = { a: SmjerA, b: SmjerB, c: SmjerC }[p.smjer];
+  const Smjer = { a: SmjerA, b: SmjerB, c: SmjerC, d: SmjerD }[p.smjer];
 
   return (
     <>

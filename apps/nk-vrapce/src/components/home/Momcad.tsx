@@ -1,43 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
+import KarticaIgraca from "@/components/zajednicko/KarticaIgraca";
 import type { Igrac } from "@/lib/momcad";
 import Vrpca from "./Vrpca";
-
-function Kartica({ igrac }: { igrac: Igrac }) {
-  const kartica = (
-    <article className={`igrac${igrac.kapetan ? " igrac--kap" : ""}`}>
-      <div className="igrac__foto">
-        {igrac.fotka ? (
-          <Image src={igrac.fotka} alt="" fill sizes="(min-width: 1000px) 280px, 62vw" draggable={false} />
-        ) : (
-          <Image src="/grb-336.webp" alt="" width={336} height={340} className="igrac__grb" />
-        )}
-        {igrac.kapetan && <span className="naljepnica naljepnica--zlato igrac__kap">Kapetan</span>}
-      </div>
-      <div className="igrac__info">
-        <span className="igrac__broj" aria-hidden>
-          {igrac.broj ?? ""}
-        </span>
-        {igrac.pozicija && <p className="igrac__poz">{igrac.pozicija}</p>}
-        <h3 className="igrac__ime">
-          {igrac.ime} <b>{igrac.prezime}</b>
-          <span className="sr">
-            {igrac.broj != null && `, broj ${igrac.broj}`}
-            {igrac.kapetan && ", kapetan"}
-          </span>
-        </h3>
-      </div>
-    </article>
-  );
-
-  if (!igrac.putanja) return kartica;
-
-  return (
-    <Link href={igrac.putanja} className="igrac__veza" prefetch={false} draggable={false}>
-      {kartica}
-    </Link>
-  );
-}
 
 /**
  * Seniorska momčad iz CMS-a s fotkama (HNS, inače CMS) u vrpci kartica. Kartica
@@ -65,7 +29,7 @@ export default function Momcad({ igraci }: { igraci: Igrac[] }) {
           }
         >
           {igraci.map((i) => (
-            <Kartica key={i.id} igrac={i} />
+            <KarticaIgraca key={i.id} igrac={i} sizes="(min-width: 1000px) 280px, 62vw" />
           ))}
         </Vrpca>
       </div>

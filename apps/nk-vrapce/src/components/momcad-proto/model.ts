@@ -9,7 +9,7 @@ import type { PodaciKadra } from "@/lib/stranicaMomcadi";
  * podatke i razlikuju se samo u prikazu.
  */
 
-export const SMJEROVI = ["a", "b", "c"] as const;
+export const SMJEROVI = ["a", "b", "c", "d"] as const;
 
 export type Smjer = (typeof SMJEROVI)[number];
 
@@ -17,6 +17,7 @@ export const NAZIV_SMJERA: Record<Smjer, string> = {
   a: "Brugge zid",
   b: "Athletic urednički",
   c: "Album sličica",
+  d: "Kao početna",
 };
 
 /** Kategorija bez igrača, za prikaz praznog stanja (`/proto/momcad/<smjer>/prazno`). */
