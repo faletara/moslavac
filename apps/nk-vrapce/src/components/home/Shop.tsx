@@ -46,7 +46,7 @@ export default function Shop({ shop }: { shop: ShopData }) {
           glava={
             <header className="vrpca__glava">
               <h2 className="glava__naslov" id="shop-naslov" data-p="naslov">
-                Nosi Vrapče
+                Nosi <em>Vrapče</em>
               </h2>
               <a className="vrpca__sve" href={shop.categoryUrl} target="_blank" rel="noopener" data-p="gore">
                 Sve na navijaj.com <span aria-hidden>↗</span>

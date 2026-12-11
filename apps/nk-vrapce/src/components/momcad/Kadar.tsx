@@ -198,8 +198,7 @@ function HerojKadra({ podaci }: { podaci: PodaciKadra }) {
           />
           {oznakaS && <p className="natj-heroj__sezona mono">{oznakaS}</p>}
           <h1 className="natj-heroj__naslov kdr-heroj__naslov">
-            <span className="sr">Momčad, </span>
-            {kategorija.naziv}
+            Naši <em>{kategorija.naziv.toLocaleLowerCase("hr")}</em>
           </h1>
         </div>
         {broj > 0 && (

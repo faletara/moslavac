@@ -47,7 +47,7 @@ export default function Sezona({
     >
       <header className="glava glava--sve">
         <h2 className="glava__naslov" id="sezona-naslov" data-p="naslov">
-          {sezona.oznaka}
+          Sezona <em>{sezona.oznaka.slice("Sezona ".length)}</em>
         </h2>
         <Link className="vrpca__sve" href={sezona.putanja} prefetch={false} data-p="gore">
           Sve <span className="sr">o natjecanju {sezona.liga}</span> <span aria-hidden>→</span>

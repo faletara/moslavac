@@ -132,7 +132,7 @@ export default function Clanak({ n, podaci, logo }: { n: News; podaci: PodaciCla
           <div className="omot">
             <div className="jos__glava">
               <h2 className="jos__naslov" id="jos-naslov">
-                Još novosti
+                Još <em>novosti</em>
               </h2>
               <Link href="/novosti" className="jos__sve">
                 Sve novosti <span aria-hidden>→</span>

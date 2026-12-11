@@ -23,7 +23,9 @@ export default function Lista({ novosti, broj, ukupno }: { novosti: News[]; broj
       <header className="nov-heroj">
         <div className="omot nov-heroj__omot">
           <Mrvice stavke={[{ naziv: "Početna", href: "/" }, { naziv: "Novosti" }]} />
-          <h1 className="nov-heroj__naslov">Novosti</h1>
+          <h1 className="nov-heroj__naslov">
+            Sve <em>novosti</em>
+          </h1>
           {ukupno > 1 && (
             <p className="nov-heroj__stranica mono">
               Stranica {broj} od {ukupno}
