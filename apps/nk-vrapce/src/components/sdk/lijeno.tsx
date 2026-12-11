@@ -8,7 +8,7 @@ type PropoviDijela = Readonly<Record<never, never>>;
 /**
  * Lijeno hidrirani dijelovi UI SDK-a. Svaki modul `@ui-sdk/react` vuče cijeli
  * renderer iz `@ui-sdk/core` (oko 45 kB gzip). U glavnom paketu bi odgodio
- * hidraciju, a s njom i pokret heroja (LCP).
+ * hidraciju, a s njom i LCP.
  *
  * Server crta pravi UI SDK (isti HTML, ARIA i svi paneli). U pregledniku je
  * svaki dio u svojoj `Suspense` granici: React hidrira ostatak stranice, a

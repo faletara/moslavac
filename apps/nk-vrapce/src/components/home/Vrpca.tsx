@@ -34,7 +34,7 @@ export default function Vrpca({
       {glava}
 
       <CarouselViewport className="vrpca__okno">
-        <CarouselContent className="vrpca__niz" data-p="vrpca">
+        <CarouselContent className="vrpca__niz">
           {djeca.map((dijete, i) => (
             <CarouselItem key={i} className="vrpca__mjesto" aria-label={`${i + 1} od ${djeca.length}`}>
               {dijete}

@@ -21,8 +21,8 @@ interface HerojProps {
 const OSVJEZI_UZIVO_MS = 60_000;
 
 /**
- * Prvi ekran, kompozicija B: plava ploha, golemo VRAPČE s fotkom igrališta u
- * slovima u pozadini, a u prvom planu utakmica seniora koja je sada važna:
+ * Prvi ekran: igralište iz žablje perspektive, golemo VRAPČE stoji iza linije
+ * trave (trava je zaseban sloj iste fotke), a na travi utakmica seniora koja je sada važna:
  * uživo, najava ili rezultat. Najava nosi datum, bez vremenskih riječi
  * ("danas", "sutra").
  */
@@ -30,12 +30,14 @@ export default function Heroj({ stanje, igraliste, ourTeamId, sekcije }: HerojPr
   return (
     <section className="uvod uvod--b" aria-labelledby="uvod-naslov">
       <div className="uvod__scena">
-        <h1 className="uvod__rijec" id="uvod-naslov">
-          <span className="sr">NK Vrapče</span>
-          <span className="uvod__slova" aria-hidden data-p="h-slova">
-            Vrapče
-          </span>
+        <h1 className="sr" id="uvod-naslov">
+          NK Vrapče
         </h1>
+        <p className="uvod__rijec" aria-hidden>
+          Vrapče
+        </p>
+        <div className="uvod__prednji" aria-hidden />
+        <div className="uvod__sjena" aria-hidden />
 
         <div className="omot uvod__ploha-omot">
           {stanje.vrsta === "uzivo" && (
@@ -105,7 +107,7 @@ function Semafor({
   const minuta = uzivo ? liveMinute(match) : null;
 
   return (
-    <article className={`ploha${uzivo ? " ploha--uzivo" : ""}`} aria-labelledby="rez-naslov" data-p="h-ploha">
+    <article className={`ploha${uzivo ? " ploha--uzivo" : ""}`} aria-labelledby="rez-naslov">
       {uzivo && (
         <p className="ploha__zadnja">
           <i className="ploha__tocka" aria-hidden />
@@ -179,7 +181,7 @@ function Najava({
   const datum = ms != null ? formatMatchDay(ms) : null;
 
   return (
-    <article className="ploha ploha--najava" aria-labelledby="rez-naslov" data-p="h-ploha">
+    <article className="ploha ploha--najava" aria-labelledby="rez-naslov">
       <h2 className="sr" id="rez-naslov">
         {datum ? `${datum}, ` : ""}
         {sat ? `u ${sat}, ` : ""}

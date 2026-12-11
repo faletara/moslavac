@@ -1,0 +1,178 @@
+/*
+ * Pokret NK Vrapče (smjer "Stadion", odabran 2026-12-11).
+ * Odziv na unos, uvod početne (uvod.ts), ulazi jednom (ulazi.ts) i pokret 1:1 sa skrolom (ovdje).
+ * Sve iza prefers-reduced-motion; hover pomaci samo na pravom mišu. Bez smooth scrolla.
+ */
+
+/* do starta uvoda junak čeka skriven (vidi PRIJE_CRTANJA; nakon 3 s se pokaže sam) */
+@media (prefers-reduced-motion: no-preference) {
+  :root:has(meta[name="pokret-uvod"]):not(:has(meta[name="pokret-go"])) :is(.ploha, .zaglavlje, .uvod__rijec) { opacity: 0; }
+}
+
+/* ---------- Odziv: odgovor na unos ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    --p-van: cubic-bezier(0.23, 1, 0.32, 1);
+    --p-ulaz: cubic-bezier(0.32, 0.72, 0, 1);
+    --p-pomak: cubic-bezier(0.77, 0, 0.175, 1);
+
+    /* boja, pozadina, rub: 150ms na svemu što se klikne */
+    & :is(a, button, [role="tab"], tbody tr, summary) {
+      transition-property: color, background-color, border-color, box-shadow, text-decoration-color, opacity, scale, translate;
+      transition-duration: 150ms;
+      transition-timing-function: ease-out;
+    }
+
+    /* pritisak */
+    & :is(.gumb, .vrpca__strelica, .svjetlo__gumb, .dijeli__gumb, .zaglavlje__izbornik, .chip, .natj-traka__sidro, .paginacija__broj, .paginacija__strelica):active:not([data-disabled]) { scale: 0.96; }
+
+    /* zaglavlje: rola riječi i kvadratić su u globals.css */
+    & .zaglavlje__nav a { transition: opacity 150ms ease-out; }
+
+    /* tabovi i čipovi: podcrta se razvuče */
+    & .centar .tabovi__tab::after, & .chip::after { transition: transform 200ms var(--p-van); }
+
+    /* strelice preklopa i hamburger: element na ekranu mijenja stanje */
+    & :is(.prf-preklop__strelica, .pretplata__znak, .odigrane__znak, .zaglavlje__crte i) { transition: transform 200ms var(--p-pomak); }
+
+    /* ljepljiva mini traka utakmice */
+    & .traka__mini { transition: opacity 200ms ease-out, transform 250ms var(--p-ulaz); }
+    & .traka { transition: box-shadow 200ms ease-out; }
+
+    /* mobilni izbornik: klizanje vozi UI SDK Drawer; ovdje samo stavke redom */
+    & .izbornik ol li { animation: p-dize 280ms var(--p-van) backwards; }
+    & .izbornik ol li:nth-child(2) { animation-delay: 40ms; }
+    & .izbornik ol li:nth-child(3) { animation-delay: 80ms; }
+    & .izbornik ol li:nth-child(4) { animation-delay: 120ms; }
+    & .izbornik ol li:nth-child(5) { animation-delay: 160ms; }
+    & .izbornik ol li:nth-child(n+6) { animation-delay: 200ms; }
+
+    /* svjetlo galerije: pozadina i slika u istom taktu */
+    & .svjetlo__pozadina, & .svjetlo[data-slot="dialog-content"] { transition: opacity 200ms var(--p-ulaz), scale 200ms var(--p-ulaz); }
+    & .svjetlo__pozadina:is([data-starting-style], [data-ending-style]) { opacity: 0; }
+    & .svjetlo[data-slot="dialog-content"]:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: 0.97; }
+    & :is(.svjetlo__pozadina, .svjetlo[data-slot="dialog-content"])[data-ending-style] { transition-duration: 150ms; }
+  }
+}
+
+/* hover pomaci samo na pravom mišu */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  :root {
+    & :is(.igrac__foto img, .vijest__slika img, .kartica__slika img, .artikl__slika img, .galerija__gumb img) { transition: scale 300ms var(--p-van); }
+    & :is(.igrac:hover .igrac__foto img, .vijest__veza:hover .vijest__slika img, .kartica__veza:hover .kartica__slika img, .galerija__gumb:hover img) { scale: 1.04; }
+    & .artikl { transition: translate 300ms var(--p-van); }
+    & .artikl__info { transition: background-color 200ms ease-out; }
+    & .artikl:hover { translate: 0 -4px; }
+    & .artikl:hover .artikl__slika img { scale: 1.06; }
+
+    & :is(a.kar, .susjed, .kdr-utakmica) { transition: translate 200ms var(--p-van), background-color 150ms ease-out, box-shadow 200ms ease-out; }
+    & :is(a.kar, .susjed, .kdr-utakmica):hover { translate: 0 -3px; }
+    & .kar__akcija span { display: inline-block; transition: translate 200ms var(--p-van); }
+    & a.kar:hover .kar__akcija span { translate: 4px 0; }
+
+    & .zaglavlje__grb img { transition: rotate 300ms var(--p-van); }
+    & .zaglavlje__grb:hover img { rotate: -8deg; }
+  }
+}
+
+/* ---------- Stadion: uvod iz fotke igrališta (uvod.ts), ostatak 1:1 sa skrolom ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    & p-w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .12em; margin-bottom: -.12em; }
+    & p-wi { display: inline-block; will-change: transform; transform-origin: 0 100%; }
+    & .plocica__z { backface-visibility: hidden; }
+    & :is(.ploha--uzivo .ploha__tocka, .dvoboj__tocka, .kar__uzivo i, .red__uzivo i) { animation: p-disi 1.6s ease-in-out infinite; }
+    & .panel[data-selected] { animation: p-blijedi 180ms ease-out; }
+  }
+
+  @supports (animation-timeline: view()) {
+    :root {
+      --s-izlaz: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* junak: fotka i trava zajedno (sporo, rastu, poklapaju se), riječ zaostaje pa tone u travu, semafor odlazi i blijedi */
+      & .uvod--b .uvod__scena::before, & .uvod__prednji, & .uvod__sjena { animation: s-junak-foto linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+      & .uvod__rijec { animation: s-junak-rijec linear both; animation-timeline: scroll(root); animation-range: 0 100vh; }
+      & .uvod__ploha-omot { animation: s-junak-ploha linear both; animation-timeline: scroll(root); animation-range: 0 40vh; }
+
+      /* naslovi: obična riječ dođe slijeva, kurziv zdesna, sretnu se */
+      & :is(.glava__naslov, .tribina__naslov, .povijest__naslov, .dodi__naslov) { animation: s-lijevo both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 42%; }
+      & :is(.glava__naslov, .tribina__naslov, .povijest__naslov, .dodi__naslov) em { display: inline-block; animation: s-desno both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 45%; }
+      & :is(.glava__naslov, .tribina__naslov, .povijest__naslov, .dodi__naslov) .crtkano::after { transform-origin: 0 50%; animation: p-traka linear both; animation-timeline: view(); animation-range: cover 30% cover 48%; }
+      & .vrpca__sve { animation: s-sve both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 40%; }
+
+      /* tamne trake: kartica se rasiri do ruba, žig klizi sporije od sadržaja */
+      & :is(.vikend, .momcad) { animation: p-rasiri linear both; animation-timeline: view(); animation-range: entry 0% entry 70%; }
+      & :is(.vikend, .momcad, .tribina)::after { animation: s-zig linear both; animation-timeline: view(); animation-range: cover; }
+
+      /* glavna vijest: okvir se otvori, fotka se smiri iz krupnog plana */
+      & .vijest--glavna .vijest__veza { animation: s-okvir both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 40%; }
+      & :is(.vijest__slika img, .skola__foto img, .dodi__slika img) { animation: p-krupno linear both; animation-timeline: view(); animation-range: entry 0% exit 0%; }
+      & .novosti__popis > li { animation: s-desno-malo both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 35%; }
+
+      /* vrpce (shop, momčad): cijeli niz uleti zdesna, kartice se raziđu */
+      & .vrpca__niz { animation: s-vrpca both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 50%; }
+      & .vrpca__niz > * { animation: s-lepeza both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 50%; }
+
+      & .vrpca__niz > :nth-child(2) { --i: 2; } & .vrpca__niz > :nth-child(3) { --i: 3; } & .vrpca__niz > :nth-child(4) { --i: 4; } & .vrpca__niz > :nth-child(n+5) { --i: 5; }
+
+      /* Lunatics: riječ golema pa se stisne na mjesto */
+      & .tribina__naslov em { animation: s-golemo both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 50%; transform-origin: 0 80%; }
+
+      /* škola i dođi: kartica raste iz manje, uzrasti redom */
+      & :is(.skola__karta, .dodi__karta) { animation: s-karta both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 40%; }
+
+      /* ---- podstranice ---- */
+      /* plava traka na vrhu: sadržaj zaostaje za stranicom i blijedi, kao junak početne */
+      & :is(.rvrh, .dvoboj, .nov-heroj, .natj-heroj) > .omot { animation: s-traka-van linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+
+      /* naslovi sekcija na podstranicama: isto slaganje iz dva smjera */
+      & :is(.jos__naslov, .natj-h2) { animation: s-lijevo both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 40%; }
+      & :is(.jos__naslov, .natj-h2) em { display: inline-block; animation: s-desno both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 42%; }
+
+      /* mreže kartica (novosti, još novosti, galerija, kadar): stupci kasne jedan za drugim */
+      & :is(.nov-mreza, .jos__mreza, .galerija, .kdr-mreza) > * { animation: s-kartica both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 30%; }
+      & :is(.nov-mreza, .jos__mreza, .galerija, .kdr-mreza) > :nth-child(4n+2) { animation-range: entry 6% cover 34%; }
+      & :is(.nov-mreza, .jos__mreza, .galerija, .kdr-mreza) > :nth-child(4n+3) { animation-range: entry 12% cover 38%; }
+      & :is(.nov-mreza, .jos__mreza, .galerija, .kdr-mreza) > :nth-child(4n+4) { animation-range: entry 18% cover 42%; }
+      & :is(.kartica__slika img, .galerija__gumb img, .clanak__naslovna img) { animation: p-krupno linear both; animation-timeline: view(); animation-range: entry 0% exit 0%; }
+
+      /* naslovna fotka članka: okvir se otvori */
+      & .clanak__naslovna { overflow: hidden; animation: s-okvir both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% cover 40%; }
+
+      /* događaji utakmice: domaći slijeva, gosti zdesna */
+      & .dog--d { animation: s-lijevo-malo both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% entry 100%; }
+      & .dog--g { animation: s-desno-malo both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% entry 100%; }
+
+      /* redovi i kartice popisa */
+      & :is(.mjesec li, .nu-red, .prf-nastup, .susjed, .kdr-utakmica, .susret, .st-red, .postava__popis > li, .prf-blok) { animation: p-dize both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% entry 80%; }
+
+      /* podnožje: stupci se dignu jedan za drugim */
+      & :is(.podnozje__klub, .podnozje__stupac) { animation: p-dize both; animation-timing-function: var(--s-izlaz); animation-timeline: view(); animation-range: entry 0% entry 100%; }
+      & .podnozje__stupac:nth-child(2) { animation-range: entry 10% entry 100%; }
+      & .podnozje__stupac:nth-child(3) { animation-range: entry 20% entry 100%; }
+    }
+  }
+}
+
+@keyframes s-junak-foto { to { translate: 0 30vh; scale: 1.12; } }
+@keyframes s-junak-rijec { to { translate: 0 44vh; } }
+@keyframes s-junak-ploha { to { translate: 0 -6vh; opacity: 0; } }
+@keyframes s-lijevo { from { translate: -22vw 0; opacity: 0; } 30% { opacity: 1; } to { translate: 0 0; opacity: 1; } }
+@keyframes s-desno { from { translate: 48vw 0; } to { translate: 0 0; } }
+@keyframes s-desno-malo { from { translate: 14vw 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes s-sve { from { translate: 12vw 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes s-zig { from { translate: 0 -18%; } to { translate: 0 18%; } }
+@keyframes s-okvir { from { clip-path: inset(30% 12% 0 0 round 120px); } to { clip-path: inset(0 0 0 0 round var(--obla)); } }
+@keyframes s-vrpca { from { translate: 40vw 0; } to { translate: 0 0; } }
+@keyframes s-lepeza { from { translate: calc(var(--i, 1) * 4vw) 0; rotate: 4deg; } to { translate: 0 0; rotate: 0deg; } }
+@keyframes s-golemo { from { scale: 2.6; } to { scale: 1; } }
+@keyframes s-traka-van { to { translate: 0 22vh; opacity: 0; } }
+@keyframes s-kartica { from { translate: 0 14vh; scale: .9; rotate: 2deg; opacity: 0; } 40% { opacity: 1; } to { translate: 0 0; scale: 1; rotate: 0deg; opacity: 1; } }
+@keyframes s-lijevo-malo { from { translate: -10vw 0; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@keyframes s-karta { from { scale: .82; translate: 0 10vh; border-radius: 160px; } to { scale: 1; translate: 0 0; } }
+@keyframes p-rasiri { from { clip-path: inset(0 clamp(16px, 4vw, 64px) round var(--obla)); } to { clip-path: inset(0 0 round 0); } }
+@keyframes p-krupno { from { scale: 1.3; } to { scale: 1; } }
+@keyframes p-dize { from { opacity: 0; translate: 0 16px; } }
+@keyframes p-blijedi { from { opacity: 0; } }
+@keyframes p-disi { 50% { opacity: 0.35; } }
+@keyframes p-traka { from { transform: scaleX(0); } }

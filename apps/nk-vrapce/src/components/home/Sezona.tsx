@@ -12,7 +12,7 @@ function Odbroj({ brojevi, znak }: { brojevi: number[]; znak: string }) {
   return brojevi.map((b, i) => (
     <span key={i}>
       {i > 0 && znak}
-      <span data-broji={b}>{b}</span>
+      <span>{b}</span>
     </span>
   ));
 }
@@ -46,10 +46,10 @@ export default function Sezona({
       aria-labelledby="sezona-naslov"
     >
       <header className="glava glava--sve">
-        <h2 className="glava__naslov" id="sezona-naslov" data-p="naslov">
+        <h2 className="glava__naslov" id="sezona-naslov">
           Sezona <em>{sezona.oznaka.slice("Sezona ".length)}</em>
         </h2>
-        <Link className="vrpca__sve" href={sezona.putanja} prefetch={false} data-p="gore">
+        <Link className="vrpca__sve" href={sezona.putanja} prefetch={false}>
           Sve <span className="sr">o natjecanju {sezona.liga}</span> <span aria-hidden>→</span>
         </Link>
       </header>
@@ -58,20 +58,20 @@ export default function Sezona({
         {imaSazetak && (
           <div className="sezona__vrh">
             {polozaj && (
-              <p className="mjesto" data-p="gore">
+              <p className="mjesto">
                 <span className="mjesto__broj">
-                  <span data-broji={polozaj.mjesto}>{polozaj.mjesto}</span>.
+                  <span>{polozaj.mjesto}</span>.
                 </span>
                 <span className="mjesto__opis">mjesto na tablici</span>
               </p>
             )}
 
             {odigrano && !polozaj && (
-              <dl className="brojke" data-p="brojke">
+              <dl className="brojke">
                 <div className="brojka">
                   <dt>{pluralForm(bodovi, BOD)}</dt>
                   <dd className="brojka__v">
-                    <span data-broji={bodovi}>{bodovi}</span>
+                    <span>{bodovi}</span>
                   </dd>
                 </div>
                 <div className="brojka">
@@ -97,7 +97,7 @@ export default function Sezona({
         {stats.matches.length > 0 && (
           <div className="forma">
             <h3 className="forma__naslov">Forma</h3>
-            <ol className="forma__niz" data-p="forma">
+            <ol className="forma__niz">
               {stats.matches.map((m, i) => {
                 const ishod = ISHOD[m.outcome];
                 const protivnik = m.opponent
@@ -124,7 +124,7 @@ export default function Sezona({
 
       {imaTablicu && (
         <div className="sezona__tablica" id="tablica">
-          <h3 className="sezona__h3" data-p="gore">
+          <h3 className="sezona__h3">
             Tablica
           </h3>
           <div className="sezona__tablica-skrol">
@@ -160,7 +160,7 @@ export default function Sezona({
                   </th>
                 </tr>
               </thead>
-              <tbody data-p="redovi">
+              <tbody>
                 {tablica.map((r) => {
                   const mi = r.highlight || r.team?.id === ourTeamId;
 

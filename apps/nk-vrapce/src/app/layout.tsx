@@ -3,7 +3,7 @@ import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import Pokret from "@/components/pokret/Pokret";
-import Uvod from "@/components/pokret/Uvod";
+import { PRIJE_CRTANJA } from "@/components/pokret/prijeCrtanja";
 import PredUcitaj from "@/components/sdk/PredUcitaj";
 import ClubRootShell from "@/lib/app-shell/shell/ClubRootShell";
 import { clubMetadataRoute } from "@/lib/app-shell/shell/clubRoutes";
@@ -62,17 +62,6 @@ const jetbrains = JetBrains_Mono({
 
 export const generateMetadata = clubMetadataRoute(BASE_URL);
 
-/**
- * Prije prvog crtanja, ako pokret nije smanjen, skripta ubaci u <head> stil
- * `#pokret-stil` koji drži elemente s `data-p` prozirnima dok ih Pokret ne
- * preuzme, a pri prvom otvaranju početne u sesiji i `#uvod-stil` koji pokaže
- * zavjesu. Zavjesa je samo na početnoj: na drugim stranicama prekrivala bi
- * sadržaj dok GSAP ne odigra uvod, pa je LCP čekao JS (ticket 16). Stil, ne klasa ni atribut na <html>: React pri hidrataciji
- * uspoređuje atribute <html>. Ako se Pokret ne javi za 6 s, stilovi se maknu
- * i stranica stoji mirno.
- */
-const PRIJE_CRTANJA = `(function(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;function stil(id,css){var s=document.createElement("style");s.id=id;s.textContent=css;document.head.appendChild(s)}stil("pokret-stil","[data-p]{opacity:0}");try{if(location.pathname==="/"&&!sessionStorage.getItem("vrapce-uvod"))stil("uvod-stil",".zavjesa-uvod{position:fixed;inset:0;z-index:60;display:block;pointer-events:none}.zavjesa-uvod [data-uvod=grb]{opacity:0}.zavjesa-uvod [data-uvod=natpis]{transform:translateY(110%)}")}catch(e){}setTimeout(function(){if(!window.pokretSpreman)document.querySelectorAll("#pokret-stil,#uvod-stil").forEach(function(s){s.remove()})},6000)})()`;
-
 export default async function RootLayout({
   children,
 }: Readonly<{
@@ -87,15 +76,14 @@ export default async function RootLayout({
       bodyClassName=""
     >
       <script dangerouslySetInnerHTML={{ __html: PRIJE_CRTANJA }} />
-      <Uvod />
       <a className="preskoci" href="#sadrzaj">
         Preskoči na sadržaj
       </a>
       <Header poveznice={poveznice} />
       <main id="sadrzaj">{children}</main>
       <Footer poveznice={poveznice} />
-      <Pokret />
       <PredUcitaj />
+      <Pokret />
     </ClubRootShell>
   );
 }

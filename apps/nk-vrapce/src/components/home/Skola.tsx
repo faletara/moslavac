@@ -20,12 +20,12 @@ export default function Skola({ uzrasti }: { uzrasti: Uzrast[] }) {
             <h2
               className="glava__naslov skola__naslov"
               id="skola-naslov"
-              data-p="naslov"
+             
             >
               Škola <em>nogometa</em>
             </h2>
 
-            <figure className="skola__foto" data-p="skola-foto">
+            <figure className="skola__foto">
               <Image
                 src="/skola.jpg"
                 alt="Mlađa momčad Vrapča s trenerom ispred gola na turniru"
@@ -43,7 +43,7 @@ export default function Skola({ uzrasti }: { uzrasti: Uzrast[] }) {
               <TabsList
                 className="uzrasti"
                 aria-label="Uzrasti po godištu"
-                data-p="uzrasti"
+               
               >
                 {uzrasti.map(({ ime, godista: [a, b] }) => (
                   <TabsTab key={ime} value={kljuc(ime)} className="uzrast">

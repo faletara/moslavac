@@ -45,10 +45,10 @@ export default function Shop({ shop }: { shop: ShopData }) {
           stavka={{ prethodni: "Prethodni proizvodi", sljedeci: "Sljedeći proizvodi" }}
           glava={
             <header className="vrpca__glava">
-              <h2 className="glava__naslov" id="shop-naslov" data-p="naslov">
+              <h2 className="glava__naslov" id="shop-naslov">
                 Nosi <em>Vrapče</em>
               </h2>
-              <a className="vrpca__sve" href={shop.categoryUrl} target="_blank" rel="noopener" data-p="gore">
+              <a className="vrpca__sve" href={shop.categoryUrl} target="_blank" rel="noopener">
                 Sve na navijaj.com <span aria-hidden>↗</span>
               </a>
             </header>

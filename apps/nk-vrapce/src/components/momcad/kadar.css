@@ -13,13 +13,6 @@
 .kdr-heroj__broj { display: flex; align-items: baseline; gap: 12px; color: var(--na-plavoj); font: 700 .78rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; }
 .kdr-heroj__broj b { font: 700 clamp(3rem, 6vw, 5.4rem)/.9 var(--disp); letter-spacing: -.03em; color: var(--zlato); }
 @media (min-width: 1024px) { .kdr-heroj__broj { flex-direction: column; align-items: flex-end; } }
-@media (prefers-reduced-motion: no-preference) {
-  /* naslov je LCP: samo pomak, bez prozirnosti, da se iscrta odmah */
-  .kdr-heroj__naslov { animation: kdr-pomak .7s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes kdr-pomak { from { transform: translateY(16px); } }
-  .kdr-heroj__broj { animation: kdr-uvod .7s cubic-bezier(.2,.8,.2,1) .1s both; }
-  @keyframes kdr-uvod { from { opacity: 0; transform: translateY(16px); } }
-}
 
 /* ---------- Kadar ---------- */
 .kdr-kadar { padding: clamp(40px, 6vw, 88px) 0 var(--zrak); }
@@ -67,7 +60,6 @@
   .igrac__brojke { margin-top: 8px; column-gap: .8em; }
 }
 
-
 /* ---------- Prazno ---------- */
 .kdr-prazno {
   display: flex; align-items: center; gap: clamp(18px, 3vw, 36px); padding: clamp(24px, 4vw, 44px);
@@ -97,9 +89,7 @@
 .kdr-utakmica {
   display: grid; gap: 14px; padding: clamp(18px, 2.4vw, 28px); background: var(--bijela); color: inherit; text-decoration: none;
   border-top: 3px solid var(--tinta); box-shadow: 0 20px 40px -34px rgba(11, 18, 48, .9);
-  transition: transform .25s cubic-bezier(.2,.8,.2,1);
 }
-.kdr-utakmica:hover { transform: translateY(-3px); }
 .kdr-utakmica:focus-visible { outline: 3px solid var(--kralj); outline-offset: 3px; }
 .kdr-utakmica__oznaka { justify-self: start; font: 700 .75rem/1 var(--tekst); letter-spacing: .14em; text-transform: uppercase; padding: .55em .75em .5em; background: var(--tinta); color: var(--papir); }
 .kdr-utakmica__meta { font: 600 .9rem/1.3 var(--tekst); color: var(--siva); }
