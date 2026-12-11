@@ -1,4 +1,4 @@
-import { Anton, Caveat_Brush, JetBrains_Mono, Space_Grotesk } from "next/font/google";
+import { Anton, Caveat_Brush, JetBrains_Mono, Space_Grotesk, Urbanist } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
@@ -26,8 +26,18 @@ const anton = Anton({
   preload: false,
 });
 
+/** Heroj (VRAPČE i semafor) ostaje u Space Grotesku. */
 const spaceGrotesk = Space_Grotesk({
+  variable: "--font-heroj",
+  subsets: ["latin", "latin-ext"],
+  display: "swap",
+  preload: false,
+});
+
+/** Sve osim heroja: mekani geometrijski sans, s kurzivom za istaknutu riječ. */
+const urbanist = Urbanist({
   variable: "--font-tekst",
+  style: ["normal", "italic"],
   subsets: ["latin", "latin-ext"],
   display: "swap",
   preload: false,
@@ -72,7 +82,7 @@ export default async function RootLayout({
 
   return (
     <ClubRootShell
-      fontVariables={`${anton.variable} ${spaceGrotesk.variable} ${caveat.variable} ${jetbrains.variable}`}
+      fontVariables={`${anton.variable} ${spaceGrotesk.variable} ${urbanist.variable} ${caveat.variable} ${jetbrains.variable}`}
       baseUrl={BASE_URL}
       bodyClassName=""
     >

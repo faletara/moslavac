@@ -79,7 +79,13 @@ export default function Raspored({
           />
           <div className="rvrh__glava">
             <h1 className="rvrh__naslov" id="raspored-naslov">
-              {kategorija ? kategorija.naziv : "Utakmice"}
+              {kategorija ? (
+                <em>{kategorija.naziv}</em>
+              ) : (
+                <>
+                  Sve <em>utakmice</em>
+                </>
+              )}
               <span className="sr">: raspored i rezultati</span>
             </h1>
             <Meta className="rvrh__pod mono" stavke={["Raspored i rezultati", sezona]} />

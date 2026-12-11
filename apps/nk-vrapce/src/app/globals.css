@@ -49,13 +49,24 @@
   --na-plavoj: rgba(244, 243, 238, .76);
   --crta-t: rgba(244, 243, 238, .16);
   --rub: rgba(11, 18, 48, .16);
-  --dubina: radial-gradient(120% 90% at 68% 0%, #2B4AAE 0%, #1F3790 28%, #142668 60%, #0B1846 100%);
-  --dubina-dolje: radial-gradient(130% 100% at 30% 100%, #1F3790 0%, #142668 45%, #0B1846 100%);
+  /* Gradivo: plohe su ravne boje sa zrnom, bez prijelaza. Heroj zadržava dubinu (vidi .uvod). */
+  --dubina: linear-gradient(#1F3790, #1F3790);
+  --dubina-dolje: linear-gradient(#0B1846, #0B1846);
+  --dubina-heroj: radial-gradient(120% 90% at 68% 0%, #2B4AAE 0%, #1F3790 28%, #142668 60%, #0B1846 100%);
 
-  --disp: "Space Grotesk", "Space Grotesk Naslov", var(--font-tekst), "Helvetica Neue", sans-serif;
-  --tekst: var(--font-tekst), "Space Grotesk", "Helvetica Neue", sans-serif;
+  --disp: var(--font-tekst), "Urbanist", "Helvetica Neue", sans-serif;
+  --tekst: var(--font-tekst), "Urbanist", "Helvetica Neue", sans-serif;
   --ruka: var(--font-caveat), "Caveat Brush", cursive;
-  --mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --mono: var(--font-tekst), "Urbanist", "Helvetica Neue", sans-serif;
+
+  --obla: 40px;
+  --obla-m: 24px;
+  --tapeta-tamna: url("/v-tapeta-zig-tamna.svg");
+  --tapeta-svijetla: url("/v-tapeta-zig-svijetla.svg");
+  --tapeta-crtez: right -5vw top -60px / auto 720px no-repeat;
+  --tapeta-jacina: .55;
+  --tapeta-maska: none;
+  --brzo: 150ms cubic-bezier(.16, 1, .3, 1);
 
   --gut: clamp(16px, 4vw, 56px);
   --max: 1440px;
@@ -1700,3 +1711,141 @@ a.red:focus-visible { outline-offset: -3px; }
 .susjed__dodatak { color: var(--zlato); }
 .susjed--bez .susjed__rez { color: var(--na-plavoj); }
 .susret__rez small { display: block; margin-top: 2px; font: 500 .75rem/1 var(--mono); }
+
+/* ==========================================================================
+ * Sloj "gradivo" (taste/gradivo): ravne boje, obli kutovi, naslovi u
+ * rečenici s jednom riječju u debelom kurzivu, vodeni žig od V iz grba,
+ * veći tekst. Heroj (VRAPČE s fotkom i semafor) ostaje kakav je bio.
+ * ========================================================================== */
+
+/* ---------- Heroj ostaje u Space Grotesku i dubokom prijelazu ---------- */
+.uvod, .zavjesa-uvod {
+  --disp: var(--font-heroj), "Space Grotesk Naslov", "Helvetica Neue", sans-serif;
+  --tekst: var(--font-heroj), "Space Grotesk", "Helvetica Neue", sans-serif;
+  --mono: var(--font-jetbrains), "JetBrains Mono", ui-monospace, monospace;
+  --dubina: var(--dubina-heroj);
+}
+
+/* ---------- 6. Veći tekst ---------- */
+body { font-size: 1.125rem; line-height: 1.6; }
+.glava__uvod { font-size: 1.25rem; line-height: 1.6; letter-spacing: .01em; }
+.mono { font-size: .875rem; font-weight: 600; letter-spacing: .04em; }
+.uvod .mono { font-size: .75rem; font-weight: 500; letter-spacing: .05em; }
+
+/* ---------- 1. Naslovi: rečenica, 500, jedna riječ u 800 kurzivu ---------- */
+.glava__naslov, .tribina__naslov, .dodi__naslov, .povijest__naslov {
+  font: 500 clamp(2.75rem, 6.2vw, 5.75rem)/1 var(--disp);
+  text-transform: none; letter-spacing: -.01em;
+}
+.glava__naslov em, .tribina__naslov em, .dodi__naslov em, .povijest__naslov em {
+  font-style: italic; font-weight: 800; letter-spacing: -.015em;
+}
+/* 7. isprekidana žuta crta ispod istaknute riječi */
+.crtkano { position: relative; white-space: nowrap; }
+.crtkano::after {
+  content: ""; position: absolute; left: 0; right: .12em; bottom: -.1em;
+  border-bottom: max(2px, .035em) dashed var(--zlato);
+}
+.vijest__naslov { text-transform: none; font-weight: 700; letter-spacing: -.005em; }
+.vijest--glavna .vijest__naslov { line-height: 1.02; }
+.uzrast__ime { text-transform: none; font-weight: 700; }
+
+/* ---------- 2. Obli kutovi: kartice 40/24, gumbi i oznake kao pilule ---------- */
+.gumb { border-radius: 9999px; padding-inline: 1.6em; transition: background-color var(--brzo), color var(--brzo), box-shadow var(--brzo), transform .2s cubic-bezier(.2,.8,.2,1); }
+.gumb--tinta:hover { background: var(--kralj); }
+.gumb--zlato:hover { background: #FFDB4D; }
+.oznaka { border-radius: 9999px; padding: .55em 1em .5em; }
+.ut__detalji { border-radius: 9999px; padding: 0 20px; }
+.vijest--glavna .vijest__datum { border-radius: 9999px; padding: 6px 12px 5px; }
+.vijest__slika { border-radius: var(--obla-m); }
+.vijest--glavna .vijest__veza { border-radius: var(--obla); }
+.vijest--glavna .vijest__slika { border-radius: 0; }
+.novosti__popis > li { border-top-width: 1px !important; border-top-color: var(--rub) !important; }
+.forma__k { border-radius: 9999px; }
+.igrac { border-radius: var(--obla-m); }
+.artikl { border-radius: var(--obla-m); }
+.skola .uzrast { border-radius: 16px; }
+.skola .uzrasti { border-top: 0; gap: 4px; }
+.skola .uzrast { border-bottom: 0; background: rgba(11, 18, 48, .06); }
+.skola .uzrast:hover { background: rgba(11, 18, 48, .12); }
+
+/* naljepnica: zaobljena pilula (pečat je zaseban, vidi dolje) */
+.naljepnica { border-radius: 9999px; padding: .55em 1em .5em; text-transform: none; font-weight: 800; letter-spacing: 0; }
+
+/* ---------- 3. Ravne plohe sa zrnom ---------- */
+:root { --tekstura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .11 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.uvod { --tekstura: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* ---------- 5. Vodeni žig: golemo V iz grba, ton na tonu ---------- */
+.vikend, .momcad, .povijest { background: linear-gradient(#0B1846, #0B1846); position: relative; isolation: isolate; }
+.vikend::after, .momcad::after, .povijest::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: var(--tekstura), var(--tapeta-svijetla) var(--tapeta-crtez);
+  opacity: calc(.09 * var(--tapeta-jacina));
+  -webkit-mask-image: var(--tapeta-maska, none);
+  mask-image: var(--tapeta-maska, none);
+}
+.tribina { background: var(--papir-2); isolation: isolate; }
+.tribina::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--tapeta-tamna) var(--tapeta-crtez);
+  opacity: calc(.06 * var(--tapeta-jacina));
+  -webkit-mask-image: var(--tapeta-maska, linear-gradient(#000 0%, #000 55%, transparent 100%));
+  mask-image: var(--tapeta-maska, linear-gradient(#000 0%, #000 55%, transparent 100%));
+}
+.igrac__info, .artikl__info { background: var(--tekstura), var(--kralj); }
+.artikl:hover .artikl__info { background: var(--tekstura), var(--plava-2); }
+
+/* ---------- 3. Škola i Dođi kao par kartica: žuta i plava ---------- */
+.skola { padding-bottom: calc(var(--zrak) / 3); }
+.skola__karta {
+  position: relative; border-radius: var(--obla);
+  background: var(--tekstura), var(--zlato); color: var(--tinta);
+  padding: clamp(28px, 5vw, 72px);
+}
+.skola__karta .skola__omot { padding: 0; }
+.skola__foto { border-radius: var(--obla-m); overflow: hidden; }
+.skola .uzrast[data-selected] { background: var(--tinta); color: var(--zlato); }
+.skola .gumb--obrub:hover { background: var(--tinta); color: var(--zlato); }
+
+.dodi { min-height: 0; display: block; padding: calc(var(--zrak) / 3) 0 var(--zrak); overflow: visible; background: var(--bijela); }
+.dodi__karta {
+  position: relative; isolation: isolate; border-radius: var(--obla); overflow: hidden;
+  min-height: clamp(460px, 48vw, 640px); display: grid; align-items: end;
+  padding: clamp(28px, 5vw, 72px); color: var(--papir);
+  background: var(--kralj);
+}
+.dodi__karta .dodi__slika { position: absolute; inset: 0; z-index: -1; }
+.dodi__karta .dodi__slika img { height: 100%; }
+.dodi__slika::after { background: linear-gradient(to top, rgba(31,55,144,.97) 0%, rgba(31,55,144,.85) 36%, rgba(31,55,144,.25) 68%, rgba(31,55,144,0) 88%); }
+.dodi__omot { padding: 0; }
+.dodi__oznaka { font: 600 1rem/1.4 var(--tekst); letter-spacing: 0; text-transform: none; color: var(--na-plavoj); }
+/* zaobljeni rez i za sloj fotke koji GSAP pomiče (overflow sam ne reže kompozitni sloj) */
+.dodi__karta { clip-path: inset(0 round var(--obla)); }
+.tribina__naslov span { margin-top: 1.1em; }
+
+/* ---------- Podstranice: isti jezik ---------- */
+/* semafor ostaje potpis: pločice i imena na semaforu u Space Grotesku */
+.plocica, .dvoboj__ime { --disp: var(--font-heroj), "Space Grotesk Naslov", "Helvetica Neue", sans-serif; }
+/* plave trake na vrhu: vodeni žig od V iz grba umjesto mreže */
+.rvrh::before, .dvoboj::before {
+  background: var(--tapeta-svijetla) var(--tapeta-crtez); opacity: calc(.09 * var(--tapeta-jacina));
+  -webkit-mask-image: var(--tapeta-maska, none); mask-image: var(--tapeta-maska, none);
+}
+.rvrh__naslov { text-transform: none; font-weight: 500; letter-spacing: -.02em; line-height: .95; }
+.rvrh__naslov em { font-style: italic; font-weight: 800; }
+.mjesec__naslov, .svi-rez__naslov, .zapisnik__naslov, .rprazno__naslov, .otkaz__naslov, .uoci__veliko, .sezona__h3 { text-transform: none; font-weight: 600; }
+.kar__ime, .kar__imena, .kar__pauza-tekst, .mini__ime, .red__tim, .usporedba__klub, .slj__pauza b,
+.dog--goal .dog__tekst b, .dog--own-goal .dog__tekst b, .igrac__ime b, .najava__dan,
+tbody tr.mi .t-klub span, tbody tr.protivnik .t-klub span, .prekretnica__tekst h3, .citat p { text-transform: none; }
+/* kartice i pločice: oblo */
+.kar, .susjed, .ntab { border-radius: var(--obla-m); }
+.red__sred, .red__sred--otkazano { border-radius: 9999px; }
+/* tabovi i chipovi: odabrani je žuta pilula */
+.centar .tabovi { gap: 6px; padding-block: 8px; }
+.centar .tabovi__tab, .chip { min-height: 40px; padding: 2px 18px 0; border-radius: 9999px; letter-spacing: .06em; transition: background-color var(--brzo), color var(--brzo); }
+.centar .tabovi__tab::after, .chip::after { content: none; }
+.centar .tabovi__tab:hover, .chip:hover { background: rgba(244, 243, 238, .1); }
+.centar .tabovi__tab[data-selected], .chip[aria-current="page"] { background: var(--zlato); color: var(--tinta); }
+.chipovi__niz { gap: 6px; align-items: center; min-height: var(--chipovi-h); }
+@media (max-width: 640px) { .centar .tabovi__tab { padding-inline: 10px; } }

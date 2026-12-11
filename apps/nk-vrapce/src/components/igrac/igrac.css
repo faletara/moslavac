@@ -228,3 +228,10 @@ a.prf-nastup:focus-visible { outline: 3px solid var(--zlato); outline-offset: -3
 }
 .prf .natj-pilula--I { box-shadow: inset 0 0 0 1.5px rgba(244, 243, 238, .55); }
 .prf-prazno-malo { padding: 16px 0; color: var(--na-plavoj); font-weight: 600; }
+
+/* Sloj "gradivo": ime 500, prezime 800 kurziv */
+.prf-ime { text-transform: none; letter-spacing: -.03em; }
+.prf-ime__ime { font-weight: 500; letter-spacing: -.02em; }
+.prf-ime__prezime { font-style: italic; font-weight: 800; }
+.prf-traka-naslova__h { text-transform: none; font-weight: 500; }
+.prf-okvir { border-radius: var(--obla); }

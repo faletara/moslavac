@@ -118,3 +118,9 @@
 .kdr-utakmica__rez { flex-wrap: wrap; }
 .kdr-utakmica__dodatak { flex-basis: 100%; margin-top: 4px; text-align: center; font: 500 .75rem/1 var(--mono); color: var(--zlato); }
 .kdr-raspored__legenda { margin-top: 16px; }
+
+/* Sloj "gradivo" */
+.kdr-heroj__naslov em { font-style: italic; font-weight: 800; }
+.kdr-heroj__naslov { font-weight: 500; }
+.kdr-utakmica__tim.mi span { text-transform: none; }
+.kdr-utakmica__oznaka { border-radius: 9999px; }

@@ -243,7 +243,7 @@ export function NaseUtakmice({ utakmice, ourTeamId }: { utakmice: Match[]; ourTe
     <section id="utakmice" className="natj-sekcija natj-utakmice" aria-labelledby="utakmice-naslov">
       <div className="omot">
         <h2 id="utakmice-naslov" className="natj-h2">
-          Naše utakmice
+          Naše <em>utakmice</em>
         </h2>
         {utakmice.length === 0 ? (
           <Prazno znak="0">HNS nije objavio raspored ovog natjecanja.</Prazno>

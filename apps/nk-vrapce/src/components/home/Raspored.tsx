@@ -31,7 +31,7 @@ export default function Raspored({ raspored, ourTeamId }: { raspored: RasporedDa
       <div className="omot">
         <header className="glava glava--tamno glava--sve">
           <h2 className="glava__naslov" id="raspored-naslov" data-p="naslov">
-            Utakmice
+            Naše <em className="crtkano">utakmice</em>
           </h2>
           <Link className="vrpca__sve" href="/utakmice" prefetch={false} data-p="gore">
             Sve <span className="sr">utakmice</span> <span aria-hidden>→</span>

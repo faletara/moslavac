@@ -20,7 +20,7 @@ export default function Momcad({ igraci }: { igraci: Igrac[] }) {
           glava={
             <header className="vrpca__glava">
               <h2 className="glava__naslov" id="momcad-naslov" data-p="naslov">
-                Momčad
+                Naša <em className="crtkano">momčad</em>
               </h2>
               <Link className="vrpca__sve" href="/momcad" prefetch={false} data-p="gore">
                 Sve <span className="sr">igrače</span> <span aria-hidden>→</span>

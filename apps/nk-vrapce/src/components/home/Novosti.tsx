@@ -29,7 +29,7 @@ export default function Novosti({ vijesti }: { vijesti: News[] }) {
     <section className="novosti omot" id="novosti" aria-labelledby="novosti-naslov">
       <header className="glava glava--sve">
         <h2 className="glava__naslov" id="novosti-naslov" data-p="naslov">
-          Novosti
+          Što je <em>novo</em>
         </h2>
         <Link className="vrpca__sve" href="/novosti" prefetch={false} data-p="gore">
           Sve <span className="sr">novosti</span> <span aria-hidden>→</span>

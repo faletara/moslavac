@@ -330,3 +330,21 @@ a.nu-red:focus-visible { outline: 3px solid var(--kralj); outline-offset: 2px; }
 .plocica--prazna { opacity: .35; }
 
 .natj-heroj__nastavak { text-transform: none; }
+
+/* Sloj "gradivo" */
+.natj-heroj::before { background: var(--tapeta-svijetla) var(--tapeta-crtez); opacity: calc(.09 * var(--tapeta-jacina));
+  -webkit-mask-image: var(--tapeta-maska, none); mask-image: var(--tapeta-maska, none); }
+.natj-heroj__naslov { text-transform: none; font-weight: 800; letter-spacing: -.015em; max-width: 11em; }
+.natj-heroj__naslov em { font-style: italic; }
+.natj-h2, .natj-tablica__naslov { text-transform: none; font-weight: 500; letter-spacing: -.01em; }
+.natj-h2 em { font-style: italic; font-weight: 800; }
+.lj-mi__ime, .nu-tim.mi .nu-tim__ime, .st-red--prvi .st-ime { text-transform: none; }
+.natj-pilula { border-radius: 9999px; }
+.natj-pilula--mala { border-radius: 9999px; }
+.nu-rez, .nu-sat { border-radius: 9999px; }
+.natj-traka__popis { gap: 6px; align-items: center; min-height: var(--natj-traka); }
+.natj-traka__sidro { min-height: 40px; padding: 2px 18px 0; border-radius: 9999px; letter-spacing: .06em; transition: background-color var(--brzo), color var(--brzo); }
+.natj-traka__sidro::after { content: none; }
+.natj-traka__sidro:hover { background: rgba(244, 243, 238, .1); }
+.natj-traka__sidro[aria-current] { background: var(--zlato); color: var(--tinta); }
+@media (max-width: 640px) { .natj-traka__popis { gap: 4px; } .natj-traka__sidro { padding-inline: 8px; } }

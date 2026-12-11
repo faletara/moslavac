@@ -17,7 +17,7 @@ export default function Tribina() {
     <section className="tribina" id="tribina" aria-labelledby="tribina-naslov">
       <div className="omot tribina__uvod">
         <h2 className="tribina__naslov" id="tribina-naslov" data-p="naslov">
-          Lunatics <span>od 1993.</span>
+          <em className="crtkano">Lunatics</em> <span>od 1993.</span>
         </h2>
       </div>
 

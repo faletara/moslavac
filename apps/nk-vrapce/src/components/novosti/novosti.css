@@ -272,3 +272,16 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .jos__sve:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .jos__mreza { display: grid; gap: 28px 24px; }
 @media (min-width: 760px) { .jos__mreza { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Sloj "gradivo": naslovi u rečenici, jedna riječ u 800 kurzivu, vodeni žig od V u traci */
+.nov-heroj::before {
+  background: var(--tapeta-svijetla) var(--tapeta-crtez); opacity: calc(.09 * var(--tapeta-jacina));
+  -webkit-mask-image: var(--tapeta-maska, none); mask-image: var(--tapeta-maska, none);
+}
+.nov-heroj__naslov, .jos__naslov, .clanak-heroj__naslov { text-transform: none; font-weight: 500; letter-spacing: -.015em; }
+.nov-heroj__naslov em, .jos__naslov em { font-style: italic; font-weight: 800; }
+.clanak-heroj__naslov { font-weight: 700; line-height: 1.02; }
+.kartica__naslov, .kut__ime, .clanak__tekst h2, .clanak__tekst h3 { text-transform: none; }
+.kartica__slika { border-radius: var(--obla-m); }
+.kartica__slika--grb { border-radius: var(--obla-m); }
+.clanak__naslovna { border-radius: var(--obla-m); overflow: hidden; }
