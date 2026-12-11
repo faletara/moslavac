@@ -28,15 +28,15 @@ export default function Novosti({ vijesti }: { vijesti: News[] }) {
   return (
     <section className="novosti omot" id="novosti" aria-labelledby="novosti-naslov">
       <header className="glava glava--sve">
-        <h2 className="glava__naslov" id="novosti-naslov" data-p="naslov">
+        <h2 className="glava__naslov" id="novosti-naslov">
           Što je <em>novo</em>
         </h2>
-        <Link className="vrpca__sve" href="/novosti" prefetch={false} data-p="gore">
+        <Link className="vrpca__sve" href="/novosti" prefetch={false}>
           Sve <span className="sr">novosti</span> <span aria-hidden>→</span>
         </Link>
       </header>
       <div className="novosti__mreza">
-        <article className="vijest vijest--glavna" data-p="vijest">
+        <article className="vijest vijest--glavna">
           <Link href={putanja(glavna)} prefetch={false} className="vijest__veza">
             <Slika vijest={glavna} sizes="(min-width: 1000px) 58vw, 100vw" />
             <div className="vijest__plakat">
@@ -51,7 +51,7 @@ export default function Novosti({ vijesti }: { vijesti: News[] }) {
         {ostale.length > 0 && (
           <ul className="novosti__popis">
             {ostale.map((v) => (
-              <li key={v.id} data-p="vijest">
+              <li key={v.id}>
                 <article className="vijest vijest--mala">
                   <Link href={putanja(v)} prefetch={false} className="vijest__veza">
                     <Slika vijest={v} sizes="(min-width: 1000px) 12vw, 30vw" />

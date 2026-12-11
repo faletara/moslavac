@@ -59,22 +59,19 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   color: inherit; text-decoration: none;
 }
 .kartica__slika { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--papir-3); }
-.kartica__slika img { object-fit: cover; transition: transform .8s cubic-bezier(.2,.8,.2,1); }
+.kartica__slika img { object-fit: cover; }
 .kartica__slika--grb { display: grid; place-items: center; background: var(--tekstura), var(--dubina); }
 .kartica__slika--grb img { width: 34%; height: auto; }
 .kartica__tekst { display: grid; gap: 8px; }
 .kartica__datum { font: 500 .78rem/1 var(--mono); letter-spacing: .04em; color: var(--siva); }
 .kartica__naslov {
   font: 700 clamp(1.15rem, 1.4vw, 1.35rem)/1.12 var(--disp); text-transform: uppercase; text-wrap: balance;
-  overflow-wrap: break-word; padding-top: .06em; transition: color .2s;
+  overflow-wrap: break-word; padding-top: .06em;
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden;
 }
 .kartica__veza:hover .kartica__naslov { color: var(--kralj); }
 @media (max-width: 639px) { .kartica:not(.kartica--istaknuta) .kartica__naslov { -webkit-line-clamp: 3; } }
 .kartica__veza:hover { border-bottom-color: var(--kralj); }
-@media (prefers-reduced-motion: no-preference) {
-  .kartica__veza:hover .kartica__slika img { transform: scale(1.05); }
-}
 
 /* Istaknuta: plakat preko dva stupca, naslov i sažetak na tamnoplavom prijelazu. */
 .kartica--istaknuta .kartica__veza { position: relative; padding: 0; border: 0; overflow: hidden; background: var(--plava-3); }
@@ -114,7 +111,6 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   border: 0; border-radius: 0; background: none; box-shadow: none;
   font: 700 1rem/1 var(--mono); color: var(--tinta); text-decoration: none; white-space: nowrap;
 }
-.paginacija__broj, .paginacija__strelica { transition: background-color .15s, color .15s; }
 .paginacija__broj:hover, .paginacija__strelica:hover { background: var(--papir-2); color: var(--kralj); }
 .paginacija__broj[aria-current="page"] { background: var(--tinta); color: var(--zlato); }
 .paginacija__strelica svg { width: 20px; height: 20px; }
@@ -135,13 +131,6 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   text-wrap: balance; overflow-wrap: break-word; padding-top: .04em;
 }
 .clanak-heroj--utakmica .clanak-heroj__naslov { font-size: clamp(1.8rem, 4vw, 3.4rem); }
-@media (prefers-reduced-motion: no-preference) {
-  .clanak-heroj__tekst > *, .clanak-heroj__utakmica { animation: clanak-ulaz .6s cubic-bezier(.2,.8,.2,1) both; }
-  .clanak-heroj__naslov { animation-delay: .06s; }
-  .clanak-heroj .plocica__z { animation: clanak-flip .7s .15s cubic-bezier(.2,.8,.2,1) both; }
-  @keyframes clanak-ulaz { from { opacity: 0; transform: translateY(14px); } }
-  @keyframes clanak-flip { from { transform: rotateX(-90deg); opacity: 0; } }
-}
 
 /* ---------- Članak: traka tabova (jezik match centra) ---------- */
 .clanak .centar .traka { margin-top: 0; }
@@ -172,7 +161,6 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .clanak__na-galeriju {
   display: flex; align-items: center; gap: 16px; min-height: 64px; padding: 10px 18px 10px 10px;
   background: var(--papir-2); color: var(--tinta); text-decoration: none; font-weight: 700;
-  transition: background-color .2s;
 }
 .clanak__na-galeriju:hover { background: var(--papir-3); }
 .clanak__na-galeriju > span:last-child { margin-left: auto; font-size: 1.2rem; }
@@ -186,8 +174,7 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 @media (min-width: 760px) { .galerija { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; } }
 @media (min-width: 1200px) { .galerija { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 .galerija__gumb { position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; border: 0; overflow: hidden; cursor: zoom-in; background: var(--papir-3); }
-.galerija__gumb img { object-fit: cover; transition: transform .6s cubic-bezier(.2,.8,.2,1), opacity .2s; }
-@media (prefers-reduced-motion: no-preference) { .galerija__gumb:hover img { transform: scale(1.04); } }
+.galerija__gumb img { object-fit: cover; }
 
 /* UI SDK Dialog: pozadina i svjetlo preko cijelog ekrana; ulaz i izlaz kratko blijede i rastu. */
 .svjetlo__pozadina { position: fixed; inset: 0; z-index: 50; background: rgba(11, 18, 48, .96); }
@@ -195,12 +182,6 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   position: fixed; inset: 0; z-index: 50; margin: 0; outline: none;
   max-width: none; max-height: none; width: 100vw; height: 100dvh; padding: 0; border: 0; border-radius: 0;
   background: rgba(11, 18, 48, .97); color: var(--papir); box-shadow: none;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .svjetlo__pozadina { transition: opacity .15s; }
-  .svjetlo[data-slot="dialog-content"] { transition: opacity .2s, scale .2s; }
-  .svjetlo__pozadina:is([data-starting-style], [data-ending-style]) { opacity: 0; }
-  .svjetlo[data-slot="dialog-content"]:is([data-starting-style], [data-ending-style]) { opacity: 0; scale: .95; }
 }
 .svjetlo :focus-visible { outline-color: var(--zlato); }
 .svjetlo__okvir { position: absolute; inset: 64px 0 72px; }
@@ -210,7 +191,6 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
 .svjetlo__gumb {
   position: absolute; z-index: 1; display: grid; place-items: center; width: 48px; height: 48px;
   border: 0; border-radius: 50%; background: rgba(244,243,238,.12); color: var(--papir); cursor: pointer;
-  transition: background-color .2s;
 }
 .svjetlo__gumb:hover { background: var(--zlato); color: var(--tinta); }
 .svjetlo__gumb svg { width: 24px; height: 24px; }
@@ -258,7 +238,7 @@ body:has(.nov-heroj) .zaglavlje :focus-visible { outline-color: var(--zlato); }
   white-space: nowrap;
   height: 48px; padding: 0 18px; gap: 10px; border-radius: 0;
   background: var(--papir-2); color: var(--tinta); font: 700 .95rem/1 var(--tekst);
-  box-shadow: inset 0 0 0 1px var(--rub); transition: background-color .2s, color .2s;
+  box-shadow: inset 0 0 0 1px var(--rub);
 }
 .dijeli__gumb[data-slot="button"]:hover { background: var(--tinta); color: var(--papir); }
 .dijeli__gumb[data-slot="button"] svg { width: 18px; height: 18px; flex-shrink: 0; pointer-events: none; }

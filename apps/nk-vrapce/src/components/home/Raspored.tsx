@@ -30,14 +30,14 @@ export default function Raspored({ raspored, ourTeamId }: { raspored: RasporedDa
     <section className="vikend" id="raspored" aria-labelledby="raspored-naslov">
       <div className="omot">
         <header className="glava glava--tamno glava--sve">
-          <h2 className="glava__naslov" id="raspored-naslov" data-p="naslov">
+          <h2 className="glava__naslov" id="raspored-naslov">
             Naše <em className="crtkano">utakmice</em>
           </h2>
-          <Link className="vrpca__sve" href="/utakmice" prefetch={false} data-p="gore">
+          <Link className="vrpca__sve" href="/utakmice" prefetch={false}>
             Sve <span className="sr">utakmice</span> <span aria-hidden>→</span>
           </Link>
         </header>
-        <ol className="utakmice" data-p="utakmice">
+        <ol className="utakmice">
           {raspored.utakmice.map((m) => (
             <Red key={m.id} match={m} ourTeamId={ourTeamId} />
           ))}

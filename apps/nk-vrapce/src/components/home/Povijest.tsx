@@ -12,10 +12,10 @@ export default function Povijest() {
     <section className="povijest" id="povijest" aria-labelledby="povijest-naslov">
       <div className="omot povijest__omot">
         <header className="povijest__glava">
-          <h2 className="povijest__naslov" id="povijest-naslov" data-p="naslov">
+          <h2 className="povijest__naslov" id="povijest-naslov">
             <span>Od</span> 1938.
           </h2>
-          <p className="povijest__uvod" data-p="gore">
+          <p className="povijest__uvod">
             Najvažniji trenuci kluba od osnutka.
           </p>
         </header>
@@ -25,7 +25,7 @@ export default function Povijest() {
               <span className="prekretnica__god" aria-hidden>
                 {p.godina}
               </span>
-              <div className="prekretnica__tekst" data-p="gore">
+              <div className="prekretnica__tekst">
                 <h3>
                   <span className="sr">{p.godina}. </span>
                   {p.naslov}
@@ -38,7 +38,7 @@ export default function Povijest() {
       </div>
       <div className="omot">
         <div className="citat">
-          <p data-p="gore">
+          <p>
             Iz naše škole izašli su <strong>Šitum</strong> i <strong>Graf</strong>.
           </p>
         </div>

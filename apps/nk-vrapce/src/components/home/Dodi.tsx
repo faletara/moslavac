@@ -20,10 +20,10 @@ export default function Dodi() {
             />
           </div>
           <div className="dodi__omot">
-            <h2 className="dodi__naslov" id="dodi-naslov" data-p="naslov">
+            <h2 className="dodi__naslov" id="dodi-naslov">
               Dođi na <em className="crtkano">utakmicu</em>
             </h2>
-            <p className="dodi__oznaka" data-p="gore">
+            <p className="dodi__oznaka">
               {KLUB.adresa}, Zagreb
             </p>
             <a
@@ -31,7 +31,7 @@ export default function Dodi() {
               href={KLUB.karta}
               target="_blank"
               rel="noopener"
-              data-p="gore"
+             
             >
               Otvori kartu <span aria-hidden>↗</span>
             </a>
